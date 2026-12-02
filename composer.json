@@ -54,8 +54,8 @@
         "symfony/scheduler": "8.2.*",
         "symfony/rate-limiter": "8.2.*",
         "twig/twig": "^3.31",
-        "pagerfanta/doctrine-collections-adapter": "^4.11",
-        "pagerfanta/doctrine-orm-adapter": "^4.11",
+        "pagerfanta/doctrine-collections-adapter": "^4.12",
+        "pagerfanta/doctrine-orm-adapter": "^4.12",
 
         "easycorp/easyadmin-bundle": "^5.10",
         "james-heinrich/getid3": "dev-master",
