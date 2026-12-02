@@ -37,6 +37,15 @@ docker compose up -d --build --remove-orphans --wait
 
 Тестовая БД создаётся на пустом volume, для существующего — `docker compose exec mysql sh /docker-entrypoint-initdb.d/10-test-database.sh`.
 
+### Обновление контейнеров
+
+```bash
+docker compose pull --ignore-buildable
+docker compose up -d --build --remove-orphans --wait
+```
+
+Первый шаг только скачивает новые образы; второй пересоздаёт контейнеры с ними, пересобирает `wapinet-php:dev` и заново прогоняет `init`. Перезапускаются только изменённые сервисы, данные в volumes (`mysql_data`, `manticore_data`) сохраняются.
+
 ### Сборка и проверки
 
 ```bash

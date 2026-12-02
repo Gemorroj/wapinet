@@ -1,0 +1,1 @@
+import{s as Q}from"./chunk-CH8jwaxH.js";import{Ci as f7,Si as ew,Ya as xi,ca as or,dr as Q$1,ki as h}from"./main-DM2GX3KP.js";function y(){let o=h(Q,{optional:!0}),f=o?.control()||h(or,{optional:!0}),p=ew(f7(f,h(xi)),{requireSync:!0});return Q$1(()=>{let r=o?.child();return r?r.value():p()})}export{y as t};
