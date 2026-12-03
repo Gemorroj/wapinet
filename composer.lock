@@ -2315,12 +2315,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/JamesHeinrich/getID3.git",
-                "reference": "6ec4f93ead76c20904a2ae29dbfd5a0ce177dc47"
+                "reference": "7f4df40e7e6640f681a9da39f4f871e402960d1e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/JamesHeinrich/getID3/zipball/6ec4f93ead76c20904a2ae29dbfd5a0ce177dc47",
-                "reference": "6ec4f93ead76c20904a2ae29dbfd5a0ce177dc47",
+                "url": "https://api.github.com/repos/JamesHeinrich/getID3/zipball/7f4df40e7e6640f681a9da39f4f871e402960d1e",
+                "reference": "7f4df40e7e6640f681a9da39f4f871e402960d1e",
                 "shasum": ""
             },
             "require": {
@@ -2375,8 +2375,8 @@
                 "issues": "https://github.com/JamesHeinrich/getID3/issues",
                 "source": "https://github.com/JamesHeinrich/getID3/tree/master"
             },
-            "time": "2026-12-01T21:50:11+00:00",
-            "published-time": "2026-12-01T21:50:16+00:00"
+            "time": "2026-12-02T17:24:43+00:00",
+            "published-time": "2026-12-02T17:24:53+00:00"
         },
         {
             "name": "jms/metadata",
@@ -9653,16 +9653,16 @@
         },
         {
             "name": "zircote/swagger-php",
-            "version": "7.11.0",
+            "version": "7.12.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/zircote/swagger-php.git",
-                "reference": "e5c7acbd167b0341e0a70e8e4f3f082ba78bf428"
+                "reference": "a6fb6bddfa3aa60847cd1d28b1af3be63118a8f0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/zircote/swagger-php/zipball/e5c7acbd167b0341e0a70e8e4f3f082ba78bf428",
-                "reference": "e5c7acbd167b0341e0a70e8e4f3f082ba78bf428",
+                "url": "https://api.github.com/repos/zircote/swagger-php/zipball/a6fb6bddfa3aa60847cd1d28b1af3be63118a8f0",
+                "reference": "a6fb6bddfa3aa60847cd1d28b1af3be63118a8f0",
                 "shasum": ""
             },
             "require": {
@@ -9686,7 +9686,7 @@
                 "phpbench/phpbench": "^1.7",
                 "phpstan/phpstan": "2.3.7",
                 "phpunit/phpunit": "^11.5 || >=12.5.22",
-                "rector/rector": "2.8.5"
+                "rector/rector": "2.9.2"
             },
             "bin": [
                 "bin/openapi"
@@ -9733,7 +9733,7 @@
             ],
             "support": {
                 "issues": "https://github.com/zircote/swagger-php/issues",
-                "source": "https://github.com/zircote/swagger-php/tree/7.11.0"
+                "source": "https://github.com/zircote/swagger-php/tree/7.12.0"
             },
             "funding": [
                 {
@@ -9741,8 +9741,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-25T23:39:51+00:00",
-            "published-time": "2026-11-25T23:44:17+00:00"
+            "time": "2026-12-03T00:46:24+00:00",
+            "published-time": "2026-12-03T01:00:17+00:00"
         }
     ],
     "packages-dev": [
