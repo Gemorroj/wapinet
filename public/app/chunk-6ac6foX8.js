@@ -1,0 +1,1 @@
+import{Ni as h,bt as K,kt as X,pt as Bt,rr as O}from"./main-DZ4RSIOC.js";var p=class i{api=h(Bt);list(e=1){return this.api.invoke(K,{page:e})}show(e){return this.api.invoke(X,{id:String(e)})}static ɵfac=function(a){return new(a||i)};static ɵprov=O({token:i,factory:i.ɵfac,providedIn:`root`})};export{p as t};

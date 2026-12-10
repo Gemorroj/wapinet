@@ -1,1 +1,0 @@
-import{bt as K,er as O,ki as h,kt as X,pt as Bt}from"./main-DM2GX3KP.js";var p=class i{api=h(Bt);list(e=1){return this.api.invoke(K,{page:e})}show(e){return this.api.invoke(X,{id:String(e)})}static ɵfac=function(a){return new(a||i)};static ɵprov=O({token:i,factory:i.ɵfac,providedIn:`root`})};export{p as t};
