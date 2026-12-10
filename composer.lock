@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8cec321a274f3421e3035904b2761e96",
+    "content-hash": "a549033874e94e82d43a8aa315076028",
     "packages": [
         {
             "name": "algo26-matthias/idna-convert",
@@ -1275,16 +1275,16 @@
         },
         {
             "name": "easycorp/easyadmin-bundle",
-            "version": "v5.10.4",
+            "version": "v5.11.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/EasyCorp/EasyAdminBundle.git",
-                "reference": "b34737840ab175ae8e903475d10471bd97537637"
+                "reference": "a0f2086764dc011908483dd60e01f0151c41694c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/EasyCorp/EasyAdminBundle/zipball/b34737840ab175ae8e903475d10471bd97537637",
-                "reference": "b34737840ab175ae8e903475d10471bd97537637",
+                "url": "https://api.github.com/repos/EasyCorp/EasyAdminBundle/zipball/a0f2086764dc011908483dd60e01f0151c41694c",
+                "reference": "a0f2086764dc011908483dd60e01f0151c41694c",
                 "shasum": ""
             },
             "require": {
@@ -1309,14 +1309,14 @@
                 "symfony/security-bundle": "^6.4.32|^7.0|^8.0",
                 "symfony/string": "^6.4.30|^7.0|^8.0",
                 "symfony/translation": "^6.4.32|^7.0|^8.0",
-                "symfony/twig-bridge": "^6.4.32|^7.1.9|^7.2|^8.0",
+                "symfony/twig-bridge": "^6.4.32|~7.1.9|~7.2.0|~7.3.0|^7.4.19|~8.0.0|^8.1.7",
                 "symfony/twig-bundle": "^6.4.32|^7.0|^8.0",
                 "symfony/uid": "^6.4.32|^7.0|^8.0",
                 "symfony/ux-twig-component": "^2.32|^3.0",
                 "symfony/validator": "^6.4.33|^7.0|^8.0",
-                "twig/extra-bundle": "^3.23",
-                "twig/html-extra": "^3.23",
-                "twig/twig": "^3.23"
+                "twig/extra-bundle": "^3.23|^4.0",
+                "twig/html-extra": "^3.23|^4.0",
+                "twig/twig": "^3.23|^4.0"
             },
             "require-dev": {
                 "brianium/paratest": "^7.6.1",
@@ -1373,7 +1373,7 @@
             ],
             "support": {
                 "issues": "https://github.com/EasyCorp/EasyAdminBundle/issues",
-                "source": "https://github.com/EasyCorp/EasyAdminBundle/tree/v5.10.4"
+                "source": "https://github.com/EasyCorp/EasyAdminBundle/tree/v5.11.0"
             },
             "funding": [
                 {
@@ -1381,8 +1381,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-25T08:06:35+00:00",
-            "published-time": "2026-11-25T08:08:19+00:00"
+            "time": "2026-12-10T20:41:51+00:00",
+            "published-time": "2026-12-10T20:42:59+00:00"
         },
         {
             "name": "egulias/email-validator",

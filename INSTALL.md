@@ -51,9 +51,7 @@ key_buffer_size=0
 innodb_flush_method=O_DIRECT
 
 table_open_cache=2000
-tmp_table_size=48M
-max_heap_table_size=48M
-join_buffer_size=3M
+join_buffer_size=2M
 
 innodb_fast_shutdown=0
 EOF

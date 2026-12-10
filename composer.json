@@ -57,7 +57,7 @@
         "pagerfanta/doctrine-collections-adapter": "^4.12",
         "pagerfanta/doctrine-orm-adapter": "^4.12",
 
-        "easycorp/easyadmin-bundle": "^5.10",
+        "easycorp/easyadmin-bundle": "^5.11",
         "james-heinrich/getid3": "dev-master",
         "vich/uploader-bundle": "^3.0",
         "liip/imagine-bundle": "^2.19",
