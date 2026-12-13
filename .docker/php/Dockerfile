@@ -1,4 +1,11 @@
-FROM dunglas/frankenphp:1.14-php8.5
+FROM dunglas/frankenphp:1.14-php8.6
+
+# Официальный образ использует docker-php, а henderkes-пакеты собраны под их
+# static PHP, поэтому apt-репозиторий здесь не подходит — берём только .so.
+# APCu 5.1.29-dev и Xdebug 3.6.0-alpha2: PECL-релизы ещё не поддерживают 8.6.
+# После релиза заменить на install-php-extensions apcu xdebug.
+ARG APCU_DEB_URL="https://pkg.henderkes.com/api/packages/86/debian/pool/php-zts/main/php-zts-apcu_5.1.29+php86.0+ext~~dev-2_amd64.deb"
+ARG XDEBUG_DEB_URL="https://pkg.henderkes.com/api/packages/86/debian/pool/php-zts/main/php-zts-xdebug_3.6.0+php86.0+ext~alpha2~~dev0-2_amd64.deb"
 
 RUN set -eux; \
     apt-get update; \
@@ -12,7 +19,8 @@ RUN set -eux; \
         mc \
         util-linux \
         ffmpeg \
-        unzip; \
+        unzip \
+        curl; \
     rm -rf /var/lib/apt/lists/*
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
@@ -21,13 +29,25 @@ COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
 RUN set -eux; \
     install-php-extensions \
-        apcu \
         gd \
         intl \
+        mbstring \
         pcntl \
         pdo_mysql \
-        xdebug \
         zip
+
+RUN set -eux; \
+    ext_dir="$(php -r 'echo ini_get("extension_dir");')"; \
+    curl -fsSL --retry 3 -o /tmp/apcu.deb "${APCU_DEB_URL}"; \
+    curl -fsSL --retry 3 -o /tmp/xdebug.deb "${XDEBUG_DEB_URL}"; \
+    dpkg-deb -x /tmp/apcu.deb /tmp/apcu; \
+    dpkg-deb -x /tmp/xdebug.deb /tmp/xdebug; \
+    cp /tmp/apcu/usr/lib/php-zts/modules/apcu-zts-86.so "$ext_dir/apcu.so"; \
+    cp /tmp/xdebug/usr/lib/php-zts/modules/xdebug-zts-86.so "$ext_dir/xdebug.so"; \
+    echo 'extension=apcu.so' > /usr/local/etc/php/conf.d/docker-php-ext-apcu.ini; \
+    echo 'zend_extension=xdebug.so' > /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini; \
+    rm -rf /tmp/apcu /tmp/apcu.deb /tmp/xdebug /tmp/xdebug.deb; \
+    php -d apc.enable_cli=1 -r 'if (!extension_loaded("apcu") || !extension_loaded("xdebug") || !apcu_store("build-check", 1) || 1 !== apcu_fetch("build-check")) { exit(1); }'
 
 RUN set -eux; \
     mkdir -p /var/www; \

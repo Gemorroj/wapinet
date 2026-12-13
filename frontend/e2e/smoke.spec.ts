@@ -267,7 +267,7 @@ test('php validator reports errors and has a help tab', async ({ page }) => {
     await page.getByRole('button', { name: 'Справка', exact: true }).click();
 
     await expect(page).toHaveURL(/\/php_validator\/about$/);
-    await expect(page.locator('.validator')).toContainText('синтаксис PHP');
+    await expect(page.locator('.validator')).toContainText('Синтаксис PHP');
     await expect(page.locator('app-breadcrumbs')).toContainText('Справка');
 });
 

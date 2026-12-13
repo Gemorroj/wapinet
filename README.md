@@ -5,7 +5,7 @@
 ##### Используются:
 - Symfony 8.2
 - Angular 22 + Taiga UI 5 (SPA, `frontend/`)
-- PHP 8.5
+- PHP 8.6
 - FrankenPHP 1.14 (worker mode)
 - MySQL 8.4
 - Manticore

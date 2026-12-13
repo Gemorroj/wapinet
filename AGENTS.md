@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Symfony 8.2 / PHP 8.5 (FrankenPHP) + Angular 22 / Taiga UI 5 (сайт wapinet.ru).
+Symfony 8.2 / PHP 8.6 (FrankenPHP) + Angular 22 / Taiga UI 5 (сайт wapinet.ru).
 
 ## Стек и структура
 

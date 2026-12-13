@@ -4,7 +4,7 @@ namespace App\Service;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\File\File as BaseFile;
-use Syntax\Checker\TokenizerChecker;
+use Syntax\Checker\CliChecker;
 use Syntax\Php;
 
 final readonly class PhpValidator
@@ -19,8 +19,7 @@ final readonly class PhpValidator
             throw new \InvalidArgumentException('PHP_PATH must not be empty.');
         }
 
-        // TODO: replace with new CliChecker($phpPath) when FrankenPHP/PHP 8.6 supports "-l".
-        $this->syntax = new Php(new TokenizerChecker());
+        $this->syntax = new Php(new CliChecker($phpPath));
     }
 
     /**

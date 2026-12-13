@@ -1,6 +1,6 @@
 # Установка
 
-Актуально для Ubuntu 24.04. Обзор проекта — в [`README.md`](README.md).
+Актуально для Ubuntu 26.04. Обзор проекта — в [`README.md`](README.md).
 
 Стек: FrankenPHP (worker mode), PHP, MySQL, Manticore, systemd.
 
@@ -8,7 +8,9 @@
 
 ```bash
 apt update && sudo apt dist-upgrade && sudo apt autoremove --purge
-apt install software-properties-common curl git unzip htop mc
+apt install software-properties-common curl wget git unzip htop mc cron
+systemctl enable --now cron
+install -d /var/www
 hostnamectl set-hostname wapinet.ru
 timedatectl set-timezone UTC
 
@@ -24,6 +26,7 @@ reboot
 cd /
 wget https://dev.mysql.com/get/mysql-apt-config_0.8.40-1_all.deb
 dpkg -i mysql-apt-config_0.8.40-1_all.deb
+# в mysql-apt-config выбрать Ubuntu 26.04 (Resolute) и MySQL 8.4 LTS
 apt update
 apt install mysql-client mysql-server
 
@@ -230,7 +233,8 @@ systemctl restart manticore
 ## FrankenPHP
 
 ```bash
-VERSION=85
+VERSION=86
+install -d /etc/apt/keyrings
 curl -fsSL "https://pkg.henderkes.com/api/packages/${VERSION}/debian/repository.key" \
   -o "/etc/apt/keyrings/static-php${VERSION}.asc"
 echo "deb [signed-by=/etc/apt/keyrings/static-php${VERSION}.asc] https://pkg.henderkes.com/api/packages/${VERSION}/debian php-zts main" \
@@ -241,16 +245,16 @@ frankenphp version
 systemctl stop frankenphp
 
 apt install \
+  php-zts-cli \
   php-zts-apcu \
   php-zts-curl \
+  php-zts-fileinfo \
   php-zts-gd \
   php-zts-intl \
-  php-zts-mbstring \
-  php-zts-mysql \
-  php-zts-xml \
-  php-zts-zip \
-  php-zts-sodium \
-  php-zts-opcache
+  php-zts-mysqlnd \
+  php-zts-pdo \
+  php-zts-pdo-mysql \
+  php-zts-zip
 ```
 
 Прослойка для `php`:
@@ -312,7 +316,7 @@ pie-zts install vendor/package
 ```bash
 php -v
 php --ini
-php -r 'foreach (["apcu","gd","intl","pdo_mysql","sodium","simplexml","zip","curl","mbstring","opcache","pcntl"] as $e) printf("%s=%s\n", $e, extension_loaded($e) ? "ok" : "MISSING");'
+php -r 'foreach (["apcu","fileinfo","gd","intl","pdo_mysql","sodium","simplexml","zip","curl","mbstring","opcache","pcntl"] as $e) printf("%s=%s\n", $e, extension_loaded($e) ? "ok" : "MISSING");'
 ```
 
 Пути deb-пакета: `/etc/php-zts/php.ini`, `/etc/php-zts/conf.d/*.ini`, `/etc/frankenphp/Caddyfile`. Если `php --ini` показывает другие пути — использовать их.

@@ -10,7 +10,7 @@ import { ValidatorTool } from './validator';
 
 describe('ValidatorTool', () => {
     const validate = vi.fn();
-    const phpInfo = vi.fn().mockResolvedValue({ phpVersion: '8.5.12' });
+    const phpInfo = vi.fn().mockResolvedValue({ phpVersion: '8.6.12' });
     let routeData: BehaviorSubject<Data>;
 
     beforeEach(async () => {
@@ -34,7 +34,7 @@ describe('ValidatorTool', () => {
         validate.mockResolvedValue({
             valid: false,
             source: '<?php\nif (',
-            phpVersion: '8.5.12',
+            phpVersion: '8.6.12',
             messages: [
                 {
                     severity: 'error',
@@ -192,8 +192,8 @@ describe('ValidatorTool', () => {
         fixture.detectChanges();
 
         expect(phpInfo).toHaveBeenCalled();
-        expect(fixture.nativeElement.textContent).toContain('PHP');
-        expect(fixture.nativeElement.textContent).toContain('8.5');
+        expect(fixture.nativeElement.textContent).toContain('Синтаксис PHP 8.6.');
+        expect(fixture.nativeElement.textContent).not.toContain('установленной на сервере версии');
     });
 
     it('navigates when a tab is selected', async () => {

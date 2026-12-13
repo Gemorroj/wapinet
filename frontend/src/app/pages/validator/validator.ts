@@ -51,9 +51,9 @@ const VALIDATORS: Record<ValidatorType, ValidatorConfig> = {
         accept: '.php,.phtml,.txt',
         hint: 'Проверяется синтаксис; код не выполняется.',
         about: {
-            what: 'Проверяется синтаксис PHP установленной на сервере версии. Код не выполняется.',
+            what: 'Синтаксис PHP.',
             not: 'Валидатор не проверяет логику, стиль и совместимость с другими версиями PHP.',
-            limits: 'Синтаксис зависит от версии PHP на сервере. Если тега <?php нет, он добавляется автоматически.',
+            limits: 'Если тега <?php нет, он добавляется автоматически.',
         },
     },
     html: {
@@ -185,6 +185,12 @@ export class ValidatorTool implements OnInit {
         const version = this.result()?.phpVersion ?? this.phpInfo()?.phpVersion ?? '';
 
         return '' === version ? '' : version.split('.').slice(0, 2).join('.');
+    });
+    protected readonly aboutWhat = computed(() => {
+        const tool = this.tool();
+        const version = this.phpVersion();
+
+        return 'php' === tool.id && '' !== version ? `Синтаксис PHP ${version}.` : tool.about.what;
     });
 
     ngOnInit(): void {
