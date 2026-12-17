@@ -1,1 +1,0 @@
-import{s as Q}from"./chunk-D-AHR_fA.js";import{Gr as X,Ni as h,da as p7,ja as sr,oa as nw,sr as Oi}from"./main-EQ77HK6E.js";function y(){let o=h(Q,{optional:!0}),f=o?.control()||h(sr,{optional:!0}),p=nw(p7(f,h(Oi)),{requireSync:!0});return X(()=>{let r=o?.child();return r?r.value():p()})}export{y as t};

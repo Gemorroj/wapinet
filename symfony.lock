@@ -162,9 +162,6 @@
     "monolog/monolog": {
         "version": "1.23.0"
     },
-    "myclabs/deep-copy": {
-        "version": "1.10.2"
-    },
     "nelmio/api-doc-bundle": {
         "version": "v5.13.2"
     },
