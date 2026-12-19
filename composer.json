@@ -65,7 +65,7 @@
         "tufanbarisyildirim/php-apk-parser": "dev-master",
         "geoip2/geoip2": "^3.5",
         "php-ffmpeg/php-ffmpeg": "^1.5",
-        "riverline/multipart-parser": "^2.3",
+        "riverline/multipart-parser": "^2.4",
         "nelmio/api-doc-bundle": "^5.14",
 
         "gemorroj/whordap": "dev-master",
