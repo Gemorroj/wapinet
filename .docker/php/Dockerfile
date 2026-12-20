@@ -1,11 +1,7 @@
-FROM dunglas/frankenphp:1.14-php8.6
-
-# Официальный образ использует docker-php, а henderkes-пакеты собраны под их
-# static PHP, поэтому apt-репозиторий здесь не подходит — берём только .so.
-# APCu 5.1.29-dev и Xdebug 3.6.0-alpha2: PECL-релизы ещё не поддерживают 8.6.
-# После релиза заменить на install-php-extensions apcu xdebug.
-ARG APCU_DEB_URL="https://pkg.henderkes.com/api/packages/86/debian/pool/php-zts/main/php-zts-apcu_5.1.29+php86.0+ext~~dev-2_amd64.deb"
-ARG XDEBUG_DEB_URL="https://pkg.henderkes.com/api/packages/86/debian/pool/php-zts/main/php-zts-xdebug_3.6.0+php86.0+ext~alpha2~~dev0-2_amd64.deb"
+# Dev-образ FrankenPHP с main: содержит новый install-php-extensions
+# (mlocati/install-php-extensions). После релиза FrankenPHP с php/frankenphp#2937
+# вернуться на стабильный dunglas/frankenphp.
+FROM dunglas/frankenphp-dev:sha-ea91be3-php8.6
 
 RUN set -eux; \
     apt-get update; \
@@ -36,18 +32,12 @@ RUN set -eux; \
         pdo_mysql \
         zip
 
+# IPE 0.13.0 ещё не считает APCu 5.2.0 и Xdebug 3.6 поддерживаемыми на PHP 8.6.
+# Убрать --unsupported-extensions=force после обновления IPE в базовом образе.
 RUN set -eux; \
-    ext_dir="$(php -r 'echo ini_get("extension_dir");')"; \
-    curl -fsSL --retry 3 -o /tmp/apcu.deb "${APCU_DEB_URL}"; \
-    curl -fsSL --retry 3 -o /tmp/xdebug.deb "${XDEBUG_DEB_URL}"; \
-    dpkg-deb -x /tmp/apcu.deb /tmp/apcu; \
-    dpkg-deb -x /tmp/xdebug.deb /tmp/xdebug; \
-    cp /tmp/apcu/usr/lib/php-zts/modules/apcu-zts-86.so "$ext_dir/apcu.so"; \
-    cp /tmp/xdebug/usr/lib/php-zts/modules/xdebug-zts-86.so "$ext_dir/xdebug.so"; \
-    echo 'extension=apcu.so' > /usr/local/etc/php/conf.d/docker-php-ext-apcu.ini; \
-    echo 'zend_extension=xdebug.so' > /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini; \
-    rm -rf /tmp/apcu /tmp/apcu.deb /tmp/xdebug /tmp/xdebug.deb; \
-    php -d apc.enable_cli=1 -r 'if (!extension_loaded("apcu") || !extension_loaded("xdebug") || !apcu_store("build-check", 1) || 1 !== apcu_fetch("build-check")) { exit(1); }'
+    install-php-extensions --unsupported-extensions=force \
+        apcu:5.2.0 \
+        'xdebug:^3.6@alpha'
 
 RUN set -eux; \
     mkdir -p /var/www; \
