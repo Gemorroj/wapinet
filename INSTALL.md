@@ -403,13 +403,6 @@ cat > /etc/frankenphp/Caddyfile <<'CADDY'
         num_threads 2
         max_threads 12
         max_wait_time 30s
-
-        worker {
-            file /var/www/wapinet/public/index.php
-            num 8
-            env FRANKENPHP_WORKER 1
-            env FRANKENPHP_LOOP_MAX 500
-        }
     }
 }
 
@@ -446,6 +439,12 @@ wapinet.ru {
         php_server {
             root /var/www/wapinet/public
             try_files {path} index.php
+            worker {
+                file /var/www/wapinet/public/index.php
+                num 8
+                env FRANKENPHP_WORKER 1
+                env FRANKENPHP_LOOP_MAX 500
+            }
         }
     }
 
