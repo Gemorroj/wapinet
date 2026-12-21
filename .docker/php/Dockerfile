@@ -1,7 +1,7 @@
 # Dev-образ FrankenPHP с main: содержит новый install-php-extensions
 # (mlocati/install-php-extensions). После релиза FrankenPHP с php/frankenphp#2937
 # вернуться на стабильный dunglas/frankenphp.
-FROM dunglas/frankenphp-dev:sha-ea91be3-php8.6
+FROM dunglas/frankenphp-dev:sha-74d7061-php8.6
 
 RUN set -eux; \
     apt-get update; \

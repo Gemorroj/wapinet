@@ -54,11 +54,11 @@
         "symfony/yaml": "8.2.*",
         "symfony/scheduler": "8.2.*",
         "symfony/rate-limiter": "8.2.*",
-        "twig/twig": "^3.31",
+        "twig/twig": "^3.32",
         "pagerfanta/doctrine-collections-adapter": "^4.12",
         "pagerfanta/doctrine-orm-adapter": "^4.12",
 
-        "easycorp/easyadmin-bundle": "^5.11",
+        "easycorp/easyadmin-bundle": "^5.12",
         "james-heinrich/getid3": "dev-master",
         "vich/uploader-bundle": "^3.0",
         "liip/imagine-bundle": "^2.19",

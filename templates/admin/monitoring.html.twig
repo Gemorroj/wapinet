@@ -2,19 +2,6 @@
 
 {% block content_title %}Мониторинг{% endblock %}
 
-{% block head_stylesheets %}
-    {{ parent() }}
-    <style>
-        dt.monitoring-label {
-            padding: 0;
-        }
-
-        dd.monitoring-value {
-            padding-right: 0;
-        }
-    </style>
-{% endblock %}
-
 {% types {
     info_general: '\\Ginfo\\Info\\General',
     info_php: '\\Ginfo\\Info\\Php',
@@ -29,16 +16,6 @@
     info_mysql: '\\Ginfo\\Info\\Mysql',
     info_manticore: '\\Ginfo\\Info\\Manticore',
 } %}
-
-{% macro macro_service(service) %}
-    {% if not service %}
-        <twig:ea:Badge color="danger">Не найдено</twig:ea:Badge>
-    {% elseif service.started %}
-        <twig:ea:Badge color="success">{{ service.state }}</twig:ea:Badge>
-    {% else %}
-        <twig:ea:Badge color="warning">{{ service.state }}</twig:ea:Badge>
-    {% endif %}
-{% endmacro %}
 
 {% block main %}
 {% if info_mailer is null and info_mailer_error %}
@@ -65,15 +42,11 @@
                     Общая информация
                 </h3>
                 <div class="card-body">
-                    <dl class="row">
-                        <dt class="col-5 text-end monitoring-label">ОС:</dt>
-                        <dd class="col-7 monitoring-value">{{ info_general.osName }} {{ info_general.architecture }}</dd>
-                        <dt class="col-5 text-end monitoring-label">Ядро:</dt>
-                        <dd class="col-7 monitoring-value">{{ info_general.kernel }}</dd>
-                        <dt class="col-5 text-end monitoring-label">Uptime:</dt>
-                        <dd class="col-7 monitoring-value">{{ info_general.uptime ? info_general.uptime|wapinet_length : 'Неизвестно' }}</dd>
-                        <dt class="col-5 text-end monitoring-label">AppArmor:</dt>
-                        <dd class="col-7 monitoring-value">
+                    <twig:ea:DescriptionList size="sm">
+                        <twig:ea:DescriptionList:Item label="ОС:">{{ info_general.osName }} {{ info_general.architecture }}</twig:ea:DescriptionList:Item>
+                        <twig:ea:DescriptionList:Item label="Ядро:">{{ info_general.kernel }}</twig:ea:DescriptionList:Item>
+                        <twig:ea:DescriptionList:Item label="Uptime:">{{ info_general.uptime ? info_general.uptime|wapinet_length : 'Неизвестно' }}</twig:ea:DescriptionList:Item>
+                        <twig:ea:DescriptionList:Item label="AppArmor:">
                             {% if info_apparmor %}
                                 {{ info_apparmor.enabled ? 'Вкл.' : 'Выкл.' }}
                                 {% if info_apparmor.enabled %}
@@ -82,22 +55,19 @@
                             {% else %}
                                 Отсутствует
                             {% endif %}
-                        </dd>
-                        <dt class="col-5 text-end monitoring-label">Selinux:</dt>
-                        <dd class="col-7 monitoring-value">{{ info_selinux ? (info_selinux.enabled ? 'Вкл.' : 'Выкл.') : 'Отсутствует' }}</dd>
-                        <dt class="col-5 text-end monitoring-label">PHP:</dt>
-                        <dd class="col-7 monitoring-value">{{ info_php.version }}</dd>
-                        <dt class="col-5 text-end monitoring-label">Memory limit:</dt>
-                        <dd class="col-7 monitoring-value">{{ info_php.memoryLimit|wapinet_size }}</dd>
-                        <dt class="col-5 text-end monitoring-label">Realpath cache size:</dt>
-                        <dd class="col-7 monitoring-value">{{ info_php.realpathCacheSizeUsed|wapinet_size }} использовано из {{ info_php.realpathCacheSizeAllowed|wapinet_size }}</dd>
-                        <dt class="col-5 text-end monitoring-label">Расширения PHP:</dt>
-                        <dd class="col-7 monitoring-value">
+                        </twig:ea:DescriptionList:Item>
+                        <twig:ea:DescriptionList:Item label="Selinux:">{{ info_selinux ? (info_selinux.enabled ? 'Вкл.' : 'Выкл.') : 'Отсутствует' }}</twig:ea:DescriptionList:Item>
+                        <twig:ea:DescriptionList:Item label="PHP:">{{ info_php.version }}</twig:ea:DescriptionList:Item>
+                        <twig:ea:DescriptionList:Item label="Memory limit:">{{ info_php.memoryLimit|wapinet_size }}</twig:ea:DescriptionList:Item>
+                        <twig:ea:DescriptionList:Item label="Realpath cache size:">
+                            {{ info_php.realpathCacheSizeUsed|wapinet_size }} использовано из {{ info_php.realpathCacheSizeAllowed|wapinet_size }}
+                        </twig:ea:DescriptionList:Item>
+                        <twig:ea:DescriptionList:Item label="Расширения PHP:">
                             <button type="button" class="btn btn-default" title="PHP modules" onclick="alert('{{ info_php.extensions|sort|join(' ')|escape('js')|replace({'\\u0020': "\\n"}) }}');">
                                 {{ info_php.extensions|length|wapinet_count }} всего
                             </button>
-                        </dd>
-                    </dl>
+                        </twig:ea:DescriptionList:Item>
+                    </twig:ea:DescriptionList>
                 </div>
             </div>
         </div>
@@ -108,24 +78,16 @@
                 </h3>
                 <div class="card-body">
                     {% if info_php.opcache.enabled %}
-                        <dl class="row">
-                            <dt class="col-7 text-end monitoring-label">Закэшировано скриптов:</dt>
-                            <dd class="col-5 monitoring-value">{{ info_php.opcache.cachedScripts|wapinet_count }}</dd>
-                            <dt class="col-7 text-end monitoring-label">Использовано памяти:</dt>
-                            <dd class="col-5 monitoring-value">{{ info_php.opcache.usedMemory|wapinet_size }}</dd>
-                            <dt class="col-7 text-end monitoring-label">Свободно памяти:</dt>
-                            <dd class="col-5 monitoring-value">{{ info_php.opcache.freeMemory|wapinet_size }}</dd>
-                            <dt class="col-7 text-end monitoring-label">Попаданий в кэш:</dt>
-                            <dd class="col-5 monitoring-value">{{ info_php.opcache.hits|wapinet_count }}</dd>
-                            <dt class="col-7 text-end monitoring-label">Промахов мимо кэша:</dt>
-                            <dd class="col-5 monitoring-value">{{ info_php.opcache.misses|wapinet_count }}</dd>
-                            <dt class="col-7 text-end monitoring-label">Закешировно интернированных строк:</dt>
-                            <dd class="col-5 monitoring-value">{{ info_php.opcache.cachedInternedStrings|wapinet_count }}</dd>
-                            <dt class="col-7 text-end monitoring-label">Использовано памяти для интернированных строк:</dt>
-                            <dd class="col-5 monitoring-value">{{ info_php.opcache.internedStringsUsedMemory|wapinet_size }}</dd>
-                            <dt class="col-7 text-end monitoring-label">Свободно памяти для интернированных строк:</dt>
-                            <dd class="col-5 monitoring-value">{{ info_php.opcache.internedStringsFreeMemory|wapinet_size }}</dd>
-                        </dl>
+                        <twig:ea:DescriptionList size="sm">
+                            <twig:ea:DescriptionList:Item label="Закэшировано скриптов:">{{ info_php.opcache.cachedScripts|wapinet_count }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Использовано памяти:">{{ info_php.opcache.usedMemory|wapinet_size }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Свободно памяти:">{{ info_php.opcache.freeMemory|wapinet_size }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Попаданий в кэш:">{{ info_php.opcache.hits|wapinet_count }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Промахов мимо кэша:">{{ info_php.opcache.misses|wapinet_count }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Закешировно интернированных строк:">{{ info_php.opcache.cachedInternedStrings|wapinet_count }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Использовано памяти для интернированных строк:">{{ info_php.opcache.internedStringsUsedMemory|wapinet_size }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Свободно памяти для интернированных строк:">{{ info_php.opcache.internedStringsFreeMemory|wapinet_size }}</twig:ea:DescriptionList:Item>
+                        </twig:ea:DescriptionList>
                     {% else %}
                         Выключен
                     {% endif %}
@@ -139,18 +101,13 @@
                 </h3>
                 <div class="card-body">
                     {% if info_php.apcu.enabled %}
-                        <dl class="row">
-                            <dt class="col-7 text-end monitoring-label">Закэшировано переменных:</dt>
-                            <dd class="col-5 monitoring-value">{{ info_php.apcu.cachedVariables|wapinet_count }}</dd>
-                            <dt class="col-7 text-end monitoring-label">Использовано памяти:</dt>
-                            <dd class="col-5 monitoring-value">{{ info_php.apcu.usedMemory|wapinet_size }}</dd>
-                            <dt class="col-7 text-end monitoring-label">Свободно памяти:</dt>
-                            <dd class="col-5 monitoring-value">{{ info_php.apcu.freeMemory|wapinet_size }}</dd>
-                            <dt class="col-7 text-end monitoring-label">Попаданий в кэш:</dt>
-                            <dd class="col-5 monitoring-value">{{ info_php.apcu.hits|wapinet_count }}</dd>
-                            <dt class="col-7 text-end monitoring-label">Промахов мимо кэша:</dt>
-                            <dd class="col-5 monitoring-value">{{ info_php.apcu.misses|wapinet_count }}</dd>
-                        </dl>
+                        <twig:ea:DescriptionList size="sm">
+                            <twig:ea:DescriptionList:Item label="Закэшировано переменных:">{{ info_php.apcu.cachedVariables|wapinet_count }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Использовано памяти:">{{ info_php.apcu.usedMemory|wapinet_size }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Свободно памяти:">{{ info_php.apcu.freeMemory|wapinet_size }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Попаданий в кэш:">{{ info_php.apcu.hits|wapinet_count }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Промахов мимо кэша:">{{ info_php.apcu.misses|wapinet_count }}</twig:ea:DescriptionList:Item>
+                        </twig:ea:DescriptionList>
                     {% else %}
                         Выключен
                     {% endif %}
@@ -167,11 +124,9 @@
                 </h3>
                 <div class="card-body">
                     {% if info_frankenphp %}
-                        <dl class="row">
-                            <dt class="col-4 text-end monitoring-label">Версия:</dt>
-                            <dd class="col-8 monitoring-value">{{ info_frankenphp.version }}</dd>
-                            <dt class="col-4 text-end monitoring-label">Uptime:</dt>
-                            <dd class="col-8 monitoring-value">
+                        <twig:ea:DescriptionList size="sm">
+                            <twig:ea:DescriptionList:Item label="Версия:">{{ info_frankenphp.version }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Uptime:">
                                 {% for process in info_frankenphp.processes %}
                                     {% if process.master %}
                                         {{ process.uptime is not null ? process.uptime|wapinet_length : '—' }}
@@ -179,27 +134,24 @@
                                 {% else %}
                                     —
                                 {% endfor %}
-                            </dd>
-                            <dt class="col-4 text-end monitoring-label">Процессы:</dt>
-                            <dd class="col-8 monitoring-value">
+                            </twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Процессы:">
                                 {% for process in info_frankenphp.processes %}
                                     <strong>PID {{ process.pid }}</strong>{{ process.master ? ' (master)' : '' }}: VmPeak: {{ process.vmPeak|wapinet_size }}, VmSize: {{ process.vmSize|wapinet_size }}<br />
                                 {% endfor %}
-                            </dd>
-                            <dt class="col-4 text-end monitoring-label">Модули:</dt>
-                            <dd class="col-8 monitoring-value">
+                            </twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Модули:">
                                 <button type="button" class="btn btn-default" title="FrankenPHP modules" onclick="alert('{{ info_frankenphp.listModules|sort|join(' ')|escape('js')|replace({'\\u0020': "\\n"}) }}');">
                                     {{ info_frankenphp.listModules|length|wapinet_count }} всего
                                 </button>
-                            </dd>
-                            <dt class="col-4 text-end monitoring-label">Потоки:</dt>
-                            <dd class="col-8 monitoring-value">
+                            </twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Потоки:">
                                 {{ info_frankenphp.threads|length|wapinet_count }}
                                 {% if info_frankenphp.reservedThreadCount %}
                                     (reserved: {{ info_frankenphp.reservedThreadCount|wapinet_count }})
                                 {% endif %}
-                            </dd>
-                        </dl>
+                            </twig:ea:DescriptionList:Item>
+                        </twig:ea:DescriptionList>
 
                         {% if info_frankenphp.threads %}
                             <div class="d-grid gap-2">
@@ -254,21 +206,14 @@
                     Mysql
                 </h3>
                 <div class="card-body">
-                    <dl class="row">
-                        <dt class="col-4 text-end monitoring-label">Версия:</dt>
-                        <dd class="col-8 monitoring-value">{{ info_mysql.globalVariables['version'] }}</dd>
-                        <dt class="col-4 text-end monitoring-label">SQL Mode:</dt>
-                        <dd class="col-8 monitoring-value">{{ info_mysql.globalVariables['sql_mode'] }}</dd>
-                        <dt class="col-4 text-end monitoring-label">Max connections:</dt>
-                        <dd class="col-8 monitoring-value">{{ info_mysql.globalVariables['max_connections']|wapinet_count }}</dd>
-                        <dt class="col-4 text-end monitoring-label">Max used connections:</dt>
-                        <dd class="col-8 monitoring-value">{{ info_mysql.globalStatus['Max_used_connections']|wapinet_count }}</dd>
-                        <dt class="col-4 text-end monitoring-label">Uptime:</dt>
-                        <dd class="col-8 monitoring-value">{{ info_mysql.globalStatus['Uptime']|wapinet_length }}</dd>
-                        <dt class="col-4 text-end monitoring-label">Innodb Buffer Pool Size:</dt>
-                        <dd class="col-8 monitoring-value">{{ info_mysql.globalVariables['innodb_buffer_pool_size']|wapinet_size }}</dd>
-                        <dt class="col-4 text-end monitoring-label">Data Length:</dt>
-                        <dd class="col-8 monitoring-value">
+                    <twig:ea:DescriptionList size="sm">
+                        <twig:ea:DescriptionList:Item label="Версия:">{{ info_mysql.globalVariables['version'] }}</twig:ea:DescriptionList:Item>
+                        <twig:ea:DescriptionList:Item label="SQL Mode:">{{ info_mysql.globalVariables['sql_mode'] }}</twig:ea:DescriptionList:Item>
+                        <twig:ea:DescriptionList:Item label="Max connections:">{{ info_mysql.globalVariables['max_connections']|wapinet_count }}</twig:ea:DescriptionList:Item>
+                        <twig:ea:DescriptionList:Item label="Max used connections:">{{ info_mysql.globalStatus['Max_used_connections']|wapinet_count }}</twig:ea:DescriptionList:Item>
+                        <twig:ea:DescriptionList:Item label="Uptime:">{{ info_mysql.globalStatus['Uptime']|wapinet_length }}</twig:ea:DescriptionList:Item>
+                        <twig:ea:DescriptionList:Item label="Innodb Buffer Pool Size:">{{ info_mysql.globalVariables['innodb_buffer_pool_size']|wapinet_size }}</twig:ea:DescriptionList:Item>
+                        <twig:ea:DescriptionList:Item label="Data Length:">
                             {% set data_length = 0 %}
                             {% set index_length = 0 %}
                             {% for data in info_mysql.dataLength %}
@@ -277,8 +222,8 @@
                             {% endfor %}
                             Data Size: {{ data_length|wapinet_size }}<br />
                             Index Size: {{ index_length|wapinet_size }}<br />
-                        </dd>
-                    </dl>
+                        </twig:ea:DescriptionList:Item>
+                    </twig:ea:DescriptionList>
                 </div>
             </div>
         </div>
@@ -289,14 +234,11 @@
                 </h3>
                 <div class="card-body">
                     {% if info_manticore %}
-                        <dl class="row">
-                            <dt class="col-4 text-end monitoring-label">Версия:</dt>
-                            <dd class="col-8 monitoring-value">{{ info_manticore.status['version'] }}</dd>
-                            <dt class="col-4 text-end monitoring-label">Uptime:</dt>
-                            <dd class="col-8 monitoring-value">{{ info_manticore.status['uptime']|wapinet_length }}</dd>
-                            <dt class="col-4 text-end monitoring-label">Поисков:</dt>
-                            <dd class="col-8 monitoring-value">{{ info_manticore.status['command_search']|wapinet_count }}</dd>
-                        </dl>
+                        <twig:ea:DescriptionList size="sm">
+                            <twig:ea:DescriptionList:Item label="Версия:">{{ info_manticore.status['version'] }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Uptime:">{{ info_manticore.status['uptime']|wapinet_length }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Поисков:">{{ info_manticore.status['command_search']|wapinet_count }}</twig:ea:DescriptionList:Item>
+                        </twig:ea:DescriptionList>
                     {% else %}
                         Не найден
                     {% endif %}
@@ -312,17 +254,15 @@
                     Очередь Messenger
                 </h3>
                 <div class="card-body">
-                    <dl class="row">
-                        <dt class="col-7 text-end monitoring-label">В очереди async:</dt>
-                        <dd class="col-5 monitoring-value">
+                    <twig:ea:DescriptionList size="sm">
+                        <twig:ea:DescriptionList:Item label="В очереди async:">
                             {% if info_messenger.async is null %}
                                 <twig:ea:Badge color="warning">Неизвестно</twig:ea:Badge>
                             {% else %}
                                 {{ info_messenger.async|wapinet_count }}
                             {% endif %}
-                        </dd>
-                        <dt class="col-7 text-end monitoring-label">В очереди failed:</dt>
-                        <dd class="col-5 monitoring-value">
+                        </twig:ea:DescriptionList:Item>
+                        <twig:ea:DescriptionList:Item label="В очереди failed:">
                             {% if info_messenger.failed is null %}
                                 <twig:ea:Badge color="warning">Неизвестно</twig:ea:Badge>
                             {% elseif info_messenger.failed > 0 %}
@@ -330,8 +270,8 @@
                             {% else %}
                                 <twig:ea:Badge color="success">0</twig:ea:Badge>
                             {% endif %}
-                        </dd>
-                    </dl>
+                        </twig:ea:DescriptionList:Item>
+                    </twig:ea:DescriptionList>
                 </div>
             </div>
         </div>
@@ -342,19 +282,16 @@
                     Почта (SMTP)
                 </h3>
                 <div class="card-body">
-                    <dl class="row">
-                        <dt class="col-7 text-end monitoring-label">Транспорт:</dt>
-                        <dd class="col-5 monitoring-value">{{ info_mailer_scheme ?? '—' }}</dd>
-                        <dt class="col-7 text-end monitoring-label">Сервер:</dt>
-                        <dd class="col-5 monitoring-value">
+                    <twig:ea:DescriptionList size="sm">
+                        <twig:ea:DescriptionList:Item label="Транспорт:">{{ info_mailer_scheme ?? '—' }}</twig:ea:DescriptionList:Item>
+                        <twig:ea:DescriptionList:Item label="Сервер:">
                             {% if info_mailer %}
                                 {{ info_mailer.host }}{{ info_mailer.port ? ':' ~ info_mailer.port : '' }}
                             {% else %}
                                 —
                             {% endif %}
-                        </dd>
-                        <dt class="col-7 text-end monitoring-label">Проверка:</dt>
-                        <dd class="col-5 monitoring-value">
+                        </twig:ea:DescriptionList:Item>
+                        <twig:ea:DescriptionList:Item label="Проверка:">
                             {% if info_mailer is null %}
                                 <twig:ea:Badge color="warning">Не проверяется</twig:ea:Badge>
                             {% elseif info_mailer.available %}
@@ -362,34 +299,32 @@
                             {% else %}
                                 <twig:ea:Badge color="danger">Недоступен</twig:ea:Badge>
                             {% endif %}
-                        </dd>
+                        </twig:ea:DescriptionList:Item>
                         {% if info_mailer %}
                             {% if info_mailer.time is not null %}
-                                <dt class="col-7 text-end monitoring-label">Время:</dt>
-                                <dd class="col-5 monitoring-value">{{ info_mailer.time }} мс</dd>
+                                <twig:ea:DescriptionList:Item label="Время:">{{ info_mailer.time }} мс</twig:ea:DescriptionList:Item>
                             {% endif %}
                             {% if info_mailer.available %}
-                                <dt class="col-7 text-end monitoring-label">TLS:</dt>
-                                <dd class="col-5 monitoring-value">{{ info_mailer.tls ? 'да' : 'нет' }}</dd>
+                                <twig:ea:DescriptionList:Item label="TLS:">{{ info_mailer.tls ? 'да' : 'нет' }}</twig:ea:DescriptionList:Item>
                                 {% if info_mailer.banner %}
-                                    <dt class="col-7 text-end monitoring-label">Баннер:</dt>
-                                    <dd class="col-5 monitoring-value text-break">{{ info_mailer.banner }}</dd>
+                                    <twig:ea:DescriptionList:Item label="Баннер:">
+                                        <span class="text-break">{{ info_mailer.banner }}</span>
+                                    </twig:ea:DescriptionList:Item>
                                 {% endif %}
                                 {% if info_mailer.capabilities %}
-                                    <dt class="col-7 text-end monitoring-label">Возможности:</dt>
-                                    <dd class="col-5 monitoring-value">{{ info_mailer.capabilities|keys|join(', ') }}</dd>
+                                    <twig:ea:DescriptionList:Item label="Возможности:">{{ info_mailer.capabilities|keys|join(', ') }}</twig:ea:DescriptionList:Item>
                                 {% endif %}
                                 {% if info_mailer.authenticated is not null %}
-                                    <dt class="col-7 text-end monitoring-label">Аутентификация:</dt>
-                                    <dd class="col-5 monitoring-value">{{ info_mailer.authenticated ? 'да' : 'нет' }}</dd>
+                                    <twig:ea:DescriptionList:Item label="Аутентификация:">{{ info_mailer.authenticated ? 'да' : 'нет' }}</twig:ea:DescriptionList:Item>
                                 {% endif %}
                             {% endif %}
                             {% if info_mailer.error %}
-                                <dt class="col-7 text-end monitoring-label">Ошибка:</dt>
-                                <dd class="col-5 monitoring-value text-danger">{{ info_mailer.error }}</dd>
+                                <twig:ea:DescriptionList:Item label="Ошибка:">
+                                    <span class="text-danger">{{ info_mailer.error }}</span>
+                                </twig:ea:DescriptionList:Item>
                             {% endif %}
                         {% endif %}
-                    </dl>
+                    </twig:ea:DescriptionList>
                 </div>
             </div>
         </div>
@@ -402,24 +337,28 @@
                     Сервисы
                 </h3>
                 <div class="card-body">
-                    <dl class="row">
-                        {% import _self as macroService %}
-
-                        <dt class="col-6 text-end monitoring-label">FrankenPHP:</dt>
-                        <dd class="col-6 monitoring-value">{{ macroService.macro_service(info_services['frankenphp.service'] ?? null) }}</dd>
-                        <dt class="col-6 text-end monitoring-label">MySQL:</dt>
-                        <dd class="col-6 monitoring-value">{{ macroService.macro_service(info_services['mysql.service'] ?? null) }}</dd>
-                        <dt class="col-6 text-end monitoring-label">Messenger:</dt>
-                        <dd class="col-6 monitoring-value">{{ macroService.macro_service(info_services['messenger.service'] ?? null) }}</dd>
-                        <dt class="col-6 text-end monitoring-label">Scheduler:</dt>
-                        <dd class="col-6 monitoring-value">{{ macroService.macro_service(info_services['scheduler.service'] ?? null) }}</dd>
-                        <dt class="col-6 text-end monitoring-label">Cron:</dt>
-                        <dd class="col-6 monitoring-value">{{ macroService.macro_service(info_services['cron.target'] ?? null) }}</dd>
-                        <dt class="col-6 text-end monitoring-label">Manticore:</dt>
-                        <dd class="col-6 monitoring-value">{{ macroService.macro_service(info_services['manticore.service'] ?? null) }}</dd>
-                        <dt class="col-6 text-end monitoring-label">OpenSSH:</dt>
-                        <dd class="col-6 monitoring-value">{{ macroService.macro_service(info_services['ssh.service'] ?? null) }}</dd>
-                    </dl>
+                    <twig:ea:DescriptionList size="sm">
+                        {% for label, key in {
+                            'FrankenPHP': 'frankenphp.service',
+                            'MySQL': 'mysql.service',
+                            'Messenger': 'messenger.service',
+                            'Scheduler': 'scheduler.service',
+                            'Cron': 'cron.target',
+                            'Manticore': 'manticore.service',
+                            'OpenSSH': 'ssh.service',
+                        } %}
+                            {% set service = info_services[key] ?? null %}
+                            <twig:ea:DescriptionList:Item label="{{ label }}:">
+                                {% if not service %}
+                                    <twig:ea:Badge color="danger">Не найдено</twig:ea:Badge>
+                                {% elseif service.started %}
+                                    <twig:ea:Badge color="success">{{ service.state }}</twig:ea:Badge>
+                                {% else %}
+                                    <twig:ea:Badge color="warning">{{ service.state }}</twig:ea:Badge>
+                                {% endif %}
+                            </twig:ea:DescriptionList:Item>
+                        {% endfor %}
+                    </twig:ea:DescriptionList>
                 </div>
             </div>
         </div>
@@ -430,18 +369,14 @@
                     CPU
                 </h3>
                 <div class="card-body">
-                    <dl class="row">
+                    <twig:ea:DescriptionList size="sm">
                         {% if info_cpu %}
-                            <dt class="col-5 text-end monitoring-label">Процессор:</dt>
-                            <dd class="col-7 monitoring-value">{{ info_cpu.processors[0].model }}</dd>
-                            <dt class="col-5 text-end monitoring-label">Физических ядер:</dt>
-                            <dd class="col-7 monitoring-value">{{ info_cpu.cores|wapinet_count }}</dd>
-                            <dt class="col-5 text-end monitoring-label">Виртуальных ядер:</dt>
-                            <dd class="col-7 monitoring-value">{{ info_cpu.virtual|wapinet_count }}</dd>
+                            <twig:ea:DescriptionList:Item label="Процессор:">{{ info_cpu.processors[0].model }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Физических ядер:">{{ info_cpu.cores|wapinet_count }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Виртуальных ядер:">{{ info_cpu.virtual|wapinet_count }}</twig:ea:DescriptionList:Item>
                         {% endif %}
-                        <dt class="col-5 text-end monitoring-label">Loadavg:</dt>
-                        <dd class="col-7 monitoring-value">{{ info_general.load ? info_general.load|join(' ') : 'Неизвестно' }}</dd>
-                    </dl>
+                        <twig:ea:DescriptionList:Item label="Loadavg:">{{ info_general.load ? info_general.load|join(' ') : 'Неизвестно' }}</twig:ea:DescriptionList:Item>
+                    </twig:ea:DescriptionList>
                 </div>
             </div>
         </div>
@@ -452,20 +387,14 @@
                 </h3>
                 <div class="card-body">
                     {% if info_memory %}
-                        <dl class="row">
-                            <dt class="col-6 text-end monitoring-label">Использовано:</dt>
-                            <dd class="col-6 monitoring-value">{{ info_memory.used|wapinet_size }}</dd>
-                            <dt class="col-6 text-end monitoring-label">Свободно:</dt>
-                            <dd class="col-6 monitoring-value">{{ info_memory.free|wapinet_size }}</dd>
-                            <dt class="col-6 text-end monitoring-label">Разделяемая память:</dt>
-                            <dd class="col-6 monitoring-value">{{ info_memory.shared|wapinet_size }}</dd>
-                            <dt class="col-6 text-end monitoring-label">Закэшировано памяти:</dt>
-                            <dd class="col-6 monitoring-value">{{ info_memory.cached|wapinet_size }}</dd>
-                            <dt class="col-6 text-end monitoring-label">Swap использовано:</dt>
-                            <dd class="col-6 monitoring-value">{{ info_memory.swapUsed|wapinet_size }}</dd>
-                            <dt class="col-6 text-end monitoring-label">Swap свободно:</dt>
-                            <dd class="col-6 monitoring-value">{{ info_memory.swapFree|wapinet_size }}</dd>
-                        </dl>
+                        <twig:ea:DescriptionList size="sm">
+                            <twig:ea:DescriptionList:Item label="Использовано:">{{ info_memory.used|wapinet_size }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Свободно:">{{ info_memory.free|wapinet_size }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Разделяемая память:">{{ info_memory.shared|wapinet_size }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Закэшировано памяти:">{{ info_memory.cached|wapinet_size }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Swap использовано:">{{ info_memory.swapUsed|wapinet_size }}</twig:ea:DescriptionList:Item>
+                            <twig:ea:DescriptionList:Item label="Swap свободно:">{{ info_memory.swapFree|wapinet_size }}</twig:ea:DescriptionList:Item>
+                        </twig:ea:DescriptionList>
                     {% else %}
                         Неизвестно
                     {% endif %}
@@ -488,12 +417,14 @@
                                 {{ network.name }} ({{ network.state }})
                             </h3>
                             <div class="card-body">
-                                <dl class="row">
-                                    <dt class="col-5 text-end monitoring-label">Отправлено:</dt>
-                                    <dd class="col-7 monitoring-value">{{ network.statsSent ? network.statsSent.bytes|wapinet_size ~ ' (ошибок: ' ~ network.statsSent.errors|wapinet_count ~ ')' : '' }}</dd>
-                                    <dt class="col-5 text-end monitoring-label">Получено:</dt>
-                                    <dd class="col-7 monitoring-value">{{ network.statsReceived ? network.statsReceived.bytes|wapinet_size ~ ' (ошибок: ' ~ network.statsReceived.errors|wapinet_count ~ ')' : '' }}</dd>
-                                </dl>
+                                <twig:ea:DescriptionList size="sm">
+                                    <twig:ea:DescriptionList:Item label="Отправлено:">
+                                        {{ network.statsSent ? network.statsSent.bytes|wapinet_size ~ ' (ошибок: ' ~ network.statsSent.errors|wapinet_count ~ ')' : '—' }}
+                                    </twig:ea:DescriptionList:Item>
+                                    <twig:ea:DescriptionList:Item label="Получено:">
+                                        {{ network.statsReceived ? network.statsReceived.bytes|wapinet_size ~ ' (ошибок: ' ~ network.statsReceived.errors|wapinet_count ~ ')' : '—' }}
+                                    </twig:ea:DescriptionList:Item>
+                                </twig:ea:DescriptionList>
                             </div>
                         </div>
                     {% else %}
@@ -510,12 +441,11 @@
                 </h3>
                 <div class="card-body">
                     {% if info_disk.drives %}
-                        <dl class="row">
+                        <twig:ea:DescriptionList size="sm">
                             {% for drive in info_disk.drives %}
-                                <dt class="col-5 text-end monitoring-label">{{ drive.name }}:</dt>
-                                <dd class="col-7 monitoring-value">{{ drive.size|wapinet_size }}</dd>
+                                <twig:ea:DescriptionList:Item label="{{ drive.name }}:">{{ drive.size|wapinet_size }}</twig:ea:DescriptionList:Item>
                             {% endfor %}
-                        </dl>
+                        </twig:ea:DescriptionList>
                     {% else %}
                         Неизвестно
                     {% endif %}
@@ -535,14 +465,11 @@
                                 {{ mount.mount }}
                             </h3>
                             <div class="card-body">
-                                <dl class="row">
-                                    <dt class="col-5 text-end monitoring-label">Файловая система:</dt>
-                                    <dd class="col-7 monitoring-value">{{ mount.type }}</dd>
-                                    <dt class="col-5 text-end monitoring-label">Использовано:</dt>
-                                    <dd class="col-7 monitoring-value">{{ mount.used|wapinet_size }} ({{ mount.usedPercent }}%)</dd>
-                                    <dt class="col-5 text-end monitoring-label">Свободно:</dt>
-                                    <dd class="col-7 monitoring-value">{{ mount.free|wapinet_size }} ({{ mount.freePercent }}%)</dd>
-                                </dl>
+                                <twig:ea:DescriptionList size="sm">
+                                    <twig:ea:DescriptionList:Item label="Файловая система:">{{ mount.type }}</twig:ea:DescriptionList:Item>
+                                    <twig:ea:DescriptionList:Item label="Использовано:">{{ mount.used|wapinet_size }} ({{ mount.usedPercent }}%)</twig:ea:DescriptionList:Item>
+                                    <twig:ea:DescriptionList:Item label="Свободно:">{{ mount.free|wapinet_size }} ({{ mount.freePercent }}%)</twig:ea:DescriptionList:Item>
+                                </twig:ea:DescriptionList>
                             </div>
                         </div>
                     {% else %}
@@ -554,4 +481,3 @@
     </div>
 </div>
 {% endblock main %}
-
