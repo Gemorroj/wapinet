@@ -257,52 +257,7 @@ apt install \
   php-zts-zip
 ```
 
-Прослойка для `php`:
-
-```bash
-cat > /usr/local/bin/php <<'PHP'
-#!/usr/bin/env bash
-set -euo pipefail
-
-args=()
-passthrough=0
-expect_d_value=0
-
-for arg in "$@"; do
-    if (( passthrough )); then
-        args+=("$arg")
-        continue
-    fi
-
-    if [ "$arg" = "--" ]; then
-        passthrough=1
-        args+=("$arg")
-        continue
-    fi
-
-    if (( expect_d_value )); then
-        expect_d_value=0
-        continue
-    fi
-
-    case "$arg" in
-        -d)
-            expect_d_value=1
-            ;;
-        -d\ *|-d*)
-            ;;
-        *)
-            args+=("$arg")
-            ;;
-    esac
-done
-
-exec /usr/bin/frankenphp php-cli "${args[@]}"
-PHP
-chmod 755 /usr/local/bin/php
-```
-
-`frankenphp php-cli` не поддерживает `-d`, поэтому wrapper их отбрасывает; `--` и аргументы после него передаются как есть.
+Пакет `php-zts-cli` устанавливает CLI-бинарник `/usr/bin/php-zts`: его используем для консольных команд, `PHP_PATH` и systemd-юнитов. FrankenPHP нужен только как веб-сервер.
 
 Для PECL-расширений, которых нет в `php-zts-*`, можно использовать PIE:
 
@@ -314,12 +269,12 @@ pie-zts install vendor/package
 Проверка PHP и расширений:
 
 ```bash
-php -v
-php --ini
-php -r 'foreach (["apcu","fileinfo","gd","intl","pdo_mysql","sodium","simplexml","zip","curl","mbstring","opcache","pcntl"] as $e) printf("%s=%s\n", $e, extension_loaded($e) ? "ok" : "MISSING");'
+php-zts -v
+php-zts --ini
+php-zts -r 'foreach (["apcu","fileinfo","gd","intl","pdo_mysql","sodium","simplexml","zip","curl","mbstring","opcache","pcntl"] as $e) printf("%s=%s\n", $e, extension_loaded($e) ? "ok" : "MISSING");'
 ```
 
-Пути deb-пакета: `/etc/php-zts/php.ini`, `/etc/php-zts/conf.d/*.ini`, `/etc/frankenphp/Caddyfile`. Если `php --ini` показывает другие пути — использовать их.
+Пути deb-пакета: `/etc/php-zts/php.ini`, `/etc/php-zts/conf.d/*.ini`, `/etc/frankenphp/Caddyfile`. Если `php-zts --ini` показывает другие пути — использовать их.
 
 Composer:
 
@@ -359,7 +314,7 @@ cd wapinet
 
 cp .env.dist .env
 # edit .env: APP_ENV=prod, APP_DEBUG=0, DATABASE_URL, MANTICORE_HOST,
-# MAILER_DSN, PHP_PATH=/usr/local/bin/php, P7Z_PATH=/usr/local/bin/7zz и т.д.
+# MAILER_DSN, PHP_PATH=/usr/bin/php-zts, P7Z_PATH=/usr/local/bin/7zz и т.д.
 ```
 
 ```bash
@@ -515,10 +470,10 @@ systemctl daemon-reload
 
 ```bash
 cd /var/www/wapinet
-php ../composer.phar install --no-dev --optimize-autoloader
-php bin/console about
-php bin/console cache:clear --env=prod
-php bin/console cache:warmup --env=prod
+php-zts ../composer.phar install --no-dev --optimize-autoloader
+php-zts bin/console about
+php-zts bin/console cache:clear --env=prod
+php-zts bin/console cache:warmup --env=prod
 ```
 
 Права на записываемые каталоги:
@@ -600,9 +555,9 @@ systemctl enable --now messenger scheduler
 ```bash
 cd /var/www/wapinet
 git pull
-php ../composer.phar install --no-dev --optimize-autoloader
-php bin/console cache:clear --env=prod
-php bin/console cache:warmup --env=prod
+php-zts ../composer.phar install --no-dev --optimize-autoloader
+php-zts bin/console cache:clear --env=prod
+php-zts bin/console cache:warmup --env=prod
 chown -R www-data:www-data var
 chmod -R u+rwX,g+rwX,o-rwx var
 systemctl restart messenger scheduler
