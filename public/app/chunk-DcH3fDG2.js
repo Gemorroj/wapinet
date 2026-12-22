@@ -1,0 +1,1 @@
+import{i as G}from"./chunk-BOyUjnXs.js";import{Fi as h,Jr as X,ca as nw,ja as sr,pa as p7,sr as Oi}from"./main-OM5XJDOD.js";function y(){let o=h(G,{optional:!0}),f=o?.control()||h(sr,{optional:!0}),p=nw(p7(f,h(Oi)),{requireSync:!0});return X(()=>{let r=o?.child();return r?r.value():p()})}export{y as t};

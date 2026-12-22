@@ -61,7 +61,7 @@
         "easycorp/easyadmin-bundle": "^5.12",
         "james-heinrich/getid3": "dev-master",
         "vich/uploader-bundle": "^3.0",
-        "liip/imagine-bundle": "^2.19",
+        "liip/imagine-bundle": "^2.20",
         "tufanbarisyildirim/php-apk-parser": "dev-master",
         "geoip2/geoip2": "^3.5",
         "php-ffmpeg/php-ffmpeg": "^1.5",

@@ -1,1 +1,0 @@
-import{Fi as h,ft as B,pt as Bt,rr as O,zr as V}from"./main-CLF7LFPG.js";var c=class e{api=h(Bt);state=V(null);config=this.state.asReadonly();async load(){let o=this.state();if(o!==null)return o;let t=await this.api.invoke(B);return this.state.set(t),t}static ɵfac=function(t){return new(t||e)};static ɵprov=O({token:e,factory:e.ɵfac,providedIn:`root`})};export{c as t};
