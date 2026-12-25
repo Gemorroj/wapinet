@@ -8,14 +8,18 @@
 
 ```bash
 apt update && sudo apt dist-upgrade && sudo apt autoremove --purge
-apt install software-properties-common curl wget git unzip htop mc cron
-systemctl enable --now cron
+apt install software-properties-common curl wget git unzip htop mc
 install -d /var/www
 hostnamectl set-hostname wapinet.ru
 timedatectl set-timezone UTC
 
 # edit /etc/hosts to associate domain to ip address without dns requests. see https://www.linode.com/docs/guides/getting-started/#update-your-systems-hosts-file
-# edit /etc/ssh/sshd_config - set `Port 2200`
+# edit /etc/ssh/sshd_config.d/00-wapinet.conf:
+#   Port 2200
+#   PubkeyAuthentication yes
+#   PasswordAuthentication no
+#   KbdInteractiveAuthentication no
+#   PermitRootLogin prohibit-password
 # edit /root/.ssh/authorized_keys - add public key
 reboot
 ```
@@ -217,10 +221,6 @@ index gist
     index_exact_words = 1
     charset_table = 0..9, english, russian, _
 }
-EOF
-
-cat > /etc/cron.d/manticore <<'EOF'
-0 2 * * * manticore /usr/bin/indexer --rotate --all >> /var/log/manticore/indexer.log 2>&1
 EOF
 
 systemctl enable manticore
@@ -438,27 +438,9 @@ www.wapinet.ru {
 CADDY
 
 
-install -d /etc/systemd/system/frankenphp.service.d
-cat > /etc/systemd/system/frankenphp.service.d/wapinet.conf <<'UNIT'
-[Service]
-User=www-data
-Group=www-data
-WorkingDirectory=/var/www/wapinet
-
-Environment=APP_ENV=prod
-Environment=APP_DEBUG=0
-Environment=XDG_DATA_HOME=/var/lib/frankenphp
-Environment=XDG_CONFIG_HOME=/var/lib/frankenphp
-Environment=GODEBUG=cgocheck=0
-
-MemoryMax=1800M
-TimeoutStopSec=60s
-Restart=always
-RestartSec=3s
-
-AmbientCapabilities=CAP_NET_BIND_SERVICE
-LimitNOFILE=1048576
-UNIT
+cp bin/frankenphp/frankenphp.service.dist bin/frankenphp/frankenphp.service
+# edit bin/frankenphp/frankenphp.service
+ln -s /var/www/wapinet/bin/frankenphp/frankenphp.service /etc/systemd/system/frankenphp.service
 
 install -d -o www-data -g www-data /var/lib/frankenphp
 install -d -o www-data -g www-data -m 0700 var/sessions
@@ -508,7 +490,18 @@ mysql -u wapinet -p wapinet < wapinet.sql
 # Первичная индексация Manticore и загрузка таблиц в searchd
 sudo -u manticore /usr/bin/indexer --rotate --all
 systemctl restart manticore
+
+# Ежедневная индексация через systemd timer
+cp bin/manticore/manticore-indexer.service.dist bin/manticore/manticore-indexer.service
+cp bin/manticore/manticore-indexer.timer.dist bin/manticore/manticore-indexer.timer
+# edit bin/manticore/manticore-indexer.service
+ln -s /var/www/wapinet/bin/manticore/manticore-indexer.service /etc/systemd/system/manticore-indexer.service
+ln -s /var/www/wapinet/bin/manticore/manticore-indexer.timer /etc/systemd/system/manticore-indexer.timer
+systemctl daemon-reload
+systemctl enable --now manticore-indexer.timer
 ```
+
+`Persistent=true` догоняет пропущенный запуск после простоя, поэтому при первом включении таймер может сразу запустить индексацию. Логи — в journald.
 
 ## Запуск FrankenPHP
 

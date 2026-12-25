@@ -1,0 +1,35 @@
+[Unit]
+Description=FrankenPHP - The modern PHP app server
+Documentation=https://frankenphp.dev/docs/
+After=network.target network-online.target
+Requires=network-online.target
+
+[Service]
+Type=notify
+User=www-data
+Group=www-data
+ExecStartPre=/usr/bin/frankenphp validate --config /etc/frankenphp/Caddyfile
+ExecStart=/usr/bin/frankenphp run --environ --config /etc/frankenphp/Caddyfile
+ExecReload=/usr/bin/frankenphp reload --config /etc/frankenphp/Caddyfile --force
+WorkingDirectory=/var/www/wapinet
+
+Environment=APP_ENV=prod
+Environment=APP_DEBUG=0
+Environment=XDG_DATA_HOME=/var/lib/frankenphp
+Environment=XDG_CONFIG_HOME=/var/lib/frankenphp
+Environment=GODEBUG=cgocheck=0
+
+MemoryMax=1800M
+TimeoutStopSec=60s
+Restart=always
+RestartSec=3s
+
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+LimitNOFILE=1048576
+LimitNPROC=512
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
