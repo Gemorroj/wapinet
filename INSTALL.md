@@ -14,13 +14,20 @@ hostnamectl set-hostname wapinet.ru
 timedatectl set-timezone UTC
 
 # edit /etc/hosts to associate domain to ip address without dns requests. see https://www.linode.com/docs/guides/getting-started/#update-your-systems-hosts-file
-# edit /etc/ssh/sshd_config.d/00-wapinet.conf:
-#   Port 2200
-#   PubkeyAuthentication yes
-#   PasswordAuthentication no
-#   KbdInteractiveAuthentication no
-#   PermitRootLogin prohibit-password
+# 00- sshd использует первое встреченное значение
+cat > /etc/ssh/sshd_config.d/00-wapinet.conf <<'EOF'
+Port 2200
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin prohibit-password
+EOF
+sshd -t
+sshd -T | grep -E '^(port|pubkeyauthentication|passwordauthentication|kbdinteractiveauthentication|permitrootlogin) '
+
 # edit /root/.ssh/authorized_keys - add public key
+
+sudo ufw allow 2200/tcp
 reboot
 ```
 
@@ -527,6 +534,7 @@ curl -s https://wapinet.ru/api/health
 ufw allow 80/tcp
 ufw allow 443/tcp
 ufw allow 443/udp
+ufw allow 2200/tcp
 ```
 
 ## Messenger и scheduler
