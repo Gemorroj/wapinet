@@ -1,7 +1,4 @@
-# Dev-образ FrankenPHP с main: содержит новый install-php-extensions
-# (mlocati/install-php-extensions). После релиза FrankenPHP с php/frankenphp#2937
-# вернуться на стабильный dunglas/frankenphp.
-FROM dunglas/frankenphp-dev:sha-74d7061-php8.6
+FROM dunglas/frankenphp:1.14-php8.6
 
 RUN set -eux; \
     apt-get update; \
@@ -32,11 +29,11 @@ RUN set -eux; \
         pdo_mysql \
         zip
 
-# IPE 0.13.0 ещё не считает APCu 5.2.0 и Xdebug 3.6 поддерживаемыми на PHP 8.6.
+# IPE 0.14.1 всё ещё не считает Xdebug 3.6 поддерживаемым на PHP 8.6.
 # Убрать --unsupported-extensions=force после обновления IPE в базовом образе.
 RUN set -eux; \
     install-php-extensions --unsupported-extensions=force \
-        apcu:5.2.0 \
+        apcu \
         'xdebug:^3.6@alpha'
 
 RUN set -eux; \
