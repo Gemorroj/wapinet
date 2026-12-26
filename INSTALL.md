@@ -82,9 +82,6 @@ rm manticore-repo.noarch.deb
 apt update
 apt install manticore
 apt install libmysqlclient24
-# indexer из jammy-сборки Manticore ищет libmysqlclient.so.21, в Ubuntu 26.04 есть только .so.24
-ln -sf /usr/lib/x86_64-linux-gnu/libmysqlclient.so.24 /usr/lib/x86_64-linux-gnu/libmysqlclient.so.21
-ldconfig
 ```
 
 ```bash
@@ -236,7 +233,7 @@ systemctl enable manticore
 systemctl restart manticore
 
 # После импорта данных и после каждого изменения данных:
-# sudo -u manticore /usr/bin/indexer --rotate --all
+# sudo -u manticore env MYSQL_LIB=libmysqlclient.so.24 /usr/bin/indexer --rotate --all
 ```
 
 ## FrankenPHP
@@ -491,7 +488,7 @@ rsync -aH --info=progress2 --partial --chown=www-data:www-data -e 'ssh -p 2200' 
 mysql -u wapinet -p wapinet < wapinet.sql
 
 # Первичная индексация Manticore и загрузка таблиц в searchd
-sudo -u manticore /usr/bin/indexer --rotate --all
+sudo -u manticore env MYSQL_LIB=libmysqlclient.so.24 /usr/bin/indexer --rotate --all
 systemctl restart manticore
 
 # Ежедневная индексация через systemd timer

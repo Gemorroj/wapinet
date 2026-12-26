@@ -6,4 +6,5 @@ After=manticore.service
 Type=oneshot
 User=manticore
 Group=manticore
+Environment=MYSQL_LIB=libmysqlclient.so.24
 ExecStart=/usr/bin/indexer --rotate --all
