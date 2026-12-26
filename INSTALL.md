@@ -117,7 +117,7 @@ searchd
 source config
 {
     type = mysql
-    sql_host = localhost
+    sql_host = 127.0.0.1
     sql_user = wapinet
     sql_pass = password
     sql_db = wapinet
@@ -477,15 +477,15 @@ mysql -u root -p
 
 ```sql
 CREATE DATABASE IF NOT EXISTS wapinet CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-CREATE USER 'wapinet'@'localhost' IDENTIFIED BY 'password';
-GRANT ALL ON wapinet.* TO 'wapinet'@'localhost';
-GRANT SELECT ON forum.* TO 'wapinet'@'localhost';
+CREATE USER 'wapinet'@'127.0.0.1' IDENTIFIED BY 'password';
+GRANT ALL ON wapinet.* TO 'wapinet'@'127.0.0.1';
+GRANT SELECT ON forum.* TO 'wapinet'@'127.0.0.1';
 QUIT;
 ```
 
 ```bash
 rsync -aH --info=progress2 --partial --chown=www-data:www-data -e 'ssh -p 2200' root@oldip:/var/www/wapinet/public/static/file/ /var/www/wapinet/public/static/file/
-mysql -u wapinet -p wapinet < wapinet.sql
+mysql -h 127.0.0.1 -u wapinet -p wapinet < wapinet.sql
 
 # Первичная индексация Manticore и загрузка таблиц в searchd
 sudo -u manticore env MYSQL_LIB=libmysqlclient.so.24 /usr/bin/indexer --rotate --all
