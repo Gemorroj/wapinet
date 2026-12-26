@@ -19,8 +19,14 @@ describe('Online', () => {
                 id: 2,
                 datetime: '2026-01-01T12:01:00+00:00',
                 browser: 'Chrome',
-                ip: '127.0.0.1',
+                ip: '185.140.247.122',
                 path: '/files',
+                geo: {
+                    country: 'Чехия',
+                    countryCode: 'CZ',
+                    city: 'Прага',
+                    inEuropeanUnion: true,
+                },
             },
         ],
         count: 2,
@@ -44,9 +50,15 @@ describe('Online', () => {
         expect(text).toContain('Всего: 2');
         expect(text).toContain('Firefox');
         expect(text).toContain('Chrome');
-        expect(text).toContain('IP: 127.0.0.1');
+        expect(text).toContain('IP: 185.140.247.122');
+        expect(text).toContain('Чехия (CZ), Прага');
         expect(text).toContain('/files');
         expect(text).toContain('Обновлено:');
+
+        const flags = fixture.nativeElement.querySelectorAll('.online__flag') as NodeListOf<HTMLImageElement>;
+        expect(flags.length).toBe(1);
+        expect(flags[0].src).toContain('/flags/cz.svg');
+        expect(flags[0].alt).toBe('Чехия (CZ), Прага');
 
         fixture.destroy();
     });

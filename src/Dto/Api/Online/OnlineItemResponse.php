@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Dto\Api\Online;
 
+use App\Dto\Api\Network\BrowserGeoInfo;
+
 final readonly class OnlineItemResponse
 {
     public function __construct(
@@ -12,6 +14,7 @@ final readonly class OnlineItemResponse
         public string $browser,
         public ?string $ip,
         public ?string $path,
+        public ?BrowserGeoInfo $geo,
     ) {
     }
 }

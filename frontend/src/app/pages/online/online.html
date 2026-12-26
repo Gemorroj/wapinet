@@ -30,7 +30,13 @@
                     @if (item.ip || item.path) {
                         <div tuiSubtitle>
                             @if (item.ip) {
-                                IP: {{ item.ip }}
+                                <span>IP: {{ item.ip }}</span>
+                                @if (flagUrl(item.geo); as flag) {
+                                    <img class="online__flag" [src]="flag" [alt]="geoLabel(item.geo) ?? ''" [title]="geoLabel(item.geo) ?? ''" loading="lazy" />
+                                }
+                                @if (geoLabel(item.geo); as geo) {
+                                    <span class="online__geo">{{ geo }}</span>
+                                }
                             }
                             @if (item.path) {
                                 · {{ item.path }}

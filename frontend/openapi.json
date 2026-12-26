@@ -4327,6 +4327,16 @@
                     },
                     "path": {
                         "type": ["string", "null"]
+                    },
+                    "geo": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/BrowserGeoInfo"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
                     }
                 },
                 "type": "object"

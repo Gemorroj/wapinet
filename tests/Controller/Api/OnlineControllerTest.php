@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller\Api;
 
+use App\Service\Network\IpGeoLookup;
 use App\Tests\WebTestCaseWapinet;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -13,7 +14,7 @@ final class OnlineControllerTest extends WebTestCaseWapinet
     public function testPublicListHidesSensitiveFields(): void
     {
         $client = static::createClient();
-        $browser = $this->createOnlineEntry();
+        $browser = $this->createOnlineEntry('8.8.8.8');
         $client->request('GET', '/api/online');
 
         static::assertResponseIsSuccessful();
@@ -23,6 +24,8 @@ final class OnlineControllerTest extends WebTestCaseWapinet
 
         static::assertNull($item['ip']);
         static::assertNull($item['path']);
+        static::assertArrayHasKey('geo', $item);
+        static::assertNull($item['geo']);
         static::assertGreaterThan(0, $data['count']);
     }
 
@@ -59,16 +62,43 @@ final class OnlineControllerTest extends WebTestCaseWapinet
 
         static::assertSame('127.0.0.1', $item['ip']);
         static::assertSame('/test/path', $item['path']);
+        static::assertNull($item['geo']);
     }
 
-    private function createOnlineEntry(): string
+    public function testAdminSeesGeoForPublicIp(): void
+    {
+        $client = static::createClient();
+        $lookup = static::getContainer()->get(IpGeoLookup::class);
+        if (null === $lookup->lookup('8.8.8.8')) {
+            static::markTestSkipped('GeoLite2 database is unavailable.');
+        }
+
+        $browser = $this->createOnlineEntry('8.8.8.8');
+        $username = $this->createAdmin();
+        $token = $this->login($client, $username);
+
+        $client->request('GET', '/api/online', [], [], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$token,
+        ]);
+
+        static::assertResponseIsSuccessful();
+
+        $item = $this->findItem($this->json($client), $browser);
+
+        static::assertSame('8.8.8.8', $item['ip']);
+        static::assertIsArray($item['geo']);
+        static::assertMatchesRegularExpression('/^[A-Z]{2}$/', $item['geo']['countryCode']);
+        static::assertNotEmpty($item['geo']['country']);
+    }
+
+    private function createOnlineEntry(string $ip = '127.0.0.1'): string
     {
         $connection = static::getContainer()->get(Connection::class);
         $browser = 'test_browser_'.\bin2hex(\random_bytes(4));
 
         $connection->insert('online', [
             'datetime' => new \DateTimeImmutable()->format('Y-m-d H:i:s'),
-            'ip' => '127.0.0.1',
+            'ip' => $ip,
             'browser' => $browser,
             'path' => '/test/path',
         ]);

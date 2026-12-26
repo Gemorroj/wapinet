@@ -7,6 +7,7 @@ namespace App\Controller\Api;
 use App\Dto\Api\Online\OnlineItemResponse;
 use App\Dto\Api\Online\OnlineListResponse;
 use App\Repository\OnlineRepository;
+use App\Service\Network\IpGeoLookup;
 use App\Service\OnlineTracker;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
@@ -25,20 +26,26 @@ final class OnlineController extends AbstractController
         description: 'Current online sessions',
         content: new Model(type: OnlineListResponse::class),
     )]
-    public function list(Request $request, OnlineRepository $onlineRepository, OnlineTracker $onlineTracker): JsonResponse
-    {
+    public function list(
+        Request $request,
+        OnlineRepository $onlineRepository,
+        OnlineTracker $onlineTracker,
+        IpGeoLookup $geoLookup,
+    ): JsonResponse {
         $onlineTracker->track($request);
 
         $isAdmin = $this->isGranted('ROLE_ADMIN');
         $items = [];
 
         foreach ($onlineRepository->getRecent() as $online) {
+            $ip = $isAdmin ? $online->getIp() : null;
             $items[] = new OnlineItemResponse(
                 (int) $online->getId(),
                 \DateTimeImmutable::createFromInterface($online->getDatetime()),
                 $online->getBrowser(),
-                $isAdmin ? $online->getIp() : null,
+                $ip,
                 $isAdmin ? $online->getPath() : null,
+                null !== $ip ? $geoLookup->lookup($ip) : null,
             );
         }
 

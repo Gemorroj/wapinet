@@ -2,9 +2,10 @@ import { DatePipe } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { TuiButton, TuiCell, TuiIcon, TuiLoader, TuiNotificationDirective, TuiTitle } from '@taiga-ui/core';
 
-import { OnlineItemResponse } from '../../api/generated/models';
+import { BrowserGeoInfo, OnlineItemResponse } from '../../api/generated/models';
 import { OnlineApi } from '../../core/api/online-api';
 import { describeError } from '../../core/api/problem-details';
+import { countryFlagUrl, geoCountryLabel } from '../../core/browser/country-flag';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
 import { RelativeDatePipe } from '../../shared/relative-date/relative-date.pipe';
 
@@ -34,6 +35,20 @@ export class Online implements OnInit, OnDestroy {
         if (null !== this.timer) {
             clearInterval(this.timer);
         }
+    }
+
+    protected flagUrl(geo?: BrowserGeoInfo | null): string | undefined {
+        const code = geo?.countryCode;
+
+        return code ? countryFlagUrl(code) : undefined;
+    }
+
+    protected geoLabel(geo?: BrowserGeoInfo | null): string | null {
+        const country = geoCountryLabel(geo);
+        const place = geo?.city ?? geo?.region;
+        const label = [country, place].filter(Boolean).join(', ');
+
+        return '' !== label ? label : null;
     }
 
     protected async load(): Promise<void> {
