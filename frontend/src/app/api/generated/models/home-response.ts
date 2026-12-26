@@ -8,5 +8,4 @@ export interface HomeResponse {
     gists: number;
     guestbook: number;
     newsLastDate?: string | null;
-    online: number;
 }

@@ -62,6 +62,7 @@ export type { ObfuscatorInfoResponse } from './models/obfuscator-info-response';
 export type { ObfuscatorLevel } from './models/obfuscator-level';
 export type { ObfuscatorRequest } from './models/obfuscator-request';
 export type { ObfuscatorResponse } from './models/obfuscator-response';
+export type { OnlineCountResponse } from './models/online-count-response';
 export type { OnlineItemResponse } from './models/online-item-response';
 export type { OnlineListResponse } from './models/online-list-response';
 export type { PhpValidatorInfoResponse } from './models/php-validator-info-response';

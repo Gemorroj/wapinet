@@ -29,6 +29,22 @@ final class OnlineControllerTest extends WebTestCaseWapinet
         static::assertGreaterThan(0, $data['count']);
     }
 
+    public function testPublicCount(): void
+    {
+        $client = static::createClient();
+        $this->createOnlineEntry();
+
+        $client->request('GET', '/api/online/count');
+
+        static::assertResponseIsSuccessful();
+        static::assertStringContainsString('max-age=15', (string) $client->getResponse()->headers->get('Cache-Control'));
+
+        $data = $this->json($client);
+
+        static::assertSame(['count'], \array_keys($data));
+        static::assertGreaterThanOrEqual(1, $data['count']);
+    }
+
     public function testRequestIsTracked(): void
     {
         $client = static::createClient();

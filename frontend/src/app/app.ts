@@ -1,9 +1,11 @@
-import { Component, OnInit, effect, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TUI_DARK_MODE, TuiButton, TuiDataList, TuiDropdown, TuiIcon, TuiLink, TuiRoot } from '@taiga-ui/core';
 
 import { Auth } from './core/auth/auth';
-import { SiteStats } from './core/api/site-stats';
+import { OnlineStats } from './core/api/online-stats';
+
+const ONLINE_REFRESH_INTERVAL = 60_000;
 
 interface NavItem {
     readonly label: string;
@@ -17,11 +19,12 @@ interface NavItem {
     styleUrl: './app.css',
     templateUrl: './app.html',
 })
-export class App implements OnInit {
+export class App implements OnInit, OnDestroy {
     protected readonly auth = inject(Auth);
     protected readonly dark = inject(TUI_DARK_MODE);
     private readonly router = inject(Router);
-    private readonly siteStats = inject(SiteStats);
+    private readonly onlineStats = inject(OnlineStats);
+    private refreshTimer: ReturnType<typeof setInterval> | null = null;
 
     protected readonly navItems: readonly NavItem[] = [
         { label: 'Главная', link: '/' },
@@ -31,7 +34,7 @@ export class App implements OnInit {
         { label: 'Гостевая', link: '/guestbook' },
         { label: 'Новости', link: '/news' },
     ];
-    protected readonly stats = this.siteStats.value;
+    protected readonly online = this.onlineStats.value;
     protected readonly menuOpen = signal(false);
 
     constructor() {
@@ -41,7 +44,14 @@ export class App implements OnInit {
     }
 
     async ngOnInit(): Promise<void> {
-        await this.siteStats.load();
+        await this.onlineStats.load();
+        this.refreshTimer = setInterval(() => void this.onlineStats.refresh(), ONLINE_REFRESH_INTERVAL);
+    }
+
+    ngOnDestroy(): void {
+        if (null !== this.refreshTimer) {
+            clearInterval(this.refreshTimer);
+        }
     }
 
     protected closeMenu(): void {

@@ -1,0 +1,1 @@
+import{Ct as K,Fi as h,Mt as X,_t as Dt,rr as O}from"./main-EJL2HZYS.js";var p=class i{api=h(Dt);list(e=1){return this.api.invoke(K,{page:e})}show(e){return this.api.invoke(X,{id:String(e)})}static ɵfac=function(a){return new(a||i)};static ɵprov=O({token:i,factory:i.ɵfac,providedIn:`root`})};export{p as t};

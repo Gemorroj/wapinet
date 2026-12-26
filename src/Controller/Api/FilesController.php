@@ -35,6 +35,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
+use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
@@ -96,6 +97,7 @@ final class FilesController extends AbstractController
     }
 
     #[Route('/statistics', name: 'statistics', methods: ['GET'])]
+    #[Cache(public: true, maxage: 60)]
     #[OA\Response(
         response: 200,
         description: 'File statistics',

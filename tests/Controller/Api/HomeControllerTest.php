@@ -16,17 +16,17 @@ final class HomeControllerTest extends WebTestCaseWapinet
         $client->request('GET', '/api/home');
 
         static::assertResponseIsSuccessful();
+        static::assertStringContainsString('max-age=60', (string) $client->getResponse()->headers->get('Cache-Control'));
 
         $data = $this->json($client);
 
         static::assertSame(
-            ['files', 'gists', 'guestbook', 'online', 'newsLastDate', 'forumTopics', 'forumPosts'],
+            ['files', 'gists', 'guestbook', 'newsLastDate', 'forumTopics', 'forumPosts'],
             \array_keys($data),
         );
         static::assertGreaterThanOrEqual(0, $data['files']);
         static::assertGreaterThanOrEqual(0, $data['gists']);
         static::assertGreaterThanOrEqual(0, $data['guestbook']);
-        static::assertGreaterThanOrEqual(0, $data['online']);
     }
 
     /**

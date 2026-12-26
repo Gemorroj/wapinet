@@ -9,12 +9,12 @@ use App\Repository\FileRepository;
 use App\Repository\GistRepository;
 use App\Repository\GuestbookRepository;
 use App\Repository\NewsRepository;
-use App\Repository\OnlineRepository;
 use App\Service\ForumStats;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/api/home', name: 'api_home_')]
@@ -22,6 +22,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class HomeController extends AbstractController
 {
     #[Route('', name: 'show', methods: ['GET'])]
+    #[Cache(maxage: 60, public: true)]
     #[OA\Response(
         response: 200,
         description: 'Home page counters',
@@ -32,7 +33,6 @@ final class HomeController extends AbstractController
         GistRepository $gistRepository,
         GuestbookRepository $guestbookRepository,
         NewsRepository $newsRepository,
-        OnlineRepository $onlineRepository,
         ForumStats $forumStats,
     ): JsonResponse {
         $lastNews = $newsRepository->getLastNews();
@@ -41,7 +41,6 @@ final class HomeController extends AbstractController
             $fileRepository->countAll(),
             $gistRepository->countUser(),
             $guestbookRepository->countAll(),
-            $onlineRepository->countAll(),
             null !== $lastNews?->getCreatedAt() ? \DateTimeImmutable::createFromInterface($lastNews->getCreatedAt()) : null,
             $forumStats->getTopicsCount(),
             $forumStats->getPostsCount(),

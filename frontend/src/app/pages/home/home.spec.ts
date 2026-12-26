@@ -10,7 +10,6 @@ describe('Home', () => {
         files: 12,
         gists: 34,
         guestbook: 7538,
-        online: 3,
         newsLastDate: '2026-01-01T00:00:00+00:00',
         forumTopics: 1670,
         forumPosts: 24027,

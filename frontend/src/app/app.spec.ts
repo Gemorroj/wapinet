@@ -5,29 +5,21 @@ import { provideTaiga } from '@taiga-ui/core';
 
 import { App } from './app';
 import { Auth } from './core/auth/auth';
-import { HomeApi } from './core/api/home-api';
+import { OnlineApi } from './core/api/online-api';
 
 describe('App', () => {
     let authenticated: WritableSignal<boolean>;
-    let stats: ReturnType<typeof vi.fn>;
+    let count: ReturnType<typeof vi.fn>;
 
     beforeEach(async () => {
         authenticated = signal(false);
-        stats = vi.fn().mockResolvedValue({
-            files: 12,
-            gists: 34,
-            guestbook: 7538,
-            online: 5,
-            newsLastDate: null,
-            forumTopics: 1670,
-            forumPosts: 24027,
-        });
+        count = vi.fn().mockResolvedValue({ count: 5 });
 
         await TestBed.configureTestingModule({
             imports: [App],
             providers: [
                 { provide: Auth, useValue: { authenticated, user: signal(null), logout: vi.fn() } },
-                { provide: HomeApi, useValue: { stats } },
+                { provide: OnlineApi, useValue: { count } },
                 provideRouter([]),
                 provideTaiga(),
             ],
@@ -47,7 +39,30 @@ describe('App', () => {
         expect(text).toContain('Файлообменник');
         expect(text).toContain('Форум');
         expect(text).toContain('Онлайн: 5');
+        expect(count).toHaveBeenCalledTimes(1);
         expect(fixture.nativeElement.querySelector('.app-skip-link')?.getAttribute('href')).toBe('#main-content');
+    });
+
+    it('refreshes the online counter periodically', async () => {
+        const intervalSpy = vi.spyOn(globalThis, 'setInterval');
+        const fixture = TestBed.createComponent(App);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const interval = intervalSpy.mock.calls.find(([, delay]) => delay === 60_000);
+        expect(interval).toBeDefined();
+
+        count.mockResolvedValueOnce({ count: 7 });
+        (interval![0] as () => void)();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(count).toHaveBeenCalledTimes(2);
+        expect(fixture.nativeElement.textContent as string).toContain('Онлайн: 7');
+
+        fixture.destroy();
+        intervalSpy.mockRestore();
     });
 
     it('switches the theme', async () => {

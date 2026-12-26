@@ -10,7 +10,6 @@ final readonly class HomeResponse
         public int $files,
         public int $gists,
         public int $guestbook,
-        public int $online,
         public ?\DateTimeImmutable $newsLastDate,
         public ?int $forumTopics,
         public ?int $forumPosts,

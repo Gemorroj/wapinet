@@ -15,6 +15,7 @@ final class FileStatisticsTest extends WebTestCaseWapinet
         $client->request('GET', '/api/files/statistics');
 
         static::assertResponseIsSuccessful();
+        static::assertStringContainsString('max-age=60', (string) $client->getResponse()->headers->get('Cache-Control'));
 
         $data = \json_decode((string) $client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
 

@@ -4,8 +4,8 @@ import { HomeResponse } from '../../api/generated/models';
 import { HomeApi } from './home-api';
 
 /**
- * Site counters are used by the home page and by the footer, so they are
- * requested once per application session and shared through a signal.
+ * Home page counters are requested once per application session and shared
+ * through a signal.
  */
 @Injectable({ providedIn: 'root' })
 export class SiteStats {

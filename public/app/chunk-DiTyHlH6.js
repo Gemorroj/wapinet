@@ -1,0 +1,1 @@
+import{Fi as h,_t as Dt,qt as tt,rr as O}from"./main-EJL2HZYS.js";var n=class e{api=h(Dt);list(r={}){return this.api.invoke(tt,r)}static ɵfac=function(p){return new(p||e)};static ɵprov=O({token:e,factory:e.ɵfac,providedIn:`root`})};export{n as t};

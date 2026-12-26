@@ -96,7 +96,7 @@
 
     <footer class="app-footer">
         <div class="app-footer-inner">
-            <a tuiLink routerLink="/online">Онлайн: {{ stats()?.online ?? '—' }}</a>
+            <a tuiLink routerLink="/online">Онлайн: {{ online() ?? '—' }}</a>
 
             <nav class="app-footer-links" aria-label="Дополнительно">
                 <a tuiLink routerLink="/about">О сайте</a>

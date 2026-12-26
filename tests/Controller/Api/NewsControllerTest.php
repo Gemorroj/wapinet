@@ -34,6 +34,7 @@ final class NewsControllerTest extends WebTestCaseWapinet
         $client->request('GET', '/api/news?page=1');
 
         static::assertResponseIsSuccessful();
+        static::assertStringContainsString('max-age=60', (string) $client->getResponse()->headers->get('Cache-Control'));
 
         $data = $this->json($client);
 
@@ -51,6 +52,7 @@ final class NewsControllerTest extends WebTestCaseWapinet
         $client->request('GET', '/api/news/'.$id);
 
         static::assertResponseIsSuccessful();
+        static::assertStringContainsString('max-age=60', (string) $client->getResponse()->headers->get('Cache-Control'));
 
         $data = $this->json($client);
 
@@ -65,6 +67,7 @@ final class NewsControllerTest extends WebTestCaseWapinet
         $client->request('GET', '/api/news/999999999');
 
         static::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+        static::assertStringNotContainsString('public', (string) $client->getResponse()->headers->get('Cache-Control'));
     }
 
     private function createNews(string $subject, string $body): int

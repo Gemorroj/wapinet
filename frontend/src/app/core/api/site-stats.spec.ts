@@ -11,7 +11,6 @@ describe('SiteStats', () => {
             files: 12,
             gists: 34,
             guestbook: 7538,
-            online: 5,
             newsLastDate: null,
             forumTopics: 1670,
             forumPosts: 24027,
@@ -31,6 +30,6 @@ describe('SiteStats', () => {
         await service.load();
 
         expect(stats).toHaveBeenCalledTimes(1);
-        expect(service.value()?.online).toBe(5);
+        expect(service.value()?.files).toBe(12);
     });
 });
