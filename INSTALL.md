@@ -35,13 +35,12 @@ reboot
 
 ```bash
 cd /
-wget https://dev.mysql.com/get/mysql-apt-config_0.8.40-1_all.deb
+curl -O -L https://dev.mysql.com/get/mysql-apt-config_0.8.40-1_all.deb
 dpkg -i mysql-apt-config_0.8.40-1_all.deb
-# в mysql-apt-config выбрать Ubuntu 26.04 (Resolute) и MySQL 8.4 LTS
+rm mysql-apt-config_0.8.40-1_all.deb
+# в mysql-apt-config выбрать Ubuntu 26.04 (Resolute) и MySQL 9.7 LTS
 apt update
 apt install mysql-client mysql-server
-
-mysql_secure_installation
 ```
 
 ```bash
@@ -76,12 +75,16 @@ systemctl restart mysql
 ## Manticore
 
 ```bash
-apt install default-libmysqlclient-dev
+cd /
 curl -O -L https://repo.manticoresearch.com/manticore-repo.noarch.deb
 dpkg -i manticore-repo.noarch.deb
 rm manticore-repo.noarch.deb
 apt update
-apt install manticore manticore-extra
+apt install manticore
+apt install libmysqlclient24
+# indexer из jammy-сборки Manticore ищет libmysqlclient.so.21, в Ubuntu 26.04 есть только .so.24
+ln -sf /usr/lib/x86_64-linux-gnu/libmysqlclient.so.24 /usr/lib/x86_64-linux-gnu/libmysqlclient.so.21
+ldconfig
 ```
 
 ```bash
@@ -108,9 +111,8 @@ searchd
     qcache_max_bytes = 32M
     qcache_thresh_msec = 1000
     qcache_ttl_sec = 600
-    max_children = 50
     max_packet_size = 32M
-    read_timeout = 10
+    network_timeout = 10
     client_timeout = 30
     predicted_time_costs = doc=0.1, hit=0.01, skip=0.001, match=0.001
 }
@@ -278,7 +280,7 @@ pie-zts install vendor/package
 ```bash
 php-zts -v
 php-zts --ini
-php-zts -r 'foreach (["apcu","fileinfo","gd","intl","pdo_mysql","sodium","simplexml","zip","curl","mbstring","opcache","pcntl"] as $e) printf("%s=%s\n", $e, extension_loaded($e) ? "ok" : "MISSING");'
+php-zts -r 'foreach (["apcu","fileinfo","gd","intl","pdo_mysql","sodium","simplexml","zip","curl","mbstring","Zend OPcache","pcntl"] as $e) printf("%s=%s\n", $e, extension_loaded($e) ? "ok" : "MISSING");'
 ```
 
 Пути deb-пакета: `/etc/php-zts/php.ini`, `/etc/php-zts/conf.d/*.ini`, `/etc/frankenphp/Caddyfile`. Если `php-zts --ini` показывает другие пути — использовать их.
@@ -305,7 +307,6 @@ curl -fL -o 7z.tar.xz "https://github.com/ip7z/7zip/releases/download/26.06/7z26
 tar xJf 7z.tar.xz
 rm -f 7z.tar.xz
 /opt/7z2606-linux-x64/7zz i
-ln -sf /opt/7z2606-linux-x64/7zz /usr/local/bin/7zz
 
 add-apt-repository ppa:ubuntuhandbook1/ffmpeg9
 apt update
@@ -320,15 +321,14 @@ git clone https://github.com/Gemorroj/wapinet.git
 cd wapinet
 
 cp .env.dist .env
-# edit .env: APP_ENV=prod, APP_DEBUG=0, DATABASE_URL, MANTICORE_HOST,
+# edit .env: APP_ENV=prod, APP_DEBUG=0, DATABASE_URL, MANTICORE_HOST, DEFAULT_URI,
 # MAILER_DSN, PHP_PATH=/usr/bin/php-zts, P7Z_PATH=/usr/local/bin/7zz и т.д.
 ```
 
 ```bash
-install -d /etc/php-zts/conf.d
 cat > /etc/php-zts/conf.d/99-wapinet.ini <<'INI'
-memory_limit = -1
-max_execution_time = 0
+memory_limit = 512M
+max_execution_time = 120
 max_input_time = -1
 
 post_max_size = 55M
@@ -356,7 +356,6 @@ apc.shm_size = 64M
 apc.enable_cli = 0
 INI
 
-install -d /etc/frankenphp
 cat > /etc/frankenphp/Caddyfile <<'CADDY'
 {
     email robot@wapinet.ru
@@ -444,9 +443,8 @@ www.wapinet.ru {
 }
 CADDY
 
-
+cd /var/www/wapinet
 cp bin/frankenphp/frankenphp.service.dist bin/frankenphp/frankenphp.service
-# edit bin/frankenphp/frankenphp.service
 ln -s /var/www/wapinet/bin/frankenphp/frankenphp.service /etc/systemd/system/frankenphp.service
 
 install -d -o www-data -g www-data /var/lib/frankenphp
@@ -468,9 +466,7 @@ php-zts bin/console cache:warmup --env=prod
 Права на записываемые каталоги:
 
 ```bash
-mkdir -p public/static/file \
-  public/media/cache/resolve/thumbnail/static \
-  public/media/cache/thumbnail/static
+mkdir -p public/static/file public/media/cache/resolve/thumbnail/static public/media/cache/thumbnail/static
 chown -R www-data:www-data var public/static/file public/media/cache
 chmod -R u+rwX,g+rwX,o-rwx var
 chmod -R u+rwX,go+rX,go-w public/static/file public/media/cache
@@ -483,8 +479,7 @@ mysql -u root -p
 ```
 
 ```sql
-CREATE DATABASE IF NOT EXISTS wapinet
-    CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE DATABASE IF NOT EXISTS wapinet CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE USER 'wapinet'@'localhost' IDENTIFIED BY 'password';
 GRANT ALL ON wapinet.* TO 'wapinet'@'localhost';
 GRANT SELECT ON forum.* TO 'wapinet'@'localhost';
@@ -501,7 +496,6 @@ systemctl restart manticore
 # Ежедневная индексация через systemd timer
 cp bin/manticore/manticore-indexer.service.dist bin/manticore/manticore-indexer.service
 cp bin/manticore/manticore-indexer.timer.dist bin/manticore/manticore-indexer.timer
-# edit bin/manticore/manticore-indexer.service
 ln -s /var/www/wapinet/bin/manticore/manticore-indexer.service /etc/systemd/system/manticore-indexer.service
 ln -s /var/www/wapinet/bin/manticore/manticore-indexer.timer /etc/systemd/system/manticore-indexer.timer
 systemctl daemon-reload
@@ -542,8 +536,6 @@ ufw allow 2200/tcp
 ```bash
 cp bin/messenger/messenger.service.dist bin/messenger/messenger.service
 cp bin/messenger/scheduler.service.dist bin/messenger/scheduler.service
-# edit bin/messenger/messenger.service
-# edit bin/messenger/scheduler.service
 ln -s /var/www/wapinet/bin/messenger/messenger.service /etc/systemd/system/messenger.service
 ln -s /var/www/wapinet/bin/messenger/scheduler.service /etc/systemd/system/scheduler.service
 systemctl daemon-reload

@@ -7,7 +7,7 @@
 - Angular 22 + Taiga UI 5 (SPA, `frontend/`)
 - PHP 8.6
 - FrankenPHP 1.14 (worker mode)
-- MySQL 8.4
+- MySQL 9.7
 - Manticore
 - 7zip
 - ffmpeg
@@ -18,7 +18,7 @@
 `docker-compose.yml` — только для dev. Нужен `.env.local` (не коммитится): скопируйте `.env.dist` и укажите контейнерные хосты:
 
 ```dotenv
-DATABASE_URL="mysql://root:@mysql:3306/wapinet?serverVersion=8.4"
+DATABASE_URL="mysql://root:@mysql:3306/wapinet?serverVersion=9.7"
 MANTICORE_HOST=manticore
 MAILER_DSN=smtp://mailpit:1025
 P7Z_PATH=/usr/local/bin/7zz

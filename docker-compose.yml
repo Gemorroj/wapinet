@@ -19,7 +19,7 @@ x-php: &php
 
 services:
     mysql:
-        image: mysql:8.4
+        image: mysql:9.7
         command: ['--skip-mysqlx']
         restart: unless-stopped
         environment:
