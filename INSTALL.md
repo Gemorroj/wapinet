@@ -8,7 +8,7 @@
 
 ```bash
 apt update && sudo apt dist-upgrade && sudo apt autoremove --purge
-apt install software-properties-common curl wget git unzip htop mc
+apt install software-properties-common curl wget git unzip htop mc rsync
 install -d /var/www
 hostnamectl set-hostname wapinet.ru
 timedatectl set-timezone UTC
@@ -487,6 +487,7 @@ QUIT;
 ```
 
 ```bash
+rsync -aH --info=progress2 --partial --chown=www-data:www-data -e 'ssh -p 2200' root@oldip:/var/www/wapinet/public/static/file/ /var/www/wapinet/public/static/file/
 mysql -u wapinet -p wapinet < wapinet.sql
 
 # Первичная индексация Manticore и загрузка таблиц в searchd
