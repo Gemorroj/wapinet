@@ -327,7 +327,7 @@ cp .env.dist .env
 
 ```bash
 cat > /etc/php-zts/conf.d/99-wapinet.ini <<'INI'
-memory_limit = 512M
+memory_limit = 256M
 max_execution_time = 120
 max_input_time = -1
 
@@ -361,7 +361,7 @@ cat > /etc/frankenphp/Caddyfile <<'CADDY'
     email robot@wapinet.ru
 
     frankenphp {
-        num_threads 2
+        num_threads 4
         max_threads 12
         max_wait_time 30s
     }
