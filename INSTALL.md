@@ -323,7 +323,7 @@ cp .env.dist .env
 ```
 
 ```bash
-cat > /etc/php-zts/conf.d/99-wapinet.ini <<'INI'
+cat > /etc/php-zts/conf.d/zz-wapinet.ini <<'INI'
 memory_limit = 256M
 max_execution_time = 120
 max_input_time = -1
