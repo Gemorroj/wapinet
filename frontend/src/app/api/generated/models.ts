@@ -99,6 +99,7 @@ export type { ObfuscatorResponse } from './models/obfuscator-response';
 export type { OnlineCountResponse } from './models/online-count-response';
 export type { OnlineItemResponse } from './models/online-item-response';
 export type { OnlineListResponse } from './models/online-list-response';
+export type { OnlineVisitRequest } from './models/online-visit-request';
 export type { PhpValidatorInfoResponse } from './models/php-validator-info-response';
 export type { PlaylistEntry } from './models/playlist-entry';
 export type { ProfileType } from './models/profile-type';

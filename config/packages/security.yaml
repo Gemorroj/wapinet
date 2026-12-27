@@ -66,6 +66,7 @@ security:
         - { path: ^/api/archiver, roles: PUBLIC_ACCESS }
         - { path: ^/api/(health|doc|config), roles: PUBLIC_ACCESS }
         - { path: ^/api/files, roles: PUBLIC_ACCESS, methods: [GET, HEAD, POST] }
+        - { path: ^/api/online/visit$, roles: PUBLIC_ACCESS, methods: [POST] }
         - { path: ^/api/(tags|online|home|news|gists), roles: PUBLIC_ACCESS, methods: [GET, HEAD] }
         - { path: ^/api/guestbook, roles: PUBLIC_ACCESS, methods: [GET, HEAD, POST] }
         - { path: ^/api/admin, roles: ROLE_ADMIN }

@@ -6,22 +6,26 @@ import { provideTaiga } from '@taiga-ui/core';
 import { App } from './app';
 import { Auth } from './core/auth/auth';
 import { OnlineApi } from './core/api/online-api';
+import { OnlinePageTracker } from './core/api/online-page-tracker';
 
 describe('App', () => {
     let authenticated: WritableSignal<boolean>;
     let admin: WritableSignal<boolean>;
     let count: ReturnType<typeof vi.fn>;
+    let startPageTracker: ReturnType<typeof vi.fn>;
 
     beforeEach(async () => {
         authenticated = signal(false);
         admin = signal(false);
         count = vi.fn().mockResolvedValue({ count: 5 });
+        startPageTracker = vi.fn();
 
         await TestBed.configureTestingModule({
             imports: [App],
             providers: [
                 { provide: Auth, useValue: { authenticated, user: signal(null), isAdmin: admin, logout: vi.fn() } },
                 { provide: OnlineApi, useValue: { count } },
+                { provide: OnlinePageTracker, useValue: { start: startPageTracker } },
                 provideRouter([]),
                 provideTaiga(),
             ],
@@ -43,6 +47,14 @@ describe('App', () => {
         expect(text).toContain('Онлайн: 5');
         expect(count).toHaveBeenCalledTimes(1);
         expect(fixture.nativeElement.querySelector('.app-skip-link')?.getAttribute('href')).toBe('#main-content');
+    });
+
+    it('starts tracking the current page', async () => {
+        const fixture = TestBed.createComponent(App);
+
+        await fixture.whenStable();
+
+        expect(startPageTracker).toHaveBeenCalledTimes(1);
     });
 
     it('refreshes the online counter periodically', async () => {

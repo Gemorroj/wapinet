@@ -3,6 +3,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { TUI_DARK_MODE, TuiButton, TuiDataList, TuiDropdown, TuiIcon, TuiLink, TuiRoot } from '@taiga-ui/core';
 
 import { Auth } from './core/auth/auth';
+import { OnlinePageTracker } from './core/api/online-page-tracker';
 import { OnlineStats } from './core/api/online-stats';
 
 const ONLINE_REFRESH_INTERVAL = 60_000;
@@ -23,6 +24,7 @@ export class App implements OnInit, OnDestroy {
     protected readonly auth = inject(Auth);
     protected readonly dark = inject(TUI_DARK_MODE);
     private readonly router = inject(Router);
+    private readonly onlinePageTracker = inject(OnlinePageTracker);
     private readonly onlineStats = inject(OnlineStats);
     private refreshTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -44,6 +46,7 @@ export class App implements OnInit, OnDestroy {
     }
 
     async ngOnInit(): Promise<void> {
+        this.onlinePageTracker.start();
         await this.onlineStats.load();
         this.refreshTimer = setInterval(() => void this.onlineStats.refresh(), ONLINE_REFRESH_INTERVAL);
     }

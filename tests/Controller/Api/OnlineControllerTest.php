@@ -80,21 +80,101 @@ final class OnlineControllerTest extends WebTestCaseWapinet
         static::assertGreaterThanOrEqual(1, $data['count']);
     }
 
-    public function testRequestIsTracked(): void
+    public function testVisitBeaconIsTracked(): void
     {
         $client = static::createClient();
         $browser = 'tracked_browser_'.\bin2hex(\random_bytes(4));
         $this->browsers[] = $browser;
 
+        $client->jsonRequest('POST', '/api/online/visit', ['path' => '/files/tags'], ['HTTP_USER_AGENT' => $browser]);
+
+        static::assertResponseStatusCodeSame(204);
+
+        $connection = static::getContainer()->get(Connection::class);
+
+        static::assertSame('/files/tags', $connection->fetchOne('SELECT path FROM online WHERE browser = ?', [$browser]));
+    }
+
+    public function testRepeatedVisitUpdatesPath(): void
+    {
+        $client = static::createClient();
+        $browser = 'tracked_browser_'.\bin2hex(\random_bytes(4));
+        $this->browsers[] = $browser;
+
+        $client->jsonRequest('POST', '/api/online/visit', ['path' => '/files'], ['HTTP_USER_AGENT' => $browser]);
+        static::assertResponseStatusCodeSame(204);
+
+        $client->jsonRequest('POST', '/api/online/visit', ['path' => '/files/42'], ['HTTP_USER_AGENT' => $browser]);
+        static::assertResponseStatusCodeSame(204);
+
+        $connection = static::getContainer()->get(Connection::class);
+
+        static::assertSame('/files/42', $connection->fetchOne('SELECT path FROM online WHERE browser = ?', [$browser]));
+    }
+
+    public function testRestRequestsKeepReportedPage(): void
+    {
+        $client = static::createClient();
+        $browser = 'tracked_browser_'.\bin2hex(\random_bytes(4));
+        $this->browsers[] = $browser;
+
+        $client->jsonRequest('POST', '/api/online/visit', ['path' => '/files'], ['HTTP_USER_AGENT' => $browser]);
+        static::assertResponseStatusCodeSame(204);
+
+        $client->request('GET', '/api/online/count', [], [], ['HTTP_USER_AGENT' => $browser]);
+        static::assertResponseIsSuccessful();
+
         $client->request('GET', '/api/online', [], [], ['HTTP_USER_AGENT' => $browser]);
+        static::assertResponseIsSuccessful();
+
+        $connection = static::getContainer()->get(Connection::class);
+
+        static::assertSame('/files', $connection->fetchOne('SELECT path FROM online WHERE browser = ?', [$browser]));
+    }
+
+    public function testVisitBeaconRejectsInvalidPath(): void
+    {
+        $client = static::createClient();
+        $browser = 'tracked_browser_'.\bin2hex(\random_bytes(4));
+        $this->browsers[] = $browser;
+
+        $client->jsonRequest('POST', '/api/online/visit', ['path' => 'files'], ['HTTP_USER_AGENT' => $browser]);
+
+        static::assertResponseStatusCodeSame(422);
+
+        $connection = static::getContainer()->get(Connection::class);
+
+        static::assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM online WHERE browser = ?', [$browser]));
+    }
+
+    public function testVisitBeaconRejectsPathWithTrailingNewline(): void
+    {
+        $client = static::createClient();
+        $browser = 'tracked_browser_'.\bin2hex(\random_bytes(4));
+        $this->browsers[] = $browser;
+
+        $client->jsonRequest('POST', '/api/online/visit', ['path' => "/files\n"], ['HTTP_USER_AGENT' => $browser]);
+
+        static::assertResponseStatusCodeSame(422);
+
+        $connection = static::getContainer()->get(Connection::class);
+
+        static::assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM online WHERE browser = ?', [$browser]));
+    }
+
+    public function testRestRequestWithoutBeaconDoesNotCreateEntry(): void
+    {
+        $client = static::createClient();
+        $browser = 'tracked_browser_'.\bin2hex(\random_bytes(4));
+        $this->browsers[] = $browser;
+
+        $client->request('GET', '/api/online/count', [], [], ['HTTP_USER_AGENT' => $browser]);
 
         static::assertResponseIsSuccessful();
 
-        $item = $this->findItem($this->json($client), $browser);
         $connection = static::getContainer()->get(Connection::class);
 
-        static::assertNull($item['ip']);
-        static::assertSame('/api/online', $connection->fetchOne('SELECT path FROM online WHERE browser = ?', [$browser]));
+        static::assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM online WHERE browser = ?', [$browser]));
     }
 
     public function testAdminSeesIpAndPath(): void

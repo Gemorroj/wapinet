@@ -2363,6 +2363,33 @@
                 }
             }
         },
+        "/api/online/visit": {
+            "post": {
+                "tags": ["Online"],
+                "operationId": "post_api_online_visit",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OnlineVisitRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "Online visit recorded"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    },
+                    "429": {
+                        "description": "Too many online visit requests"
+                    }
+                }
+            }
+        },
         "/api/online/count": {
             "get": {
                 "tags": ["Online"],
@@ -3508,6 +3535,16 @@
                     "verifyTls": {
                         "type": "boolean",
                         "default": true
+                    }
+                },
+                "type": "object"
+            },
+            "OnlineVisitRequest": {
+                "required": ["path"],
+                "properties": {
+                    "path": {
+                        "type": "string",
+                        "maxLength": 255
                     }
                 },
                 "type": "object"

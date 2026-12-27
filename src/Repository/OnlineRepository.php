@@ -47,14 +47,13 @@ final class OnlineRepository extends ServiceEntityRepository
              ->execute();
     }
 
-    public function findOneByIpAndBrowser(string $ip, string $browser): ?Online
+    public function upsert(string $ip, string $browser, string $path, \DateTimeImmutable $datetime): void
     {
-        return $this->createQueryBuilder('o')
-           ->where('o.ip = :ip')
-           ->andWhere('o.browser = :browser')
-            ->setParameter('ip', $ip)
-            ->setParameter('browser', $browser)
-            ->getQuery()
-            ->getOneOrNullResult();
+        $datetimeValue = $datetime->format('Y-m-d H:i:s');
+
+        $this->getEntityManager()->getConnection()->executeStatement(
+            'INSERT INTO online (`datetime`, ip, browser, path) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE `datetime` = ?, path = ?',
+            [$datetimeValue, $ip, $browser, $path, $datetimeValue, $path],
+        );
     }
 }

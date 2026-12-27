@@ -153,6 +153,8 @@ export type { GetApiNewsShow$Params as GetApiNewsShow$Params } from './fn/news/g
 export { getApiNewsShow as getApiNewsShow } from './fn/news/get-api-news-show';
 export type { GetApiOnlineList$Params as GetApiOnlineList$Params } from './fn/online/get-api-online-list';
 export { getApiOnlineList as getApiOnlineList } from './fn/online/get-api-online-list';
+export type { PostApiOnlineVisit$Params as PostApiOnlineVisit$Params } from './fn/online/post-api-online-visit';
+export { postApiOnlineVisit as postApiOnlineVisit } from './fn/online/post-api-online-visit';
 export type { GetApiOnlineCount$Params as GetApiOnlineCount$Params } from './fn/online/get-api-online-count';
 export { getApiOnlineCount as getApiOnlineCount } from './fn/online/get-api-online-count';
 export type { GetApiTagsList$Params as GetApiTagsList$Params } from './fn/tags/get-api-tags-list';

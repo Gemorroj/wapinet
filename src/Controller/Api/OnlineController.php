@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Controller\Api;
 
+use App\Attribute\RateLimitByIp;
 use App\Dto\Api\Online\OnlineCountResponse;
 use App\Dto\Api\Online\OnlineItemResponse;
 use App\Dto\Api\Online\OnlineListResponse;
+use App\Dto\Api\Online\OnlineVisitRequest;
 use App\Repository\OnlineRepository;
 use App\Service\Network\IpGeoLookup;
 use App\Service\OnlineTracker;
@@ -15,7 +17,9 @@ use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\Cache;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/api/online', name: 'api_online_')]
@@ -29,13 +33,9 @@ final class OnlineController extends AbstractController
         content: new Model(type: OnlineListResponse::class),
     )]
     public function list(
-        Request $request,
         OnlineRepository $onlineRepository,
-        OnlineTracker $onlineTracker,
         IpGeoLookup $geoLookup,
     ): JsonResponse {
-        $onlineTracker->track($request);
-
         $isAdmin = $this->isGranted('ROLE_ADMIN');
         $items = [];
 
@@ -52,6 +52,26 @@ final class OnlineController extends AbstractController
         }
 
         return $this->json(new OnlineListResponse($items, $onlineRepository->countAll()));
+    }
+
+    #[Route('/visit', name: 'visit', methods: ['POST'])]
+    #[RateLimitByIp('api_online_visit')]
+    #[OA\RequestBody(
+        required: true,
+        content: new OA\JsonContent(ref: new Model(type: OnlineVisitRequest::class)),
+    )]
+    #[OA\Response(response: 204, description: 'Online visit recorded')]
+    #[OA\Response(response: 422, description: 'Validation error')]
+    #[OA\Response(response: 429, description: 'Too many online visit requests')]
+    public function visit(
+        Request $request,
+        #[MapRequestPayload]
+        OnlineVisitRequest $payload,
+        OnlineTracker $onlineTracker,
+    ): Response {
+        $onlineTracker->track($request, $payload->path);
+
+        return new Response(null, Response::HTTP_NO_CONTENT);
     }
 
     #[Route('/count', name: 'count', methods: ['GET'])]
