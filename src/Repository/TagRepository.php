@@ -42,14 +42,14 @@ final class TagRepository extends ServiceEntityRepository
         return $qb->getQuery()->execute();
     }
 
-    public function getApiListQueryBuilder(?string $search = null): \Doctrine\ORM\QueryBuilder
+    public function getListQueryBuilder(?string $q = null): \Doctrine\ORM\QueryBuilder
     {
         $queryBuilder = $this->createQueryBuilder('t');
 
-        if (null !== $search && '' !== \trim($search)) {
+        if (null !== $q && '' !== \trim($q)) {
             $queryBuilder
-                ->andWhere('t.name LIKE :search')
-                ->setParameter('search', '%'.\addcslashes(\trim($search), '%_').'%');
+                ->andWhere('t.name LIKE :q')
+                ->setParameter('q', '%'.\addcslashes(\trim($q), '%_').'%');
         }
 
         return $queryBuilder

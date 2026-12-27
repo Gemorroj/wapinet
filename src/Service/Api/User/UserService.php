@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Api\User;
 
+use App\Dto\Api\User\AdminUserUpdateRequest;
 use App\Dto\Api\User\ProfileUpdateRequest;
 use App\Dto\Api\User\RegisterRequest;
 use App\Dto\Api\User\SubscriberUpdateRequest;
@@ -68,18 +69,48 @@ final readonly class UserService
 
     public function updateProfile(User $user, ProfileUpdateRequest $payload): User
     {
-        $user->setSex($payload->sex);
-        $user->setBirthday(null !== $payload->birthday ? new \DateTimeImmutable($payload->birthday) : null);
-        $user->setTimezone($payload->timezone);
-        $user->setCountry($payload->country);
-        $user->setVk(self::nullable($payload->vk));
-        $user->setInfo(self::nullable($payload->info));
-        $user->setUpdatedAtValue();
-
-        $this->entityManager->persist($user);
+        $this->applyProfile($user, $payload);
         $this->entityManager->flush();
 
         return $user;
+    }
+
+    public function update(User $user, AdminUserUpdateRequest $payload, User $currentUser): User
+    {
+        if ($currentUser->getId() === $user->getId() && (!$payload->enabled || !$payload->admin)) {
+            throw new PublicHttpException(422, 'Нельзя отключить или снять права администратора у собственной учётной записи.');
+        }
+
+        $username = \trim($payload->username);
+        $email = \trim($payload->email);
+
+        if (null !== ($existing = $this->userRepository->findOneBy(['username' => $username])) && $existing !== $user) {
+            throw new PublicHttpException(409, 'Пользователь с таким username уже существует.');
+        }
+
+        if (null !== ($existing = $this->userRepository->findOneBy(['email' => $email])) && $existing !== $user) {
+            throw new PublicHttpException(409, 'Пользователь с таким email уже существует.');
+        }
+
+        $user->setUsername($username);
+        $user->setEmail($email);
+        $user->setEnabled($payload->enabled);
+        $user->setAdmin($payload->admin);
+        $this->applyProfile($user, $payload);
+
+        $this->entityManager->flush();
+
+        return $user;
+    }
+
+    public function delete(User $user, User $currentUser): void
+    {
+        if ($currentUser->getId() === $user->getId()) {
+            throw new PublicHttpException(422, 'Нельзя удалить собственную учётную запись.');
+        }
+
+        $this->entityManager->remove($user);
+        $this->entityManager->flush();
     }
 
     public function updateSubscriber(User $user, SubscriberUpdateRequest $payload): void
@@ -128,6 +159,17 @@ final readonly class UserService
         $this->entityManager->flush();
 
         $this->messageBus->dispatch(new FriendDeleteMessage((int) $user->getId(), (int) $friend->getId()));
+    }
+
+    private function applyProfile(User $user, ProfileUpdateRequest|AdminUserUpdateRequest $payload): void
+    {
+        $user->setSex($payload->sex);
+        $user->setBirthday(null !== $payload->birthday && '' !== \trim($payload->birthday) ? new \DateTimeImmutable($payload->birthday) : null);
+        $user->setTimezone($payload->timezone);
+        $user->setCountry($payload->country);
+        $user->setVk(self::nullable($payload->vk));
+        $user->setInfo(self::nullable($payload->info));
+        $user->setUpdatedAtValue();
     }
 
     private static function nullable(?string $value): ?string

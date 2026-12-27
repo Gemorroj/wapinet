@@ -10,8 +10,7 @@ security:
             algorithm: sha512
 
     role_hierarchy:
-        ROLE_ADMIN:       ROLE_USER
-        ROLE_SUPER_ADMIN: [ROLE_ADMIN, ROLE_ALLOWED_TO_SWITCH]
+        ROLE_ADMIN: ROLE_USER
 
     # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
@@ -42,25 +41,6 @@ security:
             access_token:
                 token_handler: App\Security\ApiTokenHandler
                 failure_handler: App\Security\ApiAccessTokenFailureHandler
-        admin:
-            pattern: ^/admin
-            provider: wapinet_user_provider
-            user_checker: App\Security\UserChecker
-            user_checker_on_refresh: true
-            form_login:
-                provider: wapinet_user_provider
-                login_path: admin_login
-                check_path: admin_login_check
-                default_target_path: admin
-                enable_csrf: true
-                csrf_token_id: authenticate
-                csrf_parameter: _csrf_token
-            login_throttling:
-                max_attempts: 5
-                interval: '1 minute'
-            logout:
-                path: /admin/logout
-            lazy: true
         main:
             pattern: ^/
             stateless: true
@@ -88,18 +68,6 @@ security:
         - { path: ^/api/files, roles: PUBLIC_ACCESS, methods: [GET, HEAD, POST] }
         - { path: ^/api/(tags|online|home|news|gists), roles: PUBLIC_ACCESS, methods: [GET, HEAD] }
         - { path: ^/api/guestbook, roles: PUBLIC_ACCESS, methods: [GET, HEAD, POST] }
+        - { path: ^/api/admin, roles: ROLE_ADMIN }
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
-        - { path: ^/admin/login, roles: PUBLIC_ACCESS }
-        - { path: ^/admin, roles: ROLE_SUPER_ADMIN }
         - { path: ^/, roles: PUBLIC_ACCESS }
-
-when@test:
-    security:
-        firewalls:
-            admin:
-                http_basic: ~
-                entry_point: http_basic
-            main:
-                http_basic: ~
-                entry_point: http_basic
-

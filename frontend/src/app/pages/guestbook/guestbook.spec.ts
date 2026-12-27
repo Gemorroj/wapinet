@@ -42,6 +42,8 @@ describe('Guestbook', () => {
         perPage: 10,
     });
     const create = vi.fn().mockResolvedValue({});
+    const update = vi.fn().mockResolvedValue({});
+    const remove = vi.fn().mockResolvedValue(undefined);
     const insight = vi.fn().mockResolvedValue({
         ip: '1.2.3.4',
         kind: 'hosting',
@@ -51,9 +53,10 @@ describe('Guestbook', () => {
         reputation: { appears: false, torExit: true },
         geo: { country: 'Беларусь', countryCode: 'BY' },
     });
+    let admin = false;
     let configValue: { captcha: { enabled: boolean; siteKey: string } } | null = null;
     const config = { config: () => configValue, load: vi.fn().mockResolvedValue(undefined) };
-    const auth = { authenticated: () => false, user: () => null };
+    const auth = { authenticated: () => false, user: () => null, isAdmin: () => admin };
     const captcha = { render: vi.fn().mockResolvedValue(1), reset: vi.fn(), destroy: vi.fn() };
     const queryParams = new BehaviorSubject(convertToParamMap({}));
     const route = { queryParamMap: queryParams.asObservable() };
@@ -61,7 +64,10 @@ describe('Guestbook', () => {
     beforeEach(async () => {
         list.mockClear();
         create.mockClear();
+        update.mockClear();
+        remove.mockClear();
         insight.mockClear();
+        admin = false;
         captcha.render.mockClear();
         captcha.reset.mockClear();
         captcha.destroy.mockClear();
@@ -71,7 +77,7 @@ describe('Guestbook', () => {
         await TestBed.configureTestingModule({
             imports: [Guestbook],
             providers: [
-                { provide: GuestbookApi, useValue: { list, create, insight } },
+                { provide: GuestbookApi, useValue: { list, create, insight, update, delete: remove } },
                 { provide: AppConfigService, useValue: config },
                 { provide: Auth, useValue: auth },
                 { provide: YandexCaptcha, useValue: captcha },
@@ -229,6 +235,34 @@ describe('Guestbook', () => {
         await component.submit();
 
         expect(captcha.reset).toHaveBeenCalledWith(1);
+
+        fixture.destroy();
+    });
+
+    it('lets administrators edit and delete messages', async () => {
+        admin = true;
+
+        const fixture = TestBed.createComponent(Guestbook);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const component = fixture.componentInstance as unknown as {
+            startEdit(item: { id: number; message: string }): void;
+            editMessage: { set(value: string): void };
+            saveEdit(id: number): Promise<void>;
+            deleteMessage(id: number): Promise<void>;
+        };
+
+        component.startEdit({ id: 1, message: 'Привет' });
+        component.editMessage.set(' Исправлено ');
+        await component.saveEdit(1);
+
+        expect(update).toHaveBeenCalledWith(1, { message: 'Исправлено' });
+
+        await component.deleteMessage(1);
+
+        expect(remove).toHaveBeenCalledWith(1);
 
         fixture.destroy();
     });

@@ -266,7 +266,7 @@ class FileRepository extends ServiceEntityRepository implements PasswordUpgrader
         return $ordered;
     }
 
-    public function getApiListQueryBuilder(FileListQuery $query, ?User $viewer): QueryBuilder
+    public function getListQueryBuilder(FileListQuery $query, ?User $viewer): QueryBuilder
     {
         $queryBuilder = $this->createQueryBuilder('f')
             ->leftJoin('f.user', 'u')

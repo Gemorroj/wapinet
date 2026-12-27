@@ -170,25 +170,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         marshaller?: scalar|Param|null, // The marshaller service to use for this pool. // Resolved at compile time
  *     }>,
  * }
- * @psalm-type AssetConfig = bool|array{
- *     enabled?: bool|Param, // Resolved at compile time // Default: true
- *     strict_mode?: bool|Param, // Throw an exception if an entry is missing from the manifest.json. // Resolved at compile time // Default: false
- *     version_strategy?: scalar|Param|null, // Resolved at compile time // Default: null
- *     version?: scalar|Param|null, // Default: null
- *     version_format?: scalar|Param|null, // Default: "%%s?%%s"
- *     json_manifest_path?: scalar|Param|null, // Default: null
- *     base_path?: scalar|Param|null, // Default: ""
- *     base_urls?: Param|string|list<scalar|Param|null>,
- *     packages?: array<array{ // Default: []
- *         strict_mode?: bool|Param, // Throw an exception if an entry is missing from the manifest.json. // Resolved at compile time // Default: false
- *         version_strategy?: scalar|Param|null, // Resolved at compile time // Default: null
- *         version?: scalar|Param|null,
- *         version_format?: scalar|Param|null, // Default: null
- *         json_manifest_path?: scalar|Param|null, // Default: null
- *         base_path?: scalar|Param|null, // Default: ""
- *         base_urls?: Param|string|list<scalar|Param|null>,
- *     }>,
- * }
  * @psalm-type SerializerConfig = bool|array{
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
  *     enable_attributes?: bool|Param, // Resolved at compile time // Default: true
@@ -341,15 +322,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  * @psalm-type PropertyInfoConfig = bool|array{ // Property info configuration
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
  *     with_constructor_extractor?: bool|Param, // Registers the constructor extractor. // Resolved at compile time // Default: true
- * }
- * @psalm-type UidConfig = bool|array{
- *     enabled?: bool|Param, // Resolved at compile time // Default: true
- *     default_uuid_version?: 7|6|4|1|Param, // Default: 7
- *     name_based_uuid_version?: 5|3|Param, // Default: 5
- *     name_based_uuid_namespace?: scalar|Param|null,
- *     time_based_uuid_version?: 7|6|1|Param, // Default: 7
- *     time_based_uuid_node?: scalar|Param|null,
- *     uuid47_secret?: scalar|Param|null, // A high-entropy secret used by the "uuid47_transformer" service. Defaults to the "kernel.secret" parameter; the service is not registered when neither is defined. // Default: null
  * }
  * @psalm-type SchedulerConfig = bool|array{
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
@@ -587,7 +559,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         cookie_name?: scalar|Param|null, // The name of the cookie to use when using stateless protection. // Default: "csrf-token"
  *     },
  *     form?: bool|array{ // Form configuration
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
  *         csrf_protection?: bool|array{
  *             enabled?: scalar|Param|null, // Resolved at compile time // Default: null
  *             token_id?: scalar|Param|null, // Default: null
@@ -638,7 +610,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     workflows?: mixed,
  *     router?: RouterConfig,
- *     assets?: AssetConfig,
+ *     assets?: mixed,
  *     asset_mapper?: mixed,
  *     translator?: TranslationConfig,
  *     validation?: ValidationConfig,
@@ -656,7 +628,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     mailer?: MailerConfig,
  *     notifier?: mixed,
  *     rate_limiter?: RateLimiterConfig,
- *     uid?: UidConfig,
+ *     uid?: mixed,
  *     html_sanitizer?: mixed,
  *     webhook?: mixed,
  *     remote_event?: mixed,
@@ -1881,67 +1853,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         db_driver?: scalar|Param|null, // Default: null
  *     }>,
  * }
- * @psalm-type TwigExtraConfig = array{
- *     cache?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *     },
- *     clock?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *     },
- *     html?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *     },
- *     markdown?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *     },
- *     intl?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *     },
- *     cssinliner?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *     },
- *     inky?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *     },
- *     string?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *     },
- *     commonmark?: array{
- *         renderer?: array{ // Array of options for rendering HTML.
- *             block_separator?: scalar|Param|null,
- *             inner_separator?: scalar|Param|null,
- *             soft_break?: scalar|Param|null,
- *         },
- *         html_input?: "strip"|"allow"|"escape"|Param, // How to handle HTML input.
- *         allow_unsafe_links?: bool|Param, // Remove risky link and image URLs by setting this to false. // Default: true
- *         max_nesting_level?: int|Param, // The maximum nesting level for blocks. // Default: 9223372036854775807
- *         max_delimiters_per_line?: int|Param, // The maximum number of strong/emphasis delimiters per line. // Default: 9223372036854775807
- *         slug_normalizer?: array{ // Array of options for configuring how URL-safe slugs are created.
- *             instance?: mixed,
- *             max_length?: int|Param, // Default: 255
- *             unique?: mixed,
- *         },
- *         commonmark?: array{ // Array of options for configuring the CommonMark core extension.
- *             enable_em?: bool|Param, // Default: true
- *             enable_strong?: bool|Param, // Default: true
- *             use_asterisk?: bool|Param, // Default: true
- *             use_underscore?: bool|Param, // Default: true
- *             unordered_list_markers?: list<scalar|Param|null>,
- *         },
- *         ...<string, mixed>
- *     },
- * }
- * @psalm-type TwigComponentConfig = array{
- *     defaults?: array<Param|string|array{ // Default: []
- *         template_directory?: scalar|Param|null, // Default: "components"
- *         name_prefix?: scalar|Param|null, // Default: ""
- *     }>,
- *     anonymous_template_directory?: scalar|Param|null, // Defaults to `components`
- *     profiler?: bool|array{ // Enables the profiler for Twig Component
- *         enabled?: bool|Param, // Default: "%kernel.debug%"
- *         collect_components?: bool|Param, // Collect components instances // Default: true
- *     },
- * }
  * @psalm-type NelmioApiDocConfig = array{
  *     type_info?: bool|Param, // Use the symfony/type-info component for determining types. // Default: true
  *     use_validation_groups?: bool|Param, // If true, `groups` passed to #[Model] attributes will be used to limit validation constraints // Default: false
@@ -1998,7 +1909,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     services?: ServicesConfig,
  *     router?: RouterConfig,
  *     cache?: CacheConfig,
- *     asset?: AssetConfig,
  *     serializer?: SerializerConfig,
  *     validation?: ValidationConfig,
  *     translation?: TranslationConfig,
@@ -2006,7 +1916,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     type_info?: TypeInfoConfig,
  *     property_access?: PropertyAccessConfig,
  *     property_info?: PropertyInfoConfig,
- *     uid?: UidConfig,
  *     scheduler?: SchedulerConfig,
  *     rate_limiter?: RateLimiterConfig,
  *     http_client?: HttpClientConfig,
@@ -2019,8 +1928,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     monolog?: MonologConfig,
  *     liip_imagine?: LiipImagineConfig,
  *     vich_uploader?: VichUploaderConfig,
- *     twig_extra?: TwigExtraConfig,
- *     twig_component?: TwigComponentConfig,
  *     nelmio_api_doc?: NelmioApiDocConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
@@ -2028,7 +1935,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         services?: ServicesConfig,
  *         router?: RouterConfig,
  *         cache?: CacheConfig,
- *         asset?: AssetConfig,
  *         serializer?: SerializerConfig,
  *         validation?: ValidationConfig,
  *         translation?: TranslationConfig,
@@ -2036,7 +1942,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         type_info?: TypeInfoConfig,
  *         property_access?: PropertyAccessConfig,
  *         property_info?: PropertyInfoConfig,
- *         uid?: UidConfig,
  *         scheduler?: SchedulerConfig,
  *         rate_limiter?: RateLimiterConfig,
  *         http_client?: HttpClientConfig,
@@ -2050,8 +1955,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         maker?: MakerConfig,
  *         liip_imagine?: LiipImagineConfig,
  *         vich_uploader?: VichUploaderConfig,
- *         twig_extra?: TwigExtraConfig,
- *         twig_component?: TwigComponentConfig,
  *         nelmio_api_doc?: NelmioApiDocConfig,
  *     },
  *     "when@prod"?: array{
@@ -2060,7 +1963,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         services?: ServicesConfig,
  *         router?: RouterConfig,
  *         cache?: CacheConfig,
- *         asset?: AssetConfig,
  *         serializer?: SerializerConfig,
  *         validation?: ValidationConfig,
  *         translation?: TranslationConfig,
@@ -2068,7 +1970,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         type_info?: TypeInfoConfig,
  *         property_access?: PropertyAccessConfig,
  *         property_info?: PropertyInfoConfig,
- *         uid?: UidConfig,
  *         scheduler?: SchedulerConfig,
  *         rate_limiter?: RateLimiterConfig,
  *         http_client?: HttpClientConfig,
@@ -2081,8 +1982,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         monolog?: MonologConfig,
  *         liip_imagine?: LiipImagineConfig,
  *         vich_uploader?: VichUploaderConfig,
- *         twig_extra?: TwigExtraConfig,
- *         twig_component?: TwigComponentConfig,
  *         nelmio_api_doc?: NelmioApiDocConfig,
  *     },
  *     "when@test"?: array{
@@ -2091,7 +1990,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         services?: ServicesConfig,
  *         router?: RouterConfig,
  *         cache?: CacheConfig,
- *         asset?: AssetConfig,
  *         serializer?: SerializerConfig,
  *         validation?: ValidationConfig,
  *         translation?: TranslationConfig,
@@ -2099,7 +1997,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         type_info?: TypeInfoConfig,
  *         property_access?: PropertyAccessConfig,
  *         property_info?: PropertyInfoConfig,
- *         uid?: UidConfig,
  *         scheduler?: SchedulerConfig,
  *         rate_limiter?: RateLimiterConfig,
  *         http_client?: HttpClientConfig,
@@ -2112,8 +2009,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         monolog?: MonologConfig,
  *         liip_imagine?: LiipImagineConfig,
  *         vich_uploader?: VichUploaderConfig,
- *         twig_extra?: TwigExtraConfig,
- *         twig_component?: TwigComponentConfig,
  *         nelmio_api_doc?: NelmioApiDocConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias

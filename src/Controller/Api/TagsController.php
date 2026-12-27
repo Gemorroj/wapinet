@@ -34,7 +34,7 @@ final class TagsController extends AbstractController
         Paginate $paginate,
     ): JsonResponse {
         $pager = $paginate->paginate(
-            $tagRepository->getApiListQueryBuilder($query->filter->q),
+            $tagRepository->getListQueryBuilder($query->filter->q),
             $query->page,
             $query->perPage,
         );

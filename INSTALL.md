@@ -336,8 +336,6 @@ expose_php = Off
 display_errors = Off
 log_errors = On
 
-session.save_path = /var/www/wapinet/var/sessions
-
 realpath_cache_size = 16M
 realpath_cache_ttl = 600
 
@@ -397,7 +395,7 @@ wapinet.ru {
     @forum path_regexp forum ^/forum(.*)$
     redir @forum https://forum.wapinet.ru{re.forum.1} 301
 
-    @php path /api /api/* /admin /admin/* /media/cache/resolve /media/cache/resolve/* /index.php /_profiler /_profiler/* /_wdt /_wdt/*
+    @php path /api /api/* /media/cache/resolve /media/cache/resolve/* /index.php /_profiler /_profiler/* /_wdt /_wdt/*
     handle @php {
         php_server {
             root /var/www/wapinet/public
@@ -451,7 +449,6 @@ ln -s /var/www/wapinet/bin/frankenphp/frankenphp.service /etc/systemd/system/fra
 
 install -d -o frankenphp -g frankenphp /var/lib/frankenphp
 install -d -o frankenphp -g frankenphp -m 0750 /var/log/frankenphp
-install -d -o frankenphp -g frankenphp -m 0700 var/sessions
 
 systemctl daemon-reload
 ```

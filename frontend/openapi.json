@@ -6,6 +6,599 @@
         "version": "1.0.0"
     },
     "paths": {
+        "/api/admin/monitoring/system": {
+            "get": {
+                "tags": ["Admin"],
+                "operationId": "get_api_admin_monitoring_system",
+                "responses": {
+                    "200": {
+                        "description": "Host system metrics",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MonitoringSystemResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "503": {
+                        "description": "Monitoring subsystem unavailable"
+                    }
+                }
+            }
+        },
+        "/api/admin/monitoring/php": {
+            "get": {
+                "tags": ["Admin"],
+                "operationId": "get_api_admin_monitoring_php",
+                "responses": {
+                    "200": {
+                        "description": "PHP runtime metrics",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MonitoringPhpResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "503": {
+                        "description": "Monitoring subsystem unavailable"
+                    }
+                }
+            }
+        },
+        "/api/admin/monitoring/frankenphp": {
+            "get": {
+                "tags": ["Admin"],
+                "operationId": "get_api_admin_monitoring_frankenphp",
+                "responses": {
+                    "200": {
+                        "description": "FrankenPHP metrics",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MonitoringFrankenphpResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "503": {
+                        "description": "Monitoring subsystem unavailable"
+                    }
+                }
+            }
+        },
+        "/api/admin/monitoring/mysql": {
+            "get": {
+                "tags": ["Admin"],
+                "operationId": "get_api_admin_monitoring_mysql",
+                "responses": {
+                    "200": {
+                        "description": "MySQL metrics",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MonitoringMysqlResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "503": {
+                        "description": "Monitoring subsystem unavailable"
+                    }
+                }
+            }
+        },
+        "/api/admin/monitoring/manticore": {
+            "get": {
+                "tags": ["Admin"],
+                "operationId": "get_api_admin_monitoring_manticore",
+                "responses": {
+                    "200": {
+                        "description": "Manticore metrics",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MonitoringManticoreResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "503": {
+                        "description": "Monitoring subsystem unavailable"
+                    }
+                }
+            }
+        },
+        "/api/admin/monitoring/messenger": {
+            "get": {
+                "tags": ["Admin"],
+                "operationId": "get_api_admin_monitoring_messenger",
+                "responses": {
+                    "200": {
+                        "description": "Messenger queue metrics",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MonitoringMessengerResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "503": {
+                        "description": "Monitoring subsystem unavailable"
+                    }
+                }
+            }
+        },
+        "/api/admin/monitoring/messenger/failed": {
+            "get": {
+                "tags": ["Admin"],
+                "operationId": "get_api_admin_monitoring_messenger_failed",
+                "responses": {
+                    "200": {
+                        "description": "Failed Messenger messages",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MonitoringFailedMessagesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "503": {
+                        "description": "Failed transport unavailable"
+                    }
+                }
+            }
+        },
+        "/api/admin/monitoring/messenger/failed/retry": {
+            "post": {
+                "tags": ["Admin"],
+                "operationId": "post_api_admin_monitoring_messenger_failed_retry",
+                "responses": {
+                    "200": {
+                        "description": "Retry result for failed messages",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MonitoringRetryResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "503": {
+                        "description": "Failed transport unavailable"
+                    }
+                }
+            }
+        },
+        "/api/admin/monitoring/mailer": {
+            "get": {
+                "tags": ["Admin"],
+                "operationId": "get_api_admin_monitoring_mailer",
+                "responses": {
+                    "200": {
+                        "description": "Mailer connectivity check",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MonitoringMailerResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "503": {
+                        "description": "Monitoring subsystem unavailable"
+                    }
+                }
+            }
+        },
+        "/api/admin/monitoring/mailer/test": {
+            "post": {
+                "tags": ["Admin"],
+                "operationId": "post_api_admin_monitoring_mailer_test",
+                "responses": {
+                    "200": {
+                        "description": "Test email sent",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MonitoringTestMailResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "503": {
+                        "description": "Mailer transport unavailable"
+                    }
+                }
+            }
+        },
+        "/api/admin/monitoring/services": {
+            "get": {
+                "tags": ["Admin"],
+                "operationId": "get_api_admin_monitoring_services",
+                "responses": {
+                    "200": {
+                        "description": "Systemd service states",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MonitoringServicesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "503": {
+                        "description": "Monitoring subsystem unavailable"
+                    }
+                }
+            }
+        },
+        "/api/admin/news": {
+            "post": {
+                "tags": ["Admin"],
+                "operationId": "post_api_admin_news_create",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AdminNewsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created news item",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NewsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/admin/news/{id}": {
+            "delete": {
+                "tags": ["Admin"],
+                "operationId": "delete_api_admin_news_delete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "News item deleted"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "404": {
+                        "description": "News not found"
+                    }
+                }
+            },
+            "patch": {
+                "tags": ["Admin"],
+                "operationId": "patch_api_admin_news_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AdminNewsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated news item",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NewsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "404": {
+                        "description": "News not found"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/admin/users": {
+            "get": {
+                "tags": ["Admin"],
+                "operationId": "get_api_admin_users_list",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": ["string", "null"],
+                            "default": null,
+                            "maxLength": 255
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "exclusiveMinimum": 0
+                        }
+                    },
+                    {
+                        "name": "perPage",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 50,
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated users for administration",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminUserListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    }
+                }
+            }
+        },
+        "/api/admin/users/{id}": {
+            "get": {
+                "tags": ["Admin"],
+                "operationId": "get_api_admin_users_show",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User details for administration",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminUserResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "404": {
+                        "description": "User not found"
+                    }
+                }
+            },
+            "put": {
+                "tags": ["Admin"],
+                "operationId": "put_api_admin_users_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AdminUserUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminUserResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "404": {
+                        "description": "User not found"
+                    },
+                    "409": {
+                        "description": "Username or email already exists"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            },
+            "delete": {
+                "tags": ["Admin"],
+                "operationId": "delete_api_admin_users_delete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "User deleted"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "404": {
+                        "description": "User not found"
+                    },
+                    "422": {
+                        "description": "Cannot delete own account"
+                    }
+                }
+            }
+        },
         "/api/archiver/create": {
             "post": {
                 "operationId": "post_api_archiver_create",
@@ -1432,6 +2025,86 @@
                 }
             }
         },
+        "/api/guestbook/{id}": {
+            "delete": {
+                "tags": ["Guestbook"],
+                "operationId": "delete_api_guestbook_delete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Guestbook message deleted"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "404": {
+                        "description": "Message not found"
+                    }
+                }
+            },
+            "patch": {
+                "tags": ["Guestbook"],
+                "operationId": "patch_api_guestbook_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GuestbookUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated guestbook message",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GuestbookMessageResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "404": {
+                        "description": "Message not found"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
         "/api/hash": {
             "post": {
                 "operationId": "post_api_hash_compute",
@@ -2178,6 +2851,97 @@
     },
     "components": {
         "schemas": {
+            "AdminNewsRequest": {
+                "properties": {
+                    "subject": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 255,
+                        "minLength": 1
+                    },
+                    "body": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 60000,
+                        "minLength": 1
+                    }
+                },
+                "type": "object"
+            },
+            "AdminUserListQuery": {
+                "properties": {
+                    "q": {
+                        "type": ["string", "null"],
+                        "default": null,
+                        "maxLength": 255
+                    },
+                    "page": {
+                        "type": "integer",
+                        "default": 1,
+                        "exclusiveMinimum": 0
+                    },
+                    "perPage": {
+                        "type": "integer",
+                        "default": 50,
+                        "maximum": 100,
+                        "minimum": 1
+                    }
+                },
+                "type": "object"
+            },
+            "AdminUserUpdateRequest": {
+                "properties": {
+                    "username": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 180,
+                        "minLength": 3
+                    },
+                    "email": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 180,
+                        "minLength": 3
+                    },
+                    "enabled": {
+                        "type": "boolean",
+                        "default": true
+                    },
+                    "admin": {
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "sex": {
+                        "type": ["string", "null"],
+                        "default": null,
+                        "enum": ["m", "f"]
+                    },
+                    "birthday": {
+                        "type": ["string", "null"],
+                        "default": null
+                    },
+                    "timezone": {
+                        "type": ["string", "null"],
+                        "default": null
+                    },
+                    "country": {
+                        "type": ["string", "null"],
+                        "default": null
+                    },
+                    "vk": {
+                        "type": ["string", "null"],
+                        "pattern": "[a-z0-9_]*",
+                        "default": null,
+                        "maxLength": 255
+                    },
+                    "info": {
+                        "type": ["string", "null"],
+                        "default": null,
+                        "maxLength": 5000
+                    }
+                },
+                "type": "object"
+            },
             "ArchiveSourceRequest": {
                 "properties": {
                     "files": {
@@ -2643,6 +3407,17 @@
                 },
                 "type": "object"
             },
+            "GuestbookUpdateRequest": {
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 5000,
+                        "minLength": 1
+                    }
+                },
+                "type": "object"
+            },
             "HashRequest": {
                 "required": ["url", "algorithms"],
                 "properties": {
@@ -2879,6 +3654,839 @@
                         "type": "string",
                         "default": "auto",
                         "enum": ["auto", "rdap", "whois"]
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringGeneral": {
+                "required": ["date", "osName", "kernel", "hostname", "architecture"],
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "osName": {
+                        "type": "string"
+                    },
+                    "kernel": {
+                        "type": "string"
+                    },
+                    "hostname": {
+                        "type": "string"
+                    },
+                    "architecture": {
+                        "type": "string"
+                    },
+                    "uptime": {
+                        "type": ["integer", "null"]
+                    },
+                    "virtualization": {
+                        "type": ["string", "null"]
+                    },
+                    "model": {
+                        "type": ["string", "null"]
+                    },
+                    "load": {
+                        "type": ["array", "null"],
+                        "items": {
+                            "type": "number",
+                            "format": "float"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringSelinux": {
+                "required": ["enabled"],
+                "properties": {
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "mode": {
+                        "type": ["string", "null"]
+                    },
+                    "policy": {
+                        "type": ["string", "null"]
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringApparmor": {
+                "required": ["enabled", "profilesCount", "processesCount"],
+                "properties": {
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "profilesCount": {
+                        "type": "integer"
+                    },
+                    "processesCount": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringCpuProcessor": {
+                "required": ["model", "speed"],
+                "properties": {
+                    "model": {
+                        "type": "string"
+                    },
+                    "speed": {
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "architecture": {
+                        "type": ["string", "null"]
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringCpu": {
+                "required": ["physical", "cores", "virtual", "hyperThreading", "processors"],
+                "properties": {
+                    "physical": {
+                        "type": "integer"
+                    },
+                    "cores": {
+                        "type": "integer"
+                    },
+                    "virtual": {
+                        "type": "integer"
+                    },
+                    "hyperThreading": {
+                        "type": "boolean"
+                    },
+                    "processors": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MonitoringCpuProcessor"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringMemory": {
+                "required": ["total", "used", "free", "available", "shared", "buffers", "cached", "swapTotal", "swapUsed", "swapFree"],
+                "properties": {
+                    "total": {
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "used": {
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "free": {
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "available": {
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "shared": {
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "buffers": {
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "cached": {
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "swapTotal": {
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "swapUsed": {
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "swapFree": {
+                        "type": "number",
+                        "format": "float"
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringNetworkStats": {
+                "required": ["bytes", "errors", "packets"],
+                "properties": {
+                    "bytes": {
+                        "type": "integer"
+                    },
+                    "errors": {
+                        "type": "integer"
+                    },
+                    "packets": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringNetworkInterface": {
+                "required": ["name"],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": ["string", "null"]
+                    },
+                    "state": {
+                        "type": ["string", "null"]
+                    },
+                    "speed": {
+                        "type": ["number", "null"],
+                        "format": "float"
+                    },
+                    "statsReceived": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/MonitoringNetworkStats"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "statsSent": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/MonitoringNetworkStats"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringDiskDrive": {
+                "required": ["name", "device", "size"],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "device": {
+                        "type": "string"
+                    },
+                    "vendor": {
+                        "type": ["string", "null"]
+                    },
+                    "size": {
+                        "type": "number",
+                        "format": "float"
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringDiskMount": {
+                "required": ["mount"],
+                "properties": {
+                    "mount": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": ["string", "null"]
+                    },
+                    "size": {
+                        "type": ["number", "null"],
+                        "format": "float"
+                    },
+                    "used": {
+                        "type": ["number", "null"],
+                        "format": "float"
+                    },
+                    "free": {
+                        "type": ["number", "null"],
+                        "format": "float"
+                    },
+                    "usedPercent": {
+                        "type": ["number", "null"],
+                        "format": "float"
+                    },
+                    "freePercent": {
+                        "type": ["number", "null"],
+                        "format": "float"
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringDisk": {
+                "required": ["drives", "mounts"],
+                "properties": {
+                    "drives": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MonitoringDiskDrive"
+                        }
+                    },
+                    "mounts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MonitoringDiskMount"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringSystemResponse": {
+                "required": ["general", "network", "disk"],
+                "properties": {
+                    "general": {
+                        "$ref": "#/components/schemas/MonitoringGeneral"
+                    },
+                    "selinux": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/MonitoringSelinux"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "apparmor": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/MonitoringApparmor"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "cpu": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/MonitoringCpu"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "memory": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/MonitoringMemory"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "network": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MonitoringNetworkInterface"
+                        }
+                    },
+                    "disk": {
+                        "$ref": "#/components/schemas/MonitoringDisk"
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringOpcache": {
+                "required": ["enabled"],
+                "properties": {
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "cachedScripts": {
+                        "type": ["integer", "null"]
+                    },
+                    "usedMemory": {
+                        "type": ["integer", "null"]
+                    },
+                    "freeMemory": {
+                        "type": ["integer", "null"]
+                    },
+                    "hits": {
+                        "type": ["integer", "null"]
+                    },
+                    "misses": {
+                        "type": ["integer", "null"]
+                    },
+                    "cachedInternedStrings": {
+                        "type": ["integer", "null"]
+                    },
+                    "internedStringsUsedMemory": {
+                        "type": ["integer", "null"]
+                    },
+                    "internedStringsFreeMemory": {
+                        "type": ["integer", "null"]
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringApcu": {
+                "required": ["enabled"],
+                "properties": {
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "cachedVariables": {
+                        "type": ["integer", "null"]
+                    },
+                    "usedMemory": {
+                        "type": ["integer", "null"]
+                    },
+                    "freeMemory": {
+                        "type": ["integer", "null"]
+                    },
+                    "hits": {
+                        "type": ["integer", "null"]
+                    },
+                    "misses": {
+                        "type": ["integer", "null"]
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringPhpResponse": {
+                "required": ["version", "memoryLimit", "realpathCacheSizeUsed", "extensions", "opcache", "apcu"],
+                "properties": {
+                    "version": {
+                        "type": "string"
+                    },
+                    "memoryLimit": {
+                        "type": "integer"
+                    },
+                    "realpathCacheSizeUsed": {
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "realpathCacheSizeAllowed": {
+                        "type": ["number", "null"],
+                        "format": "float"
+                    },
+                    "extensions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "opcache": {
+                        "$ref": "#/components/schemas/MonitoringOpcache"
+                    },
+                    "apcu": {
+                        "$ref": "#/components/schemas/MonitoringApcu"
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringFrankenphpProcess": {
+                "required": ["pid", "master"],
+                "properties": {
+                    "pid": {
+                        "type": "integer"
+                    },
+                    "master": {
+                        "type": "boolean"
+                    },
+                    "uptime": {
+                        "type": ["integer", "null"]
+                    },
+                    "vmPeak": {
+                        "type": ["number", "null"],
+                        "format": "float"
+                    },
+                    "vmSize": {
+                        "type": ["number", "null"],
+                        "format": "float"
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringFrankenphpThread": {
+                "required": ["index", "state", "busy", "requestCount", "memoryUsage", "currentMethod", "currentUri"],
+                "properties": {
+                    "index": {
+                        "type": "integer"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "busy": {
+                        "type": "boolean"
+                    },
+                    "requestCount": {
+                        "type": "integer"
+                    },
+                    "memoryUsage": {
+                        "type": "integer"
+                    },
+                    "currentMethod": {
+                        "type": "string"
+                    },
+                    "currentUri": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringFrankenphpResponse": {
+                "required": ["version", "listModules", "processes", "threads", "reservedThreadCount"],
+                "properties": {
+                    "version": {
+                        "type": "string"
+                    },
+                    "listModules": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "processes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MonitoringFrankenphpProcess"
+                        }
+                    },
+                    "threads": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MonitoringFrankenphpThread"
+                        }
+                    },
+                    "reservedThreadCount": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringMysqlResponse": {
+                "required": ["version", "sqlMode", "maxConnections", "maxUsedConnections", "uptime", "innodbBufferPoolSize", "dataLength", "indexLength"],
+                "properties": {
+                    "version": {
+                        "type": "string"
+                    },
+                    "sqlMode": {
+                        "type": "string"
+                    },
+                    "maxConnections": {
+                        "type": "integer"
+                    },
+                    "maxUsedConnections": {
+                        "type": "integer"
+                    },
+                    "uptime": {
+                        "type": "integer"
+                    },
+                    "innodbBufferPoolSize": {
+                        "type": "integer"
+                    },
+                    "dataLength": {
+                        "type": "integer"
+                    },
+                    "indexLength": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringManticoreResponse": {
+                "properties": {
+                    "version": {
+                        "type": ["string", "null"]
+                    },
+                    "uptime": {
+                        "type": ["integer", "null"]
+                    },
+                    "commandSearch": {
+                        "type": ["integer", "null"]
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringMessengerResponse": {
+                "properties": {
+                    "async": {
+                        "type": ["integer", "null"]
+                    },
+                    "failed": {
+                        "type": ["integer", "null"]
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringFailedMessage": {
+                "required": ["id", "class"],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "class": {
+                        "type": "string"
+                    },
+                    "failedAt": {
+                        "type": ["string", "null"],
+                        "format": "date-time"
+                    },
+                    "error": {
+                        "type": ["string", "null"]
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringFailedMessagesResponse": {
+                "required": ["items"],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MonitoringFailedMessage"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringRetryResponse": {
+                "required": ["retried", "failed"],
+                "properties": {
+                    "retried": {
+                        "type": "integer"
+                    },
+                    "failed": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringMailerResponse": {
+                "required": ["checked", "available", "capabilities"],
+                "properties": {
+                    "scheme": {
+                        "type": ["string", "null"]
+                    },
+                    "host": {
+                        "type": ["string", "null"]
+                    },
+                    "port": {
+                        "type": ["integer", "null"]
+                    },
+                    "checked": {
+                        "type": "boolean"
+                    },
+                    "available": {
+                        "type": "boolean"
+                    },
+                    "error": {
+                        "type": ["string", "null"]
+                    },
+                    "time": {
+                        "type": ["number", "null"],
+                        "format": "float"
+                    },
+                    "tls": {
+                        "type": ["boolean", "null"]
+                    },
+                    "banner": {
+                        "type": ["string", "null"]
+                    },
+                    "capabilities": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "authenticated": {
+                        "type": ["boolean", "null"]
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringTestMailResponse": {
+                "required": ["email"],
+                "properties": {
+                    "email": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringService": {
+                "required": ["name", "found", "started"],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "found": {
+                        "type": "boolean"
+                    },
+                    "state": {
+                        "type": ["string", "null"]
+                    },
+                    "started": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringServicesResponse": {
+                "required": ["services"],
+                "properties": {
+                    "services": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MonitoringService"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "UserSummary": {
+                "required": ["id", "username"],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "username": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "NewsResponse": {
+                "required": ["id", "subject", "body", "bodyHtml", "createdAt"],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "subject": {
+                        "type": "string"
+                    },
+                    "body": {
+                        "type": "string"
+                    },
+                    "bodyHtml": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updatedAt": {
+                        "type": ["string", "null"],
+                        "format": "date-time"
+                    },
+                    "createdBy": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/UserSummary"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "AdminUserListItem": {
+                "required": ["id", "username", "email", "admin", "enabled", "createdAt"],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "username": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "admin": {
+                        "type": "boolean"
+                    },
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "lastActivity": {
+                        "type": ["string", "null"],
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "AdminUserListResponse": {
+                "required": ["items", "total", "page", "perPage"],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminUserListItem"
+                        }
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "page": {
+                        "type": "integer"
+                    },
+                    "perPage": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "AdminUserResponse": {
+                "required": ["id", "username", "email", "admin", "enabled", "createdAt"],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "username": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "admin": {
+                        "type": "boolean"
+                    },
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "sex": {
+                        "type": ["string", "null"]
+                    },
+                    "birthday": {
+                        "type": ["string", "null"]
+                    },
+                    "info": {
+                        "type": ["string", "null"]
+                    },
+                    "timezone": {
+                        "type": ["string", "null"]
+                    },
+                    "country": {
+                        "type": ["string", "null"]
+                    },
+                    "vk": {
+                        "type": ["string", "null"]
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updatedAt": {
+                        "type": ["string", "null"],
+                        "format": "date-time"
+                    },
+                    "lastActivity": {
+                        "type": ["string", "null"],
+                        "format": "date-time"
                     }
                 },
                 "type": "object"
@@ -3603,18 +5211,6 @@
                 },
                 "type": "object"
             },
-            "UserSummary": {
-                "required": ["id", "username"],
-                "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "username": {
-                        "type": "string"
-                    }
-                },
-                "type": "object"
-            },
             "FileListItem": {
                 "required": ["id", "name", "description", "size", "mimeType", "category", "createdAt", "hasPassword", "hidden", "url"],
                 "properties": {
@@ -4288,42 +5884,6 @@
                 },
                 "type": "object"
             },
-            "NewsResponse": {
-                "required": ["id", "subject", "body", "bodyHtml", "createdAt"],
-                "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "subject": {
-                        "type": "string"
-                    },
-                    "body": {
-                        "type": "string"
-                    },
-                    "bodyHtml": {
-                        "type": "string"
-                    },
-                    "createdAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "updatedAt": {
-                        "type": ["string", "null"],
-                        "format": "date-time"
-                    },
-                    "createdBy": {
-                        "oneOf": [
-                            {
-                                "$ref": "#/components/schemas/UserSummary"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ]
-                    }
-                },
-                "type": "object"
-            },
             "OnlineItemResponse": {
                 "required": ["id", "datetime", "browser"],
                 "properties": {
@@ -4843,6 +6403,9 @@
         }
     },
     "tags": [
+        {
+            "name": "Admin"
+        },
         {
             "name": "Audio tags"
         },

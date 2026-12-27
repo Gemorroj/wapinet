@@ -14,7 +14,6 @@ use App\Entity\Gist;
 use App\Entity\User;
 use App\Exception\PublicHttpException;
 use App\Repository\GistRepository;
-use App\Repository\UserRepository;
 use App\Security\GistVoter;
 use App\Service\Api\Gist\GistPresenter;
 use App\Service\Api\Gist\GistSearch;
@@ -49,7 +48,6 @@ final class GistsController extends AbstractController
         #[MapQueryString]
         GistListQuery $query,
         GistRepository $gistRepository,
-        UserRepository $userRepository,
         Paginate $paginate,
         GistPresenter $presenter,
         GistSearch $gistSearch,
@@ -62,18 +60,8 @@ final class GistsController extends AbstractController
             }
         }
 
-        $user = null;
-
-        if (null !== $query->filter->user && '' !== \trim($query->filter->user)) {
-            $user = $userRepository->loadUserByIdentifier(\trim($query->filter->user));
-
-            if (null === $user) {
-                return $this->json(new GistListResponse([], 0, $query->page, $query->perPage));
-            }
-        }
-
         $pager = $paginate->paginate(
-            $gistRepository->getApiListQueryBuilder($user, $query->sort),
+            $gistRepository->getListQueryBuilder($query->filter->user, $query->sort),
             $query->page,
             $query->perPage,
         );

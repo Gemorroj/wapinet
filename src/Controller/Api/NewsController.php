@@ -37,7 +37,7 @@ final class NewsController extends AbstractController
         Paginate $paginate,
         NewsPresenter $presenter,
     ): JsonResponse {
-        $pager = $paginate->paginate($newsRepository->getAllBuilder(), \max(1, (int) $request->query->get('page', 1)));
+        $pager = $paginate->paginate($newsRepository->getListQueryBuilder(), \max(1, (int) $request->query->get('page', 1)));
 
         $items = [];
 

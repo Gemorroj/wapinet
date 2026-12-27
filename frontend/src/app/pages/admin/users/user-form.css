@@ -1,0 +1,12 @@
+.user-form__flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    font-size: 0.875rem;
+}
+
+.user-form__flags label {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+}

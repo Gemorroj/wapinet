@@ -6,11 +6,46 @@ namespace App\Tests\Controller\Api;
 
 use App\Service\Network\IpGeoLookup;
 use App\Tests\WebTestCaseWapinet;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 final class OnlineControllerTest extends WebTestCaseWapinet
 {
+    /** @var list<int> */
+    private array $userIds = [];
+
+    /** @var list<string> */
+    private array $browsers = [];
+
+    protected function tearDown(): void
+    {
+        $connection = static::getContainer()->get(Connection::class);
+
+        if ([] !== $this->userIds) {
+            $connection->executeStatement(
+                'DELETE FROM api_token WHERE user_id IN (?)',
+                [$this->userIds],
+                [ArrayParameterType::INTEGER],
+            );
+            $connection->executeStatement(
+                'DELETE FROM `user` WHERE id IN (?)',
+                [$this->userIds],
+                [ArrayParameterType::INTEGER],
+            );
+        }
+
+        if ([] !== $this->browsers) {
+            $connection->executeStatement(
+                'DELETE FROM online WHERE browser IN (?)',
+                [$this->browsers],
+                [ArrayParameterType::STRING],
+            );
+        }
+
+        parent::tearDown();
+    }
+
     public function testPublicListHidesSensitiveFields(): void
     {
         $client = static::createClient();
@@ -49,6 +84,7 @@ final class OnlineControllerTest extends WebTestCaseWapinet
     {
         $client = static::createClient();
         $browser = 'tracked_browser_'.\bin2hex(\random_bytes(4));
+        $this->browsers[] = $browser;
 
         $client->request('GET', '/api/online', [], [], ['HTTP_USER_AGENT' => $browser]);
 
@@ -111,6 +147,7 @@ final class OnlineControllerTest extends WebTestCaseWapinet
     {
         $connection = static::getContainer()->get(Connection::class);
         $browser = 'test_browser_'.\bin2hex(\random_bytes(4));
+        $this->browsers[] = $browser;
 
         $connection->insert('online', [
             'datetime' => new \DateTimeImmutable()->format('Y-m-d H:i:s'),
@@ -136,6 +173,7 @@ final class OnlineControllerTest extends WebTestCaseWapinet
             'salt' => null,
             'roles' => 'ROLE_ADMIN',
         ]);
+        $this->userIds[] = (int) $connection->lastInsertId();
 
         return $username;
     }

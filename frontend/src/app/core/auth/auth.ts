@@ -37,11 +37,7 @@ export class Auth {
     readonly token = this.tokenState.asReadonly();
     readonly user = this.userState.asReadonly();
     readonly authenticated = computed(() => this.tokenState() !== null);
-    readonly isAdmin = computed(() => {
-        const roles = this.userState()?.roles ?? [];
-
-        return roles.includes('ROLE_ADMIN') || roles.includes('ROLE_SUPER_ADMIN');
-    });
+    readonly isAdmin = computed(() => (this.userState()?.roles ?? []).includes('ROLE_ADMIN'));
 
     async login(username: string, password: string): Promise<void> {
         const response = await this.api.invoke(postApiAuthLogin, {

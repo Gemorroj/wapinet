@@ -13,17 +13,14 @@
     <div class="app-list">
         @for (item of items(); track item.id) {
             <a tuiCell [routerLink]="['/news', item.id]">
-                <div tuiTitle>
-                    {{ item.subject }}
-                    <div tuiSubtitle>{{ item.createdAt | relativeDate }}</div>
-                    @if (item.updatedAt) {
-                        <div tuiSubtitle>Обновлено {{ item.updatedAt | relativeDate }}</div>
-                    }
-                </div>
+                <div tuiTitle>{{ item.subject }}</div>
+                <time tuiAccessories class="app-row-meta" [attr.datetime]="item.createdAt" title="Дата публикации">
+                    {{ item.createdAt | date: 'dd.MM.yyyy' }}
+                </time>
             </a>
         } @empty {
             @if (!loading()) {
-                <div tuiNotification>Новостей пока нет.</div>
+                <div tuiNotification>Новостей нет.</div>
             }
         }
     </div>

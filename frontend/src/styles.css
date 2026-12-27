@@ -287,6 +287,39 @@ body [tuiCardLarge][data-appearance='floating'] {
     align-items: center;
 }
 
+/* Admin toolbars, forms and row actions share the same layout as the public pages. */
+.admin-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.admin-toolbar__search {
+    flex: 1;
+    min-width: 12rem;
+}
+
+.admin-form {
+    max-inline-size: 48rem;
+}
+
+.admin-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+/* Compact dates and similar secondary values in list rows. */
+.app-row-meta {
+    color: var(--tui-text-secondary);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
 /* Accessible page title for list and content pages that have no visible heading. */
 .app-sr-only {
     position: absolute;

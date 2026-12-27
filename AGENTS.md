@@ -4,7 +4,7 @@ Symfony 8.2 / PHP 8.6 (FrankenPHP) + Angular 22 / Taiga UI 5 (сайт wapinet.r
 
 ## Стек и структура
 
-- Symfony, Doctrine ORM, MySQL, Manticore, Messenger, EasyAdmin; публичный фронтенд — Angular + Taiga UI (`frontend/`), Twig — только админка и письма.
+- Symfony, Doctrine ORM, MySQL, Manticore, Messenger; фронтенд — Angular + Taiga UI (`frontend/`), Twig — только письма.
 - Backend: `src/`, `tests/`, `templates/`, `migrations/`; frontend: `frontend/src/app/` (`core/`, `shared/`, `pages/`).
 - `frontend/src/app/api/generated/` — сгенерированный OpenAPI-клиент, руками не править.
 - Документация: `README.md` — обзор, `INSTALL.md` — установка сервера.

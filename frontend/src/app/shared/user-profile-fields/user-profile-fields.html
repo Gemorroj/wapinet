@@ -1,0 +1,62 @@
+@if (error()) {
+    <div tuiNotification appearance="negative">{{ error() }}</div>
+}
+
+<tui-textfield tuiChevron>
+    <label tuiLabel>Пол</label>
+    <input tuiSelect name="sex" [ngModelOptions]="{ standalone: true }" [ngModel]="sex()" (ngModelChange)="setSex($event)" />
+    <tui-data-list-wrapper *tuiDropdown [items]="sexOptions" />
+</tui-textfield>
+
+<tui-textfield>
+    <label tuiLabel>Дата рождения</label>
+    <input
+        tuiInput
+        type="date"
+        name="birthday"
+        [ngModelOptions]="{ standalone: true }"
+        [ngModel]="value().birthday"
+        (ngModelChange)="patch({ birthday: $event })"
+    />
+</tui-textfield>
+
+<tui-textfield tuiChevron>
+    <label tuiLabel>Часовой пояс</label>
+    <input tuiSelect name="timezone" [ngModelOptions]="{ standalone: true }" [ngModel]="timezone()" (ngModelChange)="setTimezone($event)" />
+    <tui-data-list-wrapper *tuiDropdown [items]="timezoneOptions()" />
+</tui-textfield>
+
+<tui-textfield tuiChevron [content]="countrySelected">
+    <label tuiLabel>Страна</label>
+    <input tuiSelect name="country" [ngModelOptions]="{ standalone: true }" [ngModel]="country()" (ngModelChange)="setCountry($event)" />
+    <tui-data-list-wrapper *tuiDropdown [items]="countryOptions()" [itemContent]="countryOption" />
+</tui-textfield>
+
+<ng-template #countrySelected let-item>
+    @if (item?.value) {
+        <img class="user-profile-fields__flag" [src]="flagUrl(item.value)" [alt]="item?.label ?? ''" [title]="item?.label ?? ''" />
+    }
+    {{ item?.label }}
+</ng-template>
+
+<ng-template #countryOption let-item>
+    @if (item.value) {
+        <img class="user-profile-fields__flag" [src]="flagUrl(item.value)" [alt]="item.label" [title]="item.label" />
+    }
+    {{ item.label }}
+</ng-template>
+
+<tui-textfield>
+    <label tuiLabel>ID ВКонтакте</label>
+    <input
+        tuiInput
+        name="vk"
+        maxlength="255"
+        placeholder="id123456789"
+        [ngModelOptions]="{ standalone: true }"
+        [ngModel]="value().vk"
+        (ngModelChange)="patch({ vk: $event })"
+    />
+</tui-textfield>
+
+<app-bbcode-editor label="О себе" name="info" [limit]="5000" [value]="value().info" (valueChange)="patch({ info: $event })" />

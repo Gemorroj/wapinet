@@ -24,7 +24,7 @@
 	}
 	respond @hidden 404
 
-	@php path /api /api/* /admin /admin/* /media/cache/resolve /media/cache/resolve/* /index.php /_profiler /_profiler/* /_wdt /_wdt/*
+	@php path /api /api/* /media/cache/resolve /media/cache/resolve/* /index.php /_profiler /_profiler/* /_wdt /_wdt/*
 	handle @php {
 		php_server {
 			root /var/www/wapinet/public

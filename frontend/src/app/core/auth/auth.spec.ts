@@ -15,10 +15,10 @@ describe('Auth', () => {
         });
     });
 
-    it('treats ROLE_SUPER_ADMIN as an admin', async () => {
+    it('treats ROLE_ADMIN as an admin', async () => {
         invoke.mockResolvedValueOnce({
             token: 'token',
-            user: { id: 1, username: 'admin', email: 'admin@example.com', roles: ['ROLE_SUPER_ADMIN', 'ROLE_USER'] },
+            user: { id: 1, username: 'admin', email: 'admin@example.com', roles: ['ROLE_ADMIN', 'ROLE_USER'] },
         });
 
         const auth = TestBed.inject(Auth);

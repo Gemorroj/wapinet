@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Query;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bridge\Doctrine\Security\User\UserLoaderInterface;
 use Symfony\Component\Clock\ClockInterface;
@@ -58,5 +59,18 @@ final class UserRepository extends ServiceEntityRepository implements UserLoader
             ->setParameter('identifier', $identifier)
             ->getQuery()
             ->getOneOrNullResult();
+    }
+
+    public function getListQueryBuilder(?string $q = null): QueryBuilder
+    {
+        $queryBuilder = $this->createQueryBuilder('u');
+
+        if (null !== $q && '' !== \trim($q)) {
+            $queryBuilder
+                ->andWhere('u.id LIKE :q OR u.username LIKE :q OR u.email LIKE :q OR u.info LIKE :q OR u.vk LIKE :q')
+                ->setParameter('q', '%'.\addcslashes(\trim($q), '%_').'%');
+        }
+
+        return $queryBuilder->orderBy('u.id', \SortDirection::Descending);
     }
 }

@@ -1,8 +1,14 @@
 import { Injectable, inject } from '@angular/core';
 
 import { Api } from '../../api/generated/api';
-import { getApiGuestbookInsight, getApiGuestbookList, postApiGuestbookCreate } from '../../api/generated/functions';
-import { GuestbookCreateRequest, GuestbookListResponse, GuestbookMessageResponse, IpInsightResponse } from '../../api/generated/models';
+import {
+    deleteApiGuestbookDelete,
+    getApiGuestbookInsight,
+    getApiGuestbookList,
+    patchApiGuestbookUpdate,
+    postApiGuestbookCreate,
+} from '../../api/generated/functions';
+import { GuestbookCreateRequest, GuestbookListResponse, GuestbookMessageResponse, GuestbookUpdateRequest, IpInsightResponse } from '../../api/generated/models';
 
 @Injectable({ providedIn: 'root' })
 export class GuestbookApi {
@@ -18,5 +24,13 @@ export class GuestbookApi {
 
     insight(id: number): Promise<IpInsightResponse> {
         return this.api.invoke(getApiGuestbookInsight, { id: String(id) });
+    }
+
+    update(id: number, body: GuestbookUpdateRequest): Promise<GuestbookMessageResponse> {
+        return this.api.invoke(patchApiGuestbookUpdate, { id: String(id), body });
+    }
+
+    async delete(id: number): Promise<void> {
+        await this.api.invoke(deleteApiGuestbookDelete, { id: String(id) });
     }
 }

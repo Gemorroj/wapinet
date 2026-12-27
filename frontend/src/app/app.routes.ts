@@ -360,6 +360,45 @@ export const routes: Routes = [
         title: 'Доступ запрещён - Wapinet',
     },
     {
+        path: 'admin',
+        canActivate: [adminGuard],
+        canActivateChild: [adminGuard],
+        loadComponent: () => import('./pages/admin/admin-shell/admin-shell').then((module) => module.AdminShell),
+        children: [
+            { path: '', pathMatch: 'full', redirectTo: 'monitoring' },
+            {
+                path: 'monitoring',
+                loadComponent: () => import('./pages/admin/monitoring/monitoring').then((module) => module.AdminMonitoring),
+                title: 'Мониторинг - Админка - Wapinet',
+            },
+            {
+                path: 'news',
+                loadComponent: () => import('./pages/admin/news/news-list').then((module) => module.AdminNewsList),
+                title: 'Новости - Админка - Wapinet',
+            },
+            {
+                path: 'news/new',
+                loadComponent: () => import('./pages/admin/news/news-form').then((module) => module.AdminNewsForm),
+                title: 'Добавить новость - Админка - Wapinet',
+            },
+            {
+                path: 'news/:id/edit',
+                loadComponent: () => import('./pages/admin/news/news-form').then((module) => module.AdminNewsForm),
+                title: 'Изменить новость - Админка - Wapinet',
+            },
+            {
+                path: 'users',
+                loadComponent: () => import('./pages/admin/users/users-list').then((module) => module.AdminUsersList),
+                title: 'Пользователи - Админка - Wapinet',
+            },
+            {
+                path: 'users/:id/edit',
+                loadComponent: () => import('./pages/admin/users/user-form').then((module) => module.AdminUserForm),
+                title: 'Изменить пользователя - Админка - Wapinet',
+            },
+        ],
+    },
+    {
         path: '**',
         loadComponent: () => import('./pages/not-found/not-found').then((module) => module.NotFound),
         title: 'Страница не найдена - Wapinet',

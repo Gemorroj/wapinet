@@ -28,6 +28,9 @@
                     @if (auth.user(); as user) {
                         <a tuiLink [routerLink]="['/user/profile', user.username]">{{ user.username }}</a>
                     }
+                    @if (auth.isAdmin()) {
+                        <a tuiLink routerLink="/admin">Админка</a>
+                    }
                     <button tuiButton size="s" appearance="secondary" type="button" (click)="logout()">Выйти</button>
                 } @else {
                     <a tuiLink routerLink="/login">Войти</a>
@@ -77,6 +80,9 @@
             @if (auth.authenticated()) {
                 @if (auth.user(); as user) {
                     <a tuiOption [routerLink]="['/user/profile', user.username]" (click)="closeMenu()">{{ user.username }}</a>
+                }
+                @if (auth.isAdmin()) {
+                    <a tuiOption routerLink="/admin" (click)="closeMenu()">Админка</a>
                 }
                 <button tuiOption type="button" (click)="logout()">Выйти</button>
             } @else {

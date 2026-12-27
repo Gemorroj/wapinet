@@ -1,4 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -9,24 +9,11 @@ import { describeError } from '../../../core/api/problem-details';
 import { UsersApi } from '../../../core/api/users-api';
 import { AccountNav } from '../account-nav/account-nav';
 import { Breadcrumb, Breadcrumbs } from '../../../shared/breadcrumbs/breadcrumbs';
-import { RelativeDatePipe } from '../../../shared/relative-date/relative-date.pipe';
 import { Pagination } from '../../../shared/pagination/pagination';
 import { readPage } from '../../../core/router/page-query';
 
 @Component({
-    imports: [
-        AccountNav,
-        NgTemplateOutlet,
-        Pagination,
-        Breadcrumbs,
-        RelativeDatePipe,
-        RouterLink,
-        TuiCell,
-        TuiIcon,
-        TuiLoader,
-        TuiNotificationDirective,
-        TuiTitle,
-    ],
+    imports: [AccountNav, NgTemplateOutlet, Pagination, Breadcrumbs, DatePipe, RouterLink, TuiCell, TuiIcon, TuiLoader, TuiNotificationDirective, TuiTitle],
     selector: 'app-user-events',
     styleUrl: './events.css',
     templateUrl: './events.html',

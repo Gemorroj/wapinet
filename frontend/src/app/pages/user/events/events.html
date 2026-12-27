@@ -31,7 +31,7 @@
             }
         } @empty {
             @if (!loading()) {
-                <div tuiNotification>Событий не найдено.</div>
+                <div tuiNotification>Событий нет.</div>
             }
         }
     </div>
@@ -40,12 +40,14 @@
 </section>
 
 <ng-template #row let-event>
-    <div tuiTitle>
-        {{ event.subject }}
-        <div tuiSubtitle>{{ event.createdAt | relativeDate }}</div>
-    </div>
+    <div tuiTitle>{{ event.subject }}</div>
 
-    @if (event.url) {
-        <tui-icon tuiAccessories icon="@tui.chevron-right" class="events__chevron" />
-    }
+    <div tuiAccessories class="events__meta">
+        <time class="app-row-meta" [attr.datetime]="event.createdAt" title="Дата события">
+            {{ event.createdAt | date: 'dd.MM.yyyy' }}
+        </time>
+        @if (event.url) {
+            <tui-icon icon="@tui.chevron-right" class="events__chevron" />
+        }
+    </div>
 </ng-template>

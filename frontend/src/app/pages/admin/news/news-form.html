@@ -1,0 +1,27 @@
+<section class="app-page">
+    <app-breadcrumbs [items]="breadcrumbs()" />
+
+    @if (error()) {
+        <div tuiNotification appearance="negative">{{ error() }}</div>
+    }
+
+    @if (loading()) {
+        <tui-loader [loading]="true" />
+    } @else if (loaded()) {
+        <form tuiCardLarge="normal" appearance="floating" class="admin-form" (ngSubmit)="save()">
+            <h2 class="app-form-title">{{ editing() ? 'Изменить новость' : 'Добавить новость' }}</h2>
+
+            <tui-textfield>
+                <label tuiLabel>Заголовок</label>
+                <input tuiInput name="subject" maxlength="255" [ngModel]="subject()" (ngModelChange)="subject.set($event)" />
+            </tui-textfield>
+
+            <app-bbcode-editor label="Текст" name="body" [limit]="60000" [value]="body()" (valueChange)="body.set($event)" />
+
+            <div class="app-actions">
+                <button tuiButton type="submit" size="s" [disabled]="saving()">Сохранить</button>
+                <a tuiButton size="s" appearance="flat" [routerLink]="returnUrl()">Отмена</a>
+            </div>
+        </form>
+    }
+</section>

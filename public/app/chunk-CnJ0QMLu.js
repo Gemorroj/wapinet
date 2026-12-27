@@ -1,0 +1,1 @@
+function t(e){let r=Number(e.get(`page`)??1);return Number.isFinite(r)&&r>=1?Math.floor(r):1}function a(e,r){return(e.get(r)??``).trim()}function u(e,r){let n=e.get(`returnUrl`);return n!==null&&/^\/admin(?:[/?#]|$)/.test(n)?n:r}export{t as n,u as r,a as t};

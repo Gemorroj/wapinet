@@ -25,7 +25,7 @@ P7Z_PATH=/usr/local/bin/7zz
 PHP_PATH=/usr/local/bin/php
 ```
 
-Compose задаёт только контейнерные переменные; остальное приложение читает из `.env.local` (реальный env перекрывает dotenv, поэтому дублировать настройки в compose нельзя). В dev MySQL — `root` без пароля, как в `.env.dist`; имя БД `wapinet` указано ещё и в `.docker/manticore/manticore.conf` (индексатор). FrankenPHP в контейнере `php` отдаёт SPA, API и `/admin`; отдельного nginx нет.
+Compose задаёт только контейнерные переменные; остальное приложение читает из `.env.local` (реальный env перекрывает dotenv, поэтому дублировать настройки в compose нельзя). В dev MySQL — `root` без пароля, как в `.env.dist`; имя БД `wapinet` указано ещё и в `.docker/manticore/manticore.conf` (индексатор). FrankenPHP в контейнере `php` отдаёт SPA и API; отдельного nginx нет.
 
 ```bash
 docker compose up -d --build --remove-orphans --wait
@@ -33,7 +33,7 @@ docker compose up -d --build --remove-orphans --wait
 
 `init` при старте выставляет владельцев каталогов, ставит Composer-зависимости и миграции обеих БД; остальные сервисы ждут его (логи — `docker compose logs init`, повтор — `docker compose run --rm init`). PHP и Node работают от владельца исходников (`1000:1000`); другой UID: `LOCAL_UID=$(id -u) LOCAL_GID=$(id -g) docker compose up -d --build`.
 
-Порты только на `127.0.0.1`: `:80` — FrankenPHP с собранным SPA, API и `/admin`; `:4200` — Angular с HMR; `:8025` — Mailpit; `:3306` — MySQL (root без пароля).
+Порты только на `127.0.0.1`: `:80` — FrankenPHP с собранным SPA и API; `:4200` — Angular с HMR; `:8025` — Mailpit; `:3306` — MySQL (root без пароля).
 
 Тестовая БД создаётся на пустом volume, для существующего — `docker compose exec mysql sh /docker-entrypoint-initdb.d/10-test-database.sh`.
 
@@ -94,7 +94,7 @@ docker compose exec frontend npm run build # собирает public/app
 - WHOIS: SPF, DMARC, DKIM по селектору, CAA, DNSSEC, TLS, HTTP-статус.
 - HTTP-клиент: история, коллекции, окружения, тайминги.
 - Архиватор: выборочная распаковка, поиск по содержимому, preview.
-- Админка: failed-сообщения и scheduler, очистка кэша, переиндексация Manticore, тестовое письмо, разделение `ROLE_ADMIN`/`ROLE_SUPER_ADMIN`.
+- Админка: управление расписанием scheduler.
 - Инструменты: конвертер Unix timestamp; Markdown preview (низкий приоритет).
 - BBCode → Markdown: миграция легаси-разметки. В базе ~1344 записи с BBCode из 10383 (гостевая 1308, блоги 17,
   новости 10, описания файлов 5, «О себе» 4); используются `[quote=Автор]` (901), `[url]` (389), `[img]` (20),

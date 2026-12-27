@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -22,7 +23,6 @@ import { describeError } from '../../core/api/problem-details';
 import { TagsApi } from '../../core/api/tags-api';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
 import { FilterDrawer } from '../../shared/filter-drawer/filter-drawer';
-import { RelativeDatePipe } from '../../shared/relative-date/relative-date.pipe';
 
 type Category = 'video' | 'audio' | 'image' | 'text' | 'office' | 'archive' | 'android' | 'java' | 'windows' | 'playlist' | 'torrent' | 'other';
 type DateFilter = 'all' | 'today' | 'yesterday';
@@ -74,7 +74,7 @@ import { readPage } from '../../core/router/page-query';
         FilterDrawer,
         Pagination,
         Breadcrumbs,
-        RelativeDatePipe,
+        DatePipe,
         FormsModule,
         RouterLink,
         TuiAvatar,

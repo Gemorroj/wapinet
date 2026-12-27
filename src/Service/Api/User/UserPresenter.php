@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Service\Api\User;
 
+use App\Dto\Api\User\AdminUserListItem;
+use App\Dto\Api\User\AdminUserResponse;
 use App\Dto\Api\User\EventResponse;
 use App\Dto\Api\User\UserCounters;
 use App\Dto\Api\User\UserListItem;
@@ -36,6 +38,39 @@ final readonly class UserPresenter
             $user->getUsername(),
             $this->avatarUrl($user),
             $user->isOnline($this->clock->now()),
+        );
+    }
+
+    public function adminListItem(User $user): AdminUserListItem
+    {
+        return new AdminUserListItem(
+            (int) $user->getId(),
+            $user->getUsername(),
+            $user->getEmail(),
+            $user->isAdmin(),
+            $user->isEnabled(),
+            $user->getCreatedAt(),
+            $user->getLastActivity(),
+        );
+    }
+
+    public function adminUser(User $user): AdminUserResponse
+    {
+        return new AdminUserResponse(
+            (int) $user->getId(),
+            $user->getUsername(),
+            $user->getEmail(),
+            $user->isAdmin(),
+            $user->isEnabled(),
+            $user->getSex(),
+            $user->getBirthday()?->format('Y-m-d'),
+            $user->getInfo(),
+            $user->getTimezone(),
+            $user->getCountry(),
+            $user->getVk(),
+            $user->getCreatedAt(),
+            $user->getUpdatedAt(),
+            $user->getLastActivity(),
         );
     }
 

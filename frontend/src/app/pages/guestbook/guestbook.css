@@ -68,3 +68,15 @@
 .guestbook__text {
     overflow-wrap: anywhere;
 }
+
+.guestbook__admin-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    align-items: center;
+}
+
+.guestbook__edit {
+    display: grid;
+    gap: 0.75rem;
+}

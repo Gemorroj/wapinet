@@ -6,7 +6,7 @@ namespace App\Repository;
 
 use App\Entity\News;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\ORM\Query;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -24,13 +24,6 @@ final class NewsRepository extends ServiceEntityRepository
         parent::__construct($registry, News::class);
     }
 
-    public function getAllBuilder(): Query
-    {
-        return $this->createQueryBuilder('news')
-            ->orderBy('news.id', \SortDirection::Descending)
-            ->getQuery();
-    }
-
     public function getLastNews(): ?News
     {
         return $this->createQueryBuilder('news')
@@ -38,5 +31,11 @@ final class NewsRepository extends ServiceEntityRepository
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
+    }
+
+    public function getListQueryBuilder(): QueryBuilder
+    {
+        return $this->createQueryBuilder('news')
+            ->orderBy('news.id', \SortDirection::Descending);
     }
 }

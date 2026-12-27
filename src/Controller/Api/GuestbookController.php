@@ -9,6 +9,7 @@ use App\Attribute\RateLimitByVisitor;
 use App\Dto\Api\Guestbook\GuestbookCreateRequest;
 use App\Dto\Api\Guestbook\GuestbookListResponse;
 use App\Dto\Api\Guestbook\GuestbookMessageResponse;
+use App\Dto\Api\Guestbook\GuestbookUpdateRequest;
 use App\Dto\Api\Network\IpInsightResponse;
 use App\Entity\Guestbook;
 use App\Entity\User;
@@ -19,6 +20,7 @@ use App\Service\Api\Guestbook\GuestbookService;
 use App\Service\Paginate;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,6 +28,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/api/guestbook', name: 'api_guestbook_')]
 #[OA\Tag(name: 'Guestbook')]
@@ -117,5 +120,49 @@ final class GuestbookController extends AbstractController
             $presenter->message($guestbookService->create($payload, $request, $user)),
             Response::HTTP_CREATED,
         );
+    }
+
+    #[Route('/{id<\d+>}', name: 'update', methods: ['PATCH'])]
+    #[IsGranted('ROLE_ADMIN')]
+    #[OA\RequestBody(
+        required: true,
+        content: new OA\JsonContent(ref: new Model(type: GuestbookUpdateRequest::class)),
+    )]
+    #[OA\Response(
+        response: 200,
+        description: 'Updated guestbook message',
+        content: new Model(type: GuestbookMessageResponse::class),
+    )]
+    #[OA\Response(response: 401, description: 'Unauthorized')]
+    #[OA\Response(response: 403, description: 'Access denied')]
+    #[OA\Response(response: 404, description: 'Message not found')]
+    #[OA\Response(response: 422, description: 'Validation error')]
+    public function update(
+        #[MapEntity(id: 'id', message: 'Сообщение не найдено.')]
+        Guestbook $message,
+        #[MapRequestPayload]
+        GuestbookUpdateRequest $payload,
+        GuestbookService $guestbookService,
+        GuestbookPresenter $presenter,
+    ): JsonResponse {
+        $guestbookService->update($message, $payload->message);
+
+        return $this->json($presenter->message($message));
+    }
+
+    #[Route('/{id<\d+>}', name: 'delete', methods: ['DELETE'])]
+    #[IsGranted('ROLE_ADMIN')]
+    #[OA\Response(response: 204, description: 'Guestbook message deleted')]
+    #[OA\Response(response: 401, description: 'Unauthorized')]
+    #[OA\Response(response: 403, description: 'Access denied')]
+    #[OA\Response(response: 404, description: 'Message not found')]
+    public function delete(
+        #[MapEntity(id: 'id', message: 'Сообщение не найдено.')]
+        Guestbook $message,
+        GuestbookService $guestbookService,
+    ): Response {
+        $guestbookService->delete($message);
+
+        return new Response(null, Response::HTTP_NO_CONTENT);
     }
 }

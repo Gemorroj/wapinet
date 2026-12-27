@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -7,12 +8,11 @@ import { NewsListItemResponse } from '../../api/generated/models';
 import { NewsApi } from '../../core/api/news-api';
 import { describeError } from '../../core/api/problem-details';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
-import { RelativeDatePipe } from '../../shared/relative-date/relative-date.pipe';
 import { Pagination } from '../../shared/pagination/pagination';
 import { readPage } from '../../core/router/page-query';
 
 @Component({
-    imports: [Pagination, Breadcrumbs, RelativeDatePipe, RouterLink, TuiCell, TuiLoader, TuiNotificationDirective, TuiTitle],
+    imports: [Pagination, Breadcrumbs, DatePipe, RouterLink, TuiCell, TuiLoader, TuiNotificationDirective, TuiTitle],
     selector: 'app-news',
     templateUrl: './news.html',
 })

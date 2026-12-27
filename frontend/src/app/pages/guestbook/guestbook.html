@@ -38,7 +38,7 @@
     </form>
 
     @if (!loading()) {
-        <p class="guestbook__summary">Всего: {{ total() }}</p>
+        <p class="guestbook__summary">Сообщений: {{ total() }}</p>
     }
 
     @if (loading()) {
@@ -76,6 +76,30 @@
                     <span class="app-comment__meta">{{ item.createdAt | relativeDate }}</span>
 
                     <button type="button" class="guestbook__reply" (click)="reply(item)">Ответить</button>
+
+                    @if (auth.isAdmin() && editingId() !== item.id) {
+                        <span class="guestbook__admin-actions">
+                            <button tuiButton type="button" size="s" appearance="flat" aria-label="Изменить" title="Изменить" (click)="startEdit(item)">
+                                <tui-icon icon="@tui.pencil" />
+                            </button>
+                            @if (pendingDelete() === item.id) {
+                                <button tuiButton type="button" size="s" appearance="primary-destructive" (click)="deleteMessage(item.id)">Удалить</button>
+                                <button tuiButton type="button" size="s" appearance="secondary" (click)="pendingDelete.set(null)">Отмена</button>
+                            } @else {
+                                <button
+                                    tuiButton
+                                    type="button"
+                                    size="s"
+                                    appearance="flat-destructive"
+                                    aria-label="Удалить"
+                                    title="Удалить"
+                                    (click)="pendingDelete.set(item.id)"
+                                >
+                                    <tui-icon icon="@tui.trash" />
+                                </button>
+                            }
+                        </span>
+                    }
                 </header>
 
                 <div class="app-comment__body">
@@ -117,7 +141,25 @@
                         </dl>
                     }
 
-                    <div class="guestbook__text" appCodeHighlight [innerHTML]="item.messageHtml"></div>
+                    @if (auth.isAdmin() && editingId() === item.id) {
+                        <div class="guestbook__edit">
+                            <app-bbcode-editor
+                                label="Сообщение"
+                                name="editMessage"
+                                [rows]="3"
+                                [maxRows]="12"
+                                [limit]="5000"
+                                [value]="editMessage()"
+                                (valueChange)="editMessage.set($event)"
+                            />
+                            <div class="app-actions">
+                                <button tuiButton type="button" size="s" [disabled]="savingEdit()" (click)="saveEdit(item.id)">Сохранить</button>
+                                <button tuiButton type="button" size="s" appearance="flat" (click)="cancelEdit()">Отмена</button>
+                            </div>
+                        </div>
+                    } @else {
+                        <div class="guestbook__text" appCodeHighlight [innerHTML]="item.messageHtml"></div>
+                    }
                 </div>
             </article>
         } @empty {

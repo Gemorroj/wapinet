@@ -1,0 +1,539 @@
+<section class="app-page">
+    <app-breadcrumbs [items]="breadcrumbs" />
+
+    @if (actionError()) {
+        <div tuiNotification appearance="negative">{{ actionError() }}</div>
+    }
+    @if (actionNotice()) {
+        <div tuiNotification appearance="info">{{ actionNotice() }}</div>
+    }
+
+    @let problemList = problems();
+
+    <div class="admin-monitoring__toolbar">
+        <div class="app-section-head">
+            <h2 class="app-title">Мониторинг</h2>
+            @if (!refreshing()) {
+                <span tuiBadge [appearance]="problemList.length > 0 ? 'negative' : 'positive'">
+                    {{ problemList.length > 0 ? 'Проблем: ' + problemList.length : 'Всё в порядке' }}
+                </span>
+            }
+            @if (updatedAt()) {
+                <span class="app-hint">Обновлено: {{ time(updatedAt()) }}</span>
+            }
+        </div>
+        <div class="app-actions">
+            <button tuiButton type="button" size="s" appearance="secondary" [disabled]="refreshing()" (click)="load()">Обновить</button>
+        </div>
+    </div>
+
+    @if (problemList.length > 0) {
+        <div tuiNotification appearance="negative">
+            <strong>Проблемы:</strong>
+            <ul class="admin-monitoring__problems">
+                @for (problem of problemList; track problem) {
+                    <li>{{ problem }}</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="admin-monitoring__grid">
+        <section class="admin-card" aria-labelledby="monitoring-services">
+            @let services = state().services;
+            <div class="admin-card__head">
+                <h3 class="admin-card__title" tuiTitle id="monitoring-services">Сервисы</h3>
+                @if (servicesStatus(services); as status) {
+                    <span tuiBadge [appearance]="status.appearance">{{ status.label }}</span>
+                }
+            </div>
+            <div class="admin-card__body">
+                @if (services.loading) {
+                    <tui-loader [loading]="true" />
+                } @else if (services.error) {
+                    <div tuiNotification appearance="negative">{{ services.error }}</div>
+                } @else if (services.data; as data) {
+                    <dl class="app-meta">
+                        @for (service of data.services; track service.name) {
+                            <dt>{{ serviceLabel(service.name) }}</dt>
+                            <dd>
+                                @if (!service.found) {
+                                    <span tuiBadge appearance="negative">Не найдено</span>
+                                } @else if (service.started) {
+                                    <span tuiBadge appearance="positive">{{ service.state }}</span>
+                                } @else {
+                                    <span tuiBadge appearance="warning">{{ service.state }}</span>
+                                }
+                            </dd>
+                        }
+                    </dl>
+                }
+            </div>
+        </section>
+        <section class="admin-card" aria-labelledby="monitoring-messenger">
+            @let messenger = state().messenger;
+            <div class="admin-card__head">
+                <h3 class="admin-card__title" tuiTitle id="monitoring-messenger">Очередь Messenger</h3>
+                @if (messengerStatus(messenger); as status) {
+                    <span tuiBadge [appearance]="status.appearance">{{ status.label }}</span>
+                }
+            </div>
+            <div class="admin-card__body">
+                @if (messenger.loading) {
+                    <tui-loader [loading]="true" />
+                } @else if (messenger.error) {
+                    <div tuiNotification appearance="negative">{{ messenger.error }}</div>
+                } @else if (messenger.data; as data) {
+                    <dl class="app-meta">
+                        <dt>Очередь async</dt>
+                        <dd>
+                            @if (data.async === null || data.async === undefined) {
+                                <span tuiBadge appearance="warning">Неизвестно</span>
+                            } @else {
+                                {{ data.async }}
+                            }
+                        </dd>
+                        <dt>Очередь failed</dt>
+                        <dd>
+                            @if (data.failed === null || data.failed === undefined) {
+                                <span tuiBadge appearance="warning">Неизвестно</span>
+                            } @else if (data.failed > 0) {
+                                <span tuiBadge appearance="negative">{{ data.failed }}</span>
+                            } @else {
+                                <span tuiBadge appearance="positive">0</span>
+                            }
+                        </dd>
+                    </dl>
+                    <div class="app-actions">
+                        <button tuiButton type="button" size="s" appearance="secondary" (click)="showFailedMessages()">
+                            {{ failedMessages() !== null ? 'Скрыть ошибки' : 'Показать ошибки' }}
+                        </button>
+                        @if (data.failed !== null && data.failed !== undefined && data.failed > 0) {
+                            @if (pendingAction() === 'retry-failed') {
+                                <button
+                                    tuiButton
+                                    type="button"
+                                    size="s"
+                                    appearance="primary-destructive"
+                                    [disabled]="runningAction() !== null"
+                                    (click)="runAction('retry-failed')"
+                                >
+                                    Да, повторить
+                                </button>
+                                <button tuiButton type="button" size="s" appearance="secondary" (click)="pendingAction.set(null)">Отмена</button>
+                            } @else {
+                                <button
+                                    tuiButton
+                                    type="button"
+                                    size="s"
+                                    appearance="secondary"
+                                    [disabled]="runningAction() !== null"
+                                    (click)="confirmAction('retry-failed')"
+                                >
+                                    Повторить
+                                </button>
+                            }
+                        }
+                    </div>
+                    @if (failedLoading()) {
+                        <tui-loader [loading]="true" />
+                    } @else if (failedMessages(); as messages) {
+                        @if (messages.length > 0) {
+                            <ul class="admin-monitoring__failed">
+                                @for (message of messages; track message.id) {
+                                    <li>
+                                        <span>{{ message.class }}</span>
+                                        <span class="app-hint">{{ dateTime(message.failedAt) }}</span>
+                                        @if (message.error) {
+                                            <span class="admin-monitoring__error">{{ message.error }}</span>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        } @else {
+                            <p class="app-hint">Ошибок нет.</p>
+                        }
+                    }
+                }
+            </div>
+        </section>
+        <section class="admin-card" aria-labelledby="monitoring-mailer">
+            @let mailer = state().mailer;
+            <div class="admin-card__head">
+                <h3 class="admin-card__title" tuiTitle id="monitoring-mailer">Почта</h3>
+                @if (mailerStatus(mailer); as status) {
+                    <span tuiBadge [appearance]="status.appearance">{{ status.label }}</span>
+                }
+            </div>
+            <div class="admin-card__body">
+                @if (mailer.loading) {
+                    <tui-loader [loading]="true" />
+                } @else if (mailer.error) {
+                    <div tuiNotification appearance="negative">{{ mailer.error }}</div>
+                } @else if (mailer.data; as data) {
+                    <dl class="app-meta">
+                        <dt>Транспорт</dt>
+                        <dd>{{ data.scheme ?? '—' }}</dd>
+                        <dt>Сервер</dt>
+                        <dd>{{ data.host ? data.host + (data.port ? ':' + data.port : '') : '—' }}</dd>
+                        <dt>Проверка</dt>
+                        <dd>
+                            @if (!data.checked) {
+                                <span tuiBadge appearance="warning">Не проверяется</span>
+                            } @else if (data.available) {
+                                <span tuiBadge appearance="positive">Доступен</span>
+                            } @else {
+                                <span tuiBadge appearance="negative">Недоступен</span>
+                            }
+                        </dd>
+                        @if (data.checked) {
+                            @if (data.time !== null && data.time !== undefined) {
+                                <dt>Время</dt>
+                                <dd>{{ data.time }} мс</dd>
+                            }
+                            @if (data.available) {
+                                <dt>TLS</dt>
+                                <dd>{{ data.tls ? 'да' : 'нет' }}</dd>
+                                @if (data.banner) {
+                                    <dt>Баннер</dt>
+                                    <dd>{{ data.banner }}</dd>
+                                }
+                                @if (data.capabilities.length > 0) {
+                                    <dt>Возможности</dt>
+                                    <dd>{{ data.capabilities.join(', ') }}</dd>
+                                }
+                                @if (data.authenticated !== null && data.authenticated !== undefined) {
+                                    <dt>Аутентификация</dt>
+                                    <dd>{{ data.authenticated ? 'да' : 'нет' }}</dd>
+                                }
+                            }
+                            @if (data.error) {
+                                <dt>Ошибка</dt>
+                                <dd class="admin-monitoring__error">{{ data.error }}</dd>
+                            }
+                        } @else if (data.error) {
+                            <dt>Ошибка</dt>
+                            <dd class="admin-monitoring__error">{{ data.error }}</dd>
+                        }
+                    </dl>
+                    @if (data.checked) {
+                        <div class="app-actions">
+                            @if (pendingAction() === 'test-mail') {
+                                <button
+                                    tuiButton
+                                    type="button"
+                                    size="s"
+                                    appearance="primary-destructive"
+                                    [disabled]="runningAction() !== null"
+                                    (click)="runAction('test-mail')"
+                                >
+                                    Отправить
+                                </button>
+                                <button tuiButton type="button" size="s" appearance="secondary" (click)="pendingAction.set(null)">Отмена</button>
+                            } @else {
+                                <button
+                                    tuiButton
+                                    type="button"
+                                    size="s"
+                                    appearance="secondary"
+                                    [disabled]="runningAction() !== null"
+                                    (click)="confirmAction('test-mail')"
+                                >
+                                    Проверить отправку
+                                </button>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </section>
+        <section class="admin-card" aria-labelledby="monitoring-php">
+            @let php = state().php;
+            <div class="admin-card__head">
+                <h3 class="admin-card__title" tuiTitle id="monitoring-php">PHP</h3>
+                @if (cardStatus(php); as status) {
+                    <span tuiBadge [appearance]="status.appearance">{{ status.label }}</span>
+                }
+            </div>
+            <div class="admin-card__body">
+                @if (php.loading) {
+                    <tui-loader [loading]="true" />
+                } @else if (php.error) {
+                    <div tuiNotification appearance="negative">{{ php.error }}</div>
+                } @else if (php.data; as data) {
+                    <dl class="app-meta">
+                        <dt>Версия</dt>
+                        <dd>{{ data.version }}</dd>
+                        <dt>Лимит памяти</dt>
+                        <dd>{{ bytes(data.memoryLimit) }}</dd>
+                        <dt>Realpath-кэш</dt>
+                        <dd>{{ bytes(data.realpathCacheSizeUsed) }} из {{ bytes(data.realpathCacheSizeAllowed) }}</dd>
+                        <dt>Расширения</dt>
+                        <dd>{{ data.extensions.length }}</dd>
+                        <dt>Opcache</dt>
+                        <dd>
+                            @if (data.opcache.enabled) {
+                                скриптов: {{ data.opcache.cachedScripts ?? '—' }}, память: {{ bytes(data.opcache.usedMemory) }} /
+                                {{ bytes(data.opcache.freeMemory) }}, попаданий: {{ data.opcache.hits ?? '—' }}, промахов: {{ data.opcache.misses ?? '—' }},
+                                интернированных строк: {{ data.opcache.cachedInternedStrings ?? '—' }}
+                            } @else {
+                                Выключен
+                            }
+                        </dd>
+                        <dt>APCu</dt>
+                        <dd>
+                            @if (data.apcu.enabled) {
+                                переменных: {{ data.apcu.cachedVariables ?? '—' }}, память: {{ bytes(data.apcu.usedMemory) }} /
+                                {{ bytes(data.apcu.freeMemory) }}, попаданий: {{ data.apcu.hits ?? '—' }}, промахов: {{ data.apcu.misses ?? '—' }}
+                            } @else {
+                                Выключен
+                            }
+                        </dd>
+                    </dl>
+                    @if (data.extensions.length > 0) {
+                        <details class="admin-card__details">
+                            <summary>Список расширений</summary>
+                            <p class="app-hint">{{ data.extensions.join(' ') }}</p>
+                        </details>
+                    }
+                }
+            </div>
+        </section>
+        <section class="admin-card" aria-labelledby="monitoring-mysql">
+            @let mysql = state().mysql;
+            <div class="admin-card__head">
+                <h3 class="admin-card__title" tuiTitle id="monitoring-mysql">MySQL</h3>
+                @if (cardStatus(mysql); as status) {
+                    <span tuiBadge [appearance]="status.appearance">{{ status.label }}</span>
+                }
+            </div>
+            <div class="admin-card__body">
+                @if (mysql.loading) {
+                    <tui-loader [loading]="true" />
+                } @else if (mysql.error) {
+                    <div tuiNotification appearance="negative">{{ mysql.error }}</div>
+                } @else if (mysql.data; as data) {
+                    <dl class="app-meta">
+                        <dt>Версия</dt>
+                        <dd>{{ data.version }}</dd>
+                        <dt>SQL-режим</dt>
+                        <dd>{{ data.sqlMode }}</dd>
+                        <dt>Макс. соединений</dt>
+                        <dd>{{ data.maxConnections }}</dd>
+                        <dt>Пик соединений</dt>
+                        <dd>{{ data.maxUsedConnections }}</dd>
+                        <dt>Аптайм</dt>
+                        <dd>{{ duration(data.uptime) }}</dd>
+                        <dt>Буфер InnoDB</dt>
+                        <dd>{{ bytes(data.innodbBufferPoolSize) }}</dd>
+                        <dt>Данные</dt>
+                        <dd>{{ bytes(data.dataLength) }}</dd>
+                        <dt>Индексы</dt>
+                        <dd>{{ bytes(data.indexLength) }}</dd>
+                    </dl>
+                }
+            </div>
+        </section>
+        <section class="admin-card" aria-labelledby="monitoring-manticore">
+            @let manticore = state().manticore;
+            <div class="admin-card__head">
+                <h3 class="admin-card__title" tuiTitle id="monitoring-manticore">Manticore</h3>
+                @if (cardStatus(manticore); as status) {
+                    <span tuiBadge [appearance]="status.appearance">{{ status.label }}</span>
+                }
+            </div>
+            <div class="admin-card__body">
+                @if (manticore.loading) {
+                    <tui-loader [loading]="true" />
+                } @else if (manticore.error) {
+                    <div tuiNotification appearance="negative">{{ manticore.error }}</div>
+                } @else if (manticore.data; as data) {
+                    <dl class="app-meta">
+                        <dt>Версия</dt>
+                        <dd>{{ data.version ?? '—' }}</dd>
+                        <dt>Аптайм</dt>
+                        <dd>{{ duration(data.uptime) }}</dd>
+                        <dt>Поисков</dt>
+                        <dd>{{ data.commandSearch ?? '—' }}</dd>
+                    </dl>
+                }
+            </div>
+        </section>
+        <section class="admin-card admin-card_wide" aria-labelledby="monitoring-frankenphp">
+            @let frankenphp = state().frankenphp;
+            <div class="admin-card__head">
+                <h3 class="admin-card__title" tuiTitle id="monitoring-frankenphp">FrankenPHP</h3>
+                @if (cardStatus(frankenphp); as status) {
+                    <span tuiBadge [appearance]="status.appearance">{{ status.label }}</span>
+                }
+            </div>
+            <div class="admin-card__body">
+                @if (frankenphp.loading) {
+                    <tui-loader [loading]="true" />
+                } @else if (frankenphp.error) {
+                    <div tuiNotification appearance="negative">{{ frankenphp.error }}</div>
+                } @else if (frankenphp.data; as data) {
+                    <dl class="app-meta">
+                        <dt>Версия</dt>
+                        <dd>{{ data.version }}</dd>
+                        <dt>Модули</dt>
+                        <dd>{{ data.listModules.length }}</dd>
+                        <dt>Потоки</dt>
+                        <dd>
+                            {{ data.threads.length }}
+                            @if (data.reservedThreadCount) {
+                                (резерв: {{ data.reservedThreadCount }})
+                            }
+                        </dd>
+                        @for (process of data.processes; track process.pid) {
+                            <dt>PID {{ process.pid }}{{ process.master ? ' (мастер)' : '' }}</dt>
+                            <dd>аптайм: {{ duration(process.uptime) }}, VmPeak: {{ bytes(process.vmPeak) }}, VmSize: {{ bytes(process.vmSize) }}</dd>
+                        }
+                    </dl>
+                    @if (data.threads.length > 0) {
+                        <details class="admin-card__details">
+                            <summary>Потоки ({{ data.threads.length }})</summary>
+                            <div class="admin-card__table-wrap">
+                                <table class="admin-card__table">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Состояние</th>
+                                            <th>Запросов</th>
+                                            <th>Память</th>
+                                            <th>Текущий запрос</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (thread of data.threads; track thread.index) {
+                                            <tr>
+                                                <td>{{ thread.index }}</td>
+                                                <td>{{ thread.state }}{{ thread.busy ? ' (занят)' : '' }}</td>
+                                                <td>{{ thread.requestCount }}</td>
+                                                <td>{{ bytes(thread.memoryUsage) }}</td>
+                                                <td>{{ thread.currentUri ? thread.currentMethod + ' ' + thread.currentUri : '—' }}</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </details>
+                    } @else {
+                        <span tuiBadge appearance="warning">API недоступен</span>
+                    }
+                }
+            </div>
+        </section>
+        <section class="admin-card admin-card_wide" aria-labelledby="monitoring-system">
+            @let system = state().system;
+            <div class="admin-card__head">
+                <h3 class="admin-card__title" tuiTitle id="monitoring-system">Система</h3>
+                @if (cardStatus(system); as status) {
+                    <span tuiBadge [appearance]="status.appearance">{{ status.label }}</span>
+                }
+            </div>
+            <div class="admin-card__body">
+                @if (system.loading) {
+                    <tui-loader [loading]="true" />
+                } @else if (system.error) {
+                    <div tuiNotification appearance="negative">{{ system.error }}</div>
+                } @else if (system.data; as data) {
+                    <dl class="app-meta">
+                        <dt>ОС</dt>
+                        <dd>{{ data.general.osName }} {{ data.general.architecture }}</dd>
+                        <dt>Ядро</dt>
+                        <dd>{{ data.general.kernel }}</dd>
+                        <dt>Узел</dt>
+                        <dd>{{ data.general.hostname }}</dd>
+                        <dt>Аптайм</dt>
+                        <dd>{{ duration(data.general.uptime) }}</dd>
+                        <dt>Нагрузка</dt>
+                        <dd>{{ data.general.load?.join(' ') || '—' }}</dd>
+                        <dt>SELinux</dt>
+                        <dd>
+                            @if (data.selinux) {
+                                {{ data.selinux.enabled ? 'Вкл.' : 'Выкл.' }}
+                                @if (data.selinux.enabled) {
+                                    {{ data.selinux.mode }} {{ data.selinux.policy }}
+                                }
+                            } @else {
+                                Отсутствует
+                            }
+                        </dd>
+                        <dt>AppArmor</dt>
+                        <dd>
+                            @if (data.apparmor) {
+                                {{ data.apparmor.enabled ? 'Вкл.' : 'Выкл.' }}
+                                @if (data.apparmor.enabled) {
+                                    (профилей: {{ data.apparmor.profilesCount }}, процессов: {{ data.apparmor.processesCount }})
+                                }
+                            } @else {
+                                Отсутствует
+                            }
+                        </dd>
+                        @if (data.cpu; as cpu) {
+                            <dt>CPU</dt>
+                            <dd>{{ cpu.processors[0]?.model || '—' }}</dd>
+                            <dt>Ядра</dt>
+                            <dd>
+                                физических: {{ cpu.cores }}, виртуальных: {{ cpu.virtual }}
+                                @if (cpu.hyperThreading) {
+                                    (HT)
+                                }
+                            </dd>
+                        }
+                        @if (data.memory; as memory) {
+                            <dt>Память</dt>
+                            <dd>использовано {{ bytes(memory.used) }} из {{ bytes(memory.total) }}</dd>
+                            <dt>Свободно</dt>
+                            <dd>{{ bytes(memory.free) }}, кэш {{ bytes(memory.cached) }}</dd>
+                            <dt>Swap</dt>
+                            <dd>использовано {{ bytes(memory.swapUsed) }}, свободно {{ bytes(memory.swapFree) }}</dd>
+                        }
+                    </dl>
+
+                    <details class="admin-card__details">
+                        <summary>Сеть и накопители</summary>
+                        @if (data.network.length > 0) {
+                            <h4 class="admin-card__subtitle">Сеть</h4>
+                            <dl class="app-meta">
+                                @for (network of data.network; track network.name) {
+                                    <dt>{{ network.name }} ({{ network.state ?? '—' }})</dt>
+                                    <dd>
+                                        отправлено: {{ bytes(network.statsSent?.bytes) }} (ошибок: {{ network.statsSent?.errors ?? '—' }}), получено:
+                                        {{ bytes(network.statsReceived?.bytes) }} (ошибок: {{ network.statsReceived?.errors ?? '—' }})
+                                    </dd>
+                                }
+                            </dl>
+                        }
+
+                        <h4 class="admin-card__subtitle">Накопители</h4>
+                        @if (data.disk.drives.length > 0) {
+                            <dl class="app-meta">
+                                @for (drive of data.disk.drives; track drive.device) {
+                                    <dt>{{ drive.name }}</dt>
+                                    <dd>{{ bytes(drive.size) }}</dd>
+                                }
+                            </dl>
+                        } @else {
+                            <p class="app-hint">Неизвестно</p>
+                        }
+
+                        @if (data.disk.mounts.length > 0) {
+                            <h4 class="admin-card__subtitle">Точки монтирования</h4>
+                            <dl class="app-meta">
+                                @for (mount of data.disk.mounts; track mount.mount) {
+                                    <dt>{{ mount.mount }}</dt>
+                                    <dd>
+                                        {{ mount.type ?? '—' }}: использовано {{ bytes(mount.used) }} ({{ mount.usedPercent ?? '—' }}%), свободно
+                                        {{ bytes(mount.free) }} ({{ mount.freePercent ?? '—' }}%)
+                                    </dd>
+                                }
+                            </dl>
+                        }
+                    </details>
+                }
+            </div>
+        </section>
+    </div>
+</section>

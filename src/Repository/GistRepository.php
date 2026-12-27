@@ -34,14 +34,14 @@ final class GistRepository extends ServiceEntityRepository
         return $this->count([]);
     }
 
-    public function getApiListQueryBuilder(?User $user = null, string $sort = 'newest'): QueryBuilder
+    public function getListQueryBuilder(?string $username = null, string $sort = 'newest'): QueryBuilder
     {
         $queryBuilder = $this->createQueryBuilder('g')
             ->leftJoin('g.user', 'u')
             ->addSelect('u');
 
-        if (null !== $user) {
-            $queryBuilder->andWhere('g.user = :user')->setParameter('user', $user);
+        if (null !== $username && '' !== \trim($username)) {
+            $queryBuilder->andWhere('u.username = :username')->setParameter('username', \trim($username));
         }
 
         return $queryBuilder->orderBy('g.id', 'oldest' === $sort ? \SortDirection::Ascending : \SortDirection::Descending);

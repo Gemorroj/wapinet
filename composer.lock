@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "27208e6b58216cb95a044cf8b2381674",
+    "content-hash": "6d4bc185c6f2e3fd5aa41a6399e2feee",
     "packages": [
         {
             "name": "algo26-matthias/idna-convert",
-            "version": "v4.2.2",
+            "version": "v5.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/algo26-matthias/idna-convert.git",
-                "reference": "ae61de49cfaf52e9058446695ec10d88236d769a"
+                "reference": "bea238610a6275ab43264f9c325995ff9f606cf0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/algo26-matthias/idna-convert/zipball/ae61de49cfaf52e9058446695ec10d88236d769a",
-                "reference": "ae61de49cfaf52e9058446695ec10d88236d769a",
+                "url": "https://api.github.com/repos/algo26-matthias/idna-convert/zipball/bea238610a6275ab43264f9c325995ff9f606cf0",
+                "reference": "bea238610a6275ab43264f9c325995ff9f606cf0",
                 "shasum": ""
             },
             "require": {
@@ -41,7 +41,7 @@
             },
             "notification-url": "https://packagist.org/downloads/",
             "license": [
-                "LGPL-2.1+"
+                "LGPL-2.1-or-later"
             ],
             "authors": [
                 {
@@ -59,10 +59,10 @@
             ],
             "support": {
                 "issues": "https://github.com/algo26-matthias/idna-convert/issues",
-                "source": "https://github.com/algo26-matthias/idna-convert/tree/v4.2.2"
+                "source": "https://github.com/algo26-matthias/idna-convert/tree/v5.0.0"
             },
-            "time": "2026-09-24T06:34:03+00:00",
-            "published-time": "2026-09-24T06:35:28+00:00"
+            "time": "2026-11-24T16:50:33+00:00",
+            "published-time": "2026-11-24T16:54:28+00:00"
         },
         {
             "name": "composer/ca-bundle",
@@ -1274,118 +1274,6 @@
             "published-time": "2026-02-08T16:22:50+00:00"
         },
         {
-            "name": "easycorp/easyadmin-bundle",
-            "version": "v5.12.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/EasyCorp/EasyAdminBundle.git",
-                "reference": "e772a16abc2d140b0dc3522260cc155a405830fd"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/EasyCorp/EasyAdminBundle/zipball/e772a16abc2d140b0dc3522260cc155a405830fd",
-                "reference": "e772a16abc2d140b0dc3522260cc155a405830fd",
-                "shasum": ""
-            },
-            "require": {
-                "doctrine/dbal": "^3.10|^4.4",
-                "doctrine/doctrine-bundle": "^2.18|^3.2",
-                "doctrine/orm": "^2.20|^3.6",
-                "php": ">=8.2",
-                "symfony/asset": "^6.4|^7.0|^8.0",
-                "symfony/cache": "^6.4.33|^7.0|^8.0",
-                "symfony/config": "^6.4.32|^7.0|^8.0",
-                "symfony/dependency-injection": "^6.4.32|^7.0|^8.0",
-                "symfony/deprecation-contracts": "^3.0",
-                "symfony/doctrine-bridge": "^6.4.32|^7.0|^8.0",
-                "symfony/event-dispatcher": "^6.4.32|^7.0|^8.0",
-                "symfony/filesystem": "^6.4.30|^7.0|^8.0",
-                "symfony/form": "^6.4.32|^7.0|^8.0",
-                "symfony/framework-bundle": "^6.4.33|^7.0|^8.0",
-                "symfony/http-foundation": "^6.4.33|^7.0|^8.0",
-                "symfony/http-kernel": "^6.4.33|^7.0|^8.0",
-                "symfony/intl": "^6.4.32|^7.0|^8.0",
-                "symfony/property-access": "^6.4.32|^7.0|^8.0",
-                "symfony/security-bundle": "^6.4.32|^7.0|^8.0",
-                "symfony/string": "^6.4.30|^7.0|^8.0",
-                "symfony/translation": "^6.4.32|^7.0|^8.0",
-                "symfony/twig-bridge": "^6.4.32|~7.1.9|~7.2.0|~7.3.0|^7.4.19|~8.0.0|^8.1.7",
-                "symfony/twig-bundle": "^6.4.32|^7.0|^8.0",
-                "symfony/uid": "^6.4.32|^7.0|^8.0",
-                "symfony/ux-twig-component": "^2.32|^3.0",
-                "symfony/validator": "^6.4.33|^7.0|^8.0",
-                "twig/extra-bundle": "^3.23|^4.0",
-                "twig/html-extra": "^3.23|^4.0",
-                "twig/twig": "^3.23|^4.0"
-            },
-            "require-dev": {
-                "brianium/paratest": "^7.6.1",
-                "dama/doctrine-test-bundle": "^8.2",
-                "league/flysystem": "^3.10",
-                "moneyphp/money": "^4.8",
-                "phpstan/extension-installer": "^1.4",
-                "phpstan/phpstan": "^2.0",
-                "phpstan/phpstan-phpunit": "^2.0",
-                "phpstan/phpstan-strict-rules": "^2.0",
-                "phpstan/phpstan-symfony": "^2.0",
-                "phpunit/phpunit": "^11.5.24",
-                "psr/log": "^1.0|^2.0|^3.0",
-                "rector/rector": "^2.9",
-                "symfony/browser-kit": "^6.4.32|^7.0|^8.0",
-                "symfony/css-selector": "^6.4.24|^7.0|^8.0",
-                "symfony/debug-bundle": "^6.4.27|^7.0|^8.0",
-                "symfony/dom-crawler": "^6.4.32|^7.0|^8.0",
-                "symfony/expression-language": "^6.4.32|^7.0|^8.0",
-                "symfony/process": "^6.4.33|^7.0|^8.0",
-                "symfony/web-link": "^6.4.32|^7.0|^8.0",
-                "vincentlanglet/twig-cs-fixer": "^4.1",
-                "zenstruck/foundry": "^2.11"
-            },
-            "type": "symfony-bundle",
-            "extra": {
-                "branch-alias": {
-                    "dev-master": "5.0.x-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "EasyCorp\\Bundle\\EasyAdminBundle\\": "src/"
-                },
-                "exclude-from-classmap": [
-                    "/tests/Functional/Apps/*/config/reference.php"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Project Contributors",
-                    "homepage": "https://github.com/EasyCorp/EasyAdminBundle/graphs/contributors"
-                }
-            ],
-            "description": "Admin generator for Symfony applications",
-            "homepage": "https://github.com/EasyCorp/EasyAdminBundle",
-            "keywords": [
-                "admin",
-                "backend",
-                "generator"
-            ],
-            "support": {
-                "issues": "https://github.com/EasyCorp/EasyAdminBundle/issues",
-                "source": "https://github.com/EasyCorp/EasyAdminBundle/tree/v5.12.0"
-            },
-            "funding": [
-                {
-                    "url": "https://github.com/javiereguiluz",
-                    "type": "github"
-                }
-            ],
-            "time": "2026-12-21T07:37:23+00:00",
-            "published-time": "2026-12-21T07:38:13+00:00"
-        },
-        {
             "name": "egulias/email-validator",
             "version": "4.0.5",
             "source": {
@@ -1507,12 +1395,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/Gemorroj/Archive7z.git",
-                "reference": "1c2988e4ebaf9989a32da861e843e738b72aabfa"
+                "reference": "3c20a7d8c4bb3156a185c1e184b399f521a9c56c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Gemorroj/Archive7z/zipball/1c2988e4ebaf9989a32da861e843e738b72aabfa",
-                "reference": "1c2988e4ebaf9989a32da861e843e738b72aabfa",
+                "url": "https://api.github.com/repos/Gemorroj/Archive7z/zipball/3c20a7d8c4bb3156a185c1e184b399f521a9c56c",
+                "reference": "3c20a7d8c4bb3156a185c1e184b399f521a9c56c",
                 "shasum": ""
             },
             "require": {
@@ -1556,8 +1444,8 @@
                 "issues": "https://github.com/Gemorroj/Archive7z/issues",
                 "source": "https://github.com/Gemorroj/Archive7z/tree/master"
             },
-            "time": "2026-12-26T16:16:36+00:00",
-            "published-time": "2026-12-26T16:16:44+00:00"
+            "time": "2026-12-26T23:20:51+00:00",
+            "published-time": "2026-12-26T23:20:59+00:00"
         },
         {
             "name": "gemorroj/cssvalidator",
@@ -1612,12 +1500,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/Gemorroj/ginfo.git",
-                "reference": "a7d59a69b508409ad33118729d021ca29719acbc"
+                "reference": "692de86470a00df238331f2f3f7692c7ae305356"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Gemorroj/ginfo/zipball/a7d59a69b508409ad33118729d021ca29719acbc",
-                "reference": "a7d59a69b508409ad33118729d021ca29719acbc",
+                "url": "https://api.github.com/repos/Gemorroj/ginfo/zipball/692de86470a00df238331f2f3f7692c7ae305356",
+                "reference": "692de86470a00df238331f2f3f7692c7ae305356",
                 "shasum": ""
             },
             "require": {
@@ -1637,7 +1525,7 @@
                 "ext-pdo_sqlite": "*",
                 "ext-redis": "*",
                 "friendsofphp/php-cs-fixer": "^3.95",
-                "phpstan/phpstan": "^2.3",
+                "phpstan/phpstan": "^2.4",
                 "phpunit/phpunit": "^11.5||^12.5||^13"
             },
             "suggest": {
@@ -1719,8 +1607,8 @@
                 "issues": "https://github.com/Gemorroj/ginfo/issues",
                 "source": "https://github.com/Gemorroj/ginfo/tree/master"
             },
-            "time": "2026-11-21T17:06:17+00:00",
-            "published-time": "2026-11-21T17:06:28+00:00"
+            "time": "2026-12-27T10:18:55+00:00",
+            "published-time": "2026-12-27T10:19:03+00:00"
         },
         {
             "name": "gemorroj/htmlvalidator",
@@ -1876,23 +1764,23 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/Gemorroj/php-obfuscator.git",
-                "reference": "8fde6e4e327560ac84dedb32bfa6e8ed52856db4"
+                "reference": "5995700850016c4975ea5844add959981d354eb9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Gemorroj/php-obfuscator/zipball/8fde6e4e327560ac84dedb32bfa6e8ed52856db4",
-                "reference": "8fde6e4e327560ac84dedb32bfa6e8ed52856db4",
+                "url": "https://api.github.com/repos/Gemorroj/php-obfuscator/zipball/5995700850016c4975ea5844add959981d354eb9",
+                "reference": "5995700850016c4975ea5844add959981d354eb9",
                 "shasum": ""
             },
             "require": {
                 "ext-zlib": "*",
-                "nikic/php-parser": "^5.9",
+                "nikic/php-parser": "^5.10",
                 "php": ">=8.4"
             },
             "require-dev": {
                 "friendsofphp/php-cs-fixer": "^3.95",
-                "phpstan/phpstan": "^2.3",
-                "phpunit/phpunit": "^13.4"
+                "phpstan/phpstan": "^2.4",
+                "phpunit/phpunit": "^13.5"
             },
             "default-branch": true,
             "type": "library",
@@ -1919,8 +1807,8 @@
             "support": {
                 "source": "https://github.com/Gemorroj/php-obfuscator/tree/master"
             },
-            "time": "2026-10-15T10:09:30+00:00",
-            "published-time": "2026-10-15T10:09:38+00:00"
+            "time": "2026-12-27T10:12:32+00:00",
+            "published-time": "2026-12-27T10:12:39+00:00"
         },
         {
             "name": "gemorroj/stop-spam",
@@ -1981,12 +1869,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/Gemorroj/Syntax.git",
-                "reference": "fa0519bc8680fe867d4ec15d4f9c01438b09d739"
+                "reference": "ca7c9e6d8acc4f5ea29af73b458970a1f843b272"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Gemorroj/Syntax/zipball/fa0519bc8680fe867d4ec15d4f9c01438b09d739",
-                "reference": "fa0519bc8680fe867d4ec15d4f9c01438b09d739",
+                "url": "https://api.github.com/repos/Gemorroj/Syntax/zipball/ca7c9e6d8acc4f5ea29af73b458970a1f843b272",
+                "reference": "ca7c9e6d8acc4f5ea29af73b458970a1f843b272",
                 "shasum": ""
             },
             "require": {
@@ -2019,8 +1907,8 @@
                 "issues": "https://github.com/Gemorroj/Syntax/issues",
                 "source": "https://github.com/Gemorroj/Syntax/tree/master"
             },
-            "time": "2026-11-21T17:00:45+00:00",
-            "published-time": "2026-11-21T17:01:06+00:00"
+            "time": "2026-12-27T10:06:26+00:00",
+            "published-time": "2026-12-27T10:06:34+00:00"
         },
         {
             "name": "gemorroj/whordap",
@@ -2028,16 +1916,16 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/Gemorroj/whordap.git",
-                "reference": "ddfaef7df98bcdb2e0bd18df8d1eb2fb928f467e"
+                "reference": "9c5ad869ce2cc4cac8f9fe7581062935ecdd1f49"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Gemorroj/whordap/zipball/ddfaef7df98bcdb2e0bd18df8d1eb2fb928f467e",
-                "reference": "ddfaef7df98bcdb2e0bd18df8d1eb2fb928f467e",
+                "url": "https://api.github.com/repos/Gemorroj/whordap/zipball/9c5ad869ce2cc4cac8f9fe7581062935ecdd1f49",
+                "reference": "9c5ad869ce2cc4cac8f9fe7581062935ecdd1f49",
                 "shasum": ""
             },
             "require": {
-                "algo26-matthias/idna-convert": "^4.2.2",
+                "algo26-matthias/idna-convert": "^5.0.0",
                 "ext-curl": "*",
                 "ext-pcre": "*",
                 "php": ">=8.4",
@@ -2083,8 +1971,8 @@
                 "issues": "https://github.com/Gemorroj/whordap/issues",
                 "source": "https://github.com/Gemorroj/whordap/tree/master"
             },
-            "time": "2026-11-08T14:19:30+00:00",
-            "published-time": "2026-11-08T14:19:40+00:00"
+            "time": "2026-12-27T10:01:05+00:00",
+            "published-time": "2026-12-27T10:01:16+00:00"
         },
         {
             "name": "gemorroj/xbbcode",
@@ -2092,12 +1980,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/Gemorroj/xBBCode.git",
-                "reference": "af0794cefaf9b5fd0e66ec72a99d394fe2a89d82"
+                "reference": "c74706ea1edf311fabc49fcc9606e472701d8caa"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Gemorroj/xBBCode/zipball/af0794cefaf9b5fd0e66ec72a99d394fe2a89d82",
-                "reference": "af0794cefaf9b5fd0e66ec72a99d394fe2a89d82",
+                "url": "https://api.github.com/repos/Gemorroj/xBBCode/zipball/c74706ea1edf311fabc49fcc9606e472701d8caa",
+                "reference": "c74706ea1edf311fabc49fcc9606e472701d8caa",
                 "shasum": ""
             },
             "require": {
@@ -2138,8 +2026,8 @@
                 "issues": "https://github.com/Gemorroj/xBBCode/issues",
                 "source": "https://github.com/Gemorroj/xBBCode/tree/master"
             },
-            "time": "2026-11-14T19:42:55+00:00",
-            "published-time": "2026-11-14T19:43:05+00:00"
+            "time": "2026-12-27T09:44:55+00:00",
+            "published-time": "2026-12-27T09:45:03+00:00"
         },
         {
             "name": "geoip2/geoip2",
@@ -2316,12 +2204,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/JamesHeinrich/getID3.git",
-                "reference": "584867aae1bbf0b6b34618cc9b8d6f6b755fddec"
+                "reference": "3216cc8395c2237d90b6966e0e40e6f55cd5f650"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/JamesHeinrich/getID3/zipball/584867aae1bbf0b6b34618cc9b8d6f6b755fddec",
-                "reference": "584867aae1bbf0b6b34618cc9b8d6f6b755fddec",
+                "url": "https://api.github.com/repos/JamesHeinrich/getID3/zipball/3216cc8395c2237d90b6966e0e40e6f55cd5f650",
+                "reference": "3216cc8395c2237d90b6966e0e40e6f55cd5f650",
                 "shasum": ""
             },
             "require": {
@@ -2376,8 +2264,8 @@
                 "issues": "https://github.com/JamesHeinrich/getID3/issues",
                 "source": "https://github.com/JamesHeinrich/getID3/tree/master"
             },
-            "time": "2026-12-26T13:22:48+00:00",
-            "published-time": "2026-12-26T13:22:53+00:00"
+            "time": "2026-12-26T21:34:26+00:00",
+            "published-time": "2026-12-26T21:34:30+00:00"
         },
         {
             "name": "jms/metadata",
@@ -3862,83 +3750,6 @@
             "published-time": "2026-12-16T10:30:47+00:00"
         },
         {
-            "name": "symfony/asset",
-            "version": "v8.2.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/symfony/asset.git",
-                "reference": "14a8a3f6df1704b6f2449941f2e22ef628d55249"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/asset/zipball/14a8a3f6df1704b6f2449941f2e22ef628d55249",
-                "reference": "14a8a3f6df1704b6f2449941f2e22ef628d55249",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=8.4.1"
-            },
-            "conflict": {
-                "symfony/config": "<8.2",
-                "symfony/dependency-injection": "<8.2"
-            },
-            "require-dev": {
-                "symfony/config": "^8.2",
-                "symfony/dependency-injection": "^8.2",
-                "symfony/http-client": "^7.4|^8.0",
-                "symfony/http-foundation": "^7.4|^8.0",
-                "symfony/http-kernel": "^7.4|^8.0"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Symfony\\Component\\Asset\\": ""
-                },
-                "exclude-from-classmap": [
-                    "/Tests/"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Fabien Potencier",
-                    "email": "fabien@symfony.com"
-                },
-                {
-                    "name": "Symfony Community",
-                    "homepage": "https://symfony.com/contributors"
-                }
-            ],
-            "description": "Manages URL generation and versioning of web assets such as CSS stylesheets, JavaScript files and image files",
-            "homepage": "https://symfony.com",
-            "support": {
-                "source": "https://github.com/symfony/asset/tree/v8.2.2"
-            },
-            "funding": [
-                {
-                    "url": "https://symfony.com/sponsor",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/fabpot",
-                    "type": "github"
-                },
-                {
-                    "url": "https://github.com/nicolas-grekas",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2026-12-14T11:32:11+00:00",
-            "published-time": "2026-12-16T08:39:53+00:00"
-        },
-        {
             "name": "symfony/cache",
             "version": "v8.2.2",
             "source": {
@@ -5340,109 +5151,6 @@
             ],
             "time": "2026-10-29T17:24:46+00:00",
             "published-time": "2026-10-29T17:26:51+00:00"
-        },
-        {
-            "name": "symfony/form",
-            "version": "v8.2.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/symfony/form.git",
-                "reference": "8e0f74297704b33a2821f33ac42d54170a81b2ec"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/form/zipball/8e0f74297704b33a2821f33ac42d54170a81b2ec",
-                "reference": "8e0f74297704b33a2821f33ac42d54170a81b2ec",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=8.4.1",
-                "symfony/deprecation-contracts": "^2.5|^3",
-                "symfony/event-dispatcher": "^7.4|^8.0",
-                "symfony/options-resolver": "^7.4|^8.0",
-                "symfony/polyfill-ctype": "^1.8",
-                "symfony/polyfill-intl-icu": "^1.21",
-                "symfony/polyfill-mbstring": "^1.0",
-                "symfony/property-access": "^7.4|^8.0",
-                "symfony/property-info": "^7.4|^8.0",
-                "symfony/service-contracts": "^2.5|^3",
-                "symfony/type-info": "^7.4|^8.0",
-                "symfony/var-exporter": "^8.1"
-            },
-            "conflict": {
-                "symfony/cache": "<8.2",
-                "symfony/console": "<8.2",
-                "symfony/intl": "<7.4",
-                "symfony/translation-contracts": "<2.5",
-                "symfony/validator": "<7.4"
-            },
-            "require-dev": {
-                "doctrine/collections": "^1.0|^2.0",
-                "symfony/cache": "^7.4|^8.0",
-                "symfony/clock": "^7.4|^8.0",
-                "symfony/config": "^7.4|^8.0",
-                "symfony/console": "^8.2",
-                "symfony/dependency-injection": "^7.4|^8.0",
-                "symfony/expression-language": "^7.4|^8.0",
-                "symfony/html-sanitizer": "^7.4|^8.0",
-                "symfony/http-foundation": "^7.4|^8.0",
-                "symfony/http-kernel": "^7.4|^8.0",
-                "symfony/intl": "^7.4|^8.0",
-                "symfony/security-core": "^7.4|^8.0",
-                "symfony/security-csrf": "^7.4|^8.0",
-                "symfony/translation": "^7.4|^8.0",
-                "symfony/uid": "^7.4|^8.0",
-                "symfony/validator": "^7.4|^8.0",
-                "symfony/var-dumper": "^7.4|^8.0"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Symfony\\Component\\Form\\": ""
-                },
-                "exclude-from-classmap": [
-                    "/Tests/"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Fabien Potencier",
-                    "email": "fabien@symfony.com"
-                },
-                {
-                    "name": "Symfony Community",
-                    "homepage": "https://symfony.com/contributors"
-                }
-            ],
-            "description": "Allows to easily create, process and reuse HTML forms",
-            "homepage": "https://symfony.com",
-            "support": {
-                "source": "https://github.com/symfony/form/tree/v8.2.2"
-            },
-            "funding": [
-                {
-                    "url": "https://symfony.com/sponsor",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/fabpot",
-                    "type": "github"
-                },
-                {
-                    "url": "https://github.com/nicolas-grekas",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2026-12-15T18:50:07+00:00",
-            "published-time": "2026-12-16T08:38:57+00:00"
         },
         {
             "name": "symfony/framework-bundle",
@@ -8581,181 +8289,6 @@
             "published-time": "2026-12-10T12:17:59+00:00"
         },
         {
-            "name": "symfony/uid",
-            "version": "v8.2.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/symfony/uid.git",
-                "reference": "980a866e9a9c5259235525251f1a427d102e4359"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/uid/zipball/980a866e9a9c5259235525251f1a427d102e4359",
-                "reference": "980a866e9a9c5259235525251f1a427d102e4359",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=8.4.1"
-            },
-            "conflict": {
-                "symfony/console": "<8.2",
-                "symfony/dependency-injection": "<8.1"
-            },
-            "require-dev": {
-                "symfony/config": "^7.4|^8.0",
-                "symfony/console": "^8.2",
-                "symfony/dependency-injection": "^8.1",
-                "symfony/http-kernel": "^7.4|^8.0"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Symfony\\Component\\Uid\\": ""
-                },
-                "exclude-from-classmap": [
-                    "/Tests/"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Grégoire Pineau",
-                    "email": "lyrixx@lyrixx.info"
-                },
-                {
-                    "name": "Nicolas Grekas",
-                    "email": "p@tchwork.com"
-                },
-                {
-                    "name": "Symfony Community",
-                    "homepage": "https://symfony.com/contributors"
-                }
-            ],
-            "description": "Provides an object-oriented API to generate and represent UIDs",
-            "homepage": "https://symfony.com",
-            "keywords": [
-                "UID",
-                "ulid",
-                "uuid"
-            ],
-            "support": {
-                "source": "https://github.com/symfony/uid/tree/v8.2.1"
-            },
-            "funding": [
-                {
-                    "url": "https://symfony.com/sponsor",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/fabpot",
-                    "type": "github"
-                },
-                {
-                    "url": "https://github.com/nicolas-grekas",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2026-12-05T09:25:43+00:00",
-            "published-time": "2026-12-10T12:19:39+00:00"
-        },
-        {
-            "name": "symfony/ux-twig-component",
-            "version": "v3.9.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/symfony/ux-twig-component.git",
-                "reference": "cd13bd7435516b9ba782ea50ec32278e7d2db757"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ux-twig-component/zipball/cd13bd7435516b9ba782ea50ec32278e7d2db757",
-                "reference": "cd13bd7435516b9ba782ea50ec32278e7d2db757",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=8.4",
-                "psr/container": "^1.1|^2.0",
-                "symfony/deprecation-contracts": "^2.2|^3.0",
-                "symfony/event-dispatcher": "^7.4|^8.0",
-                "symfony/property-access": "^7.4|^8.0",
-                "twig/html-extra": "^3.29|^4.0",
-                "twig/twig": "^3.24|^4.0"
-            },
-            "conflict": {
-                "symfony/config": "<6.4"
-            },
-            "require-dev": {
-                "phpunit/phpunit": "^11.1|^12.0",
-                "symfony/console": "^7.4|^8.0",
-                "symfony/css-selector": "^7.4|^8.0",
-                "symfony/dependency-injection": "^7.4|^8.0",
-                "symfony/dom-crawler": "^7.4|^8.0",
-                "symfony/framework-bundle": "^7.4|^8.0",
-                "symfony/stimulus-bundle": "^2.9.1|^3.0",
-                "symfony/twig-bundle": "^7.4|^8.0",
-                "twig/extra-bundle": "^3.24|^4.0"
-            },
-            "type": "symfony-bundle",
-            "extra": {
-                "thanks": {
-                    "url": "https://github.com/symfony/ux",
-                    "name": "symfony/ux"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Symfony\\UX\\TwigComponent\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Symfony Community",
-                    "homepage": "https://symfony.com/contributors"
-                }
-            ],
-            "description": "Twig components for Symfony",
-            "homepage": "https://symfony.com",
-            "keywords": [
-                "components",
-                "symfony-ux",
-                "twig"
-            ],
-            "support": {
-                "source": "https://github.com/symfony/ux-twig-component/tree/v3.9.1"
-            },
-            "funding": [
-                {
-                    "url": "https://symfony.com/sponsor",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/fabpot",
-                    "type": "github"
-                },
-                {
-                    "url": "https://github.com/nicolas-grekas",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2026-12-15T18:30:06+00:00",
-            "published-time": "2026-12-16T10:25:00+00:00"
-        },
-        {
             "name": "symfony/validator",
             "version": "v8.2.2",
             "source": {
@@ -9168,151 +8701,6 @@
             },
             "time": "2026-02-20T07:18:51+00:00",
             "published-time": "2026-02-28T19:52:21+00:00"
-        },
-        {
-            "name": "twig/extra-bundle",
-            "version": "v3.32.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/twigphp/twig-extra-bundle.git",
-                "reference": "6e062c19896ef8f4976e0bce5e3fc052ca7d7590"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/twigphp/twig-extra-bundle/zipball/6e062c19896ef8f4976e0bce5e3fc052ca7d7590",
-                "reference": "6e062c19896ef8f4976e0bce5e3fc052ca7d7590",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=8.1.0",
-                "symfony/framework-bundle": "^5.4|^6.4|^7.0|^8.0",
-                "symfony/twig-bundle": "^5.4|^6.4|^7.0|^8.0",
-                "twig/twig": "^3.2|^4.0"
-            },
-            "require-dev": {
-                "league/commonmark": "^2.7",
-                "symfony/phpunit-bridge": "^7.4|^8.0",
-                "twig/cache-extra": "^3.0",
-                "twig/clock-extra": "^3.0",
-                "twig/cssinliner-extra": "^3.0",
-                "twig/html-extra": "^3.0",
-                "twig/inky-extra": "^3.0",
-                "twig/intl-extra": "^3.0",
-                "twig/markdown-extra": "^3.0",
-                "twig/string-extra": "^3.0"
-            },
-            "type": "symfony-bundle",
-            "autoload": {
-                "psr-4": {
-                    "Twig\\Extra\\TwigExtraBundle\\": ""
-                },
-                "exclude-from-classmap": [
-                    "/Tests/"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Fabien Potencier",
-                    "email": "fabien@symfony.com",
-                    "homepage": "http://fabien.potencier.org",
-                    "role": "Lead Developer"
-                }
-            ],
-            "description": "A Symfony bundle for extra Twig extensions",
-            "homepage": "https://twig.symfony.com",
-            "keywords": [
-                "bundle",
-                "extra",
-                "twig"
-            ],
-            "support": {
-                "source": "https://github.com/twigphp/twig-extra-bundle/tree/v3.32.0"
-            },
-            "funding": [
-                {
-                    "url": "https://github.com/fabpot",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/twig/twig",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2026-12-18T00:12:37+00:00",
-            "published-time": "2026-12-19T18:44:08+00:00"
-        },
-        {
-            "name": "twig/html-extra",
-            "version": "v3.32.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/twigphp/html-extra.git",
-                "reference": "1831727b582e0e12f4bf57dd81a80735c8d887df"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/twigphp/html-extra/zipball/1831727b582e0e12f4bf57dd81a80735c8d887df",
-                "reference": "1831727b582e0e12f4bf57dd81a80735c8d887df",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=8.1.0",
-                "symfony/deprecation-contracts": "^2.5|^3",
-                "symfony/mime": "^5.4|^6.4|^7.0|^8.0",
-                "twig/twig": "^3.13|^4.0"
-            },
-            "require-dev": {
-                "symfony/phpunit-bridge": "^7.4|^8.0"
-            },
-            "type": "library",
-            "autoload": {
-                "files": [
-                    "Resources/functions.php"
-                ],
-                "psr-4": {
-                    "Twig\\Extra\\Html\\": ""
-                },
-                "exclude-from-classmap": [
-                    "/Tests/"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Fabien Potencier",
-                    "email": "fabien@symfony.com",
-                    "homepage": "http://fabien.potencier.org",
-                    "role": "Lead Developer"
-                }
-            ],
-            "description": "A Twig extension for HTML",
-            "homepage": "https://twig.symfony.com",
-            "keywords": [
-                "html",
-                "twig"
-            ],
-            "support": {
-                "source": "https://github.com/twigphp/html-extra/tree/v3.32.0"
-            },
-            "funding": [
-                {
-                    "url": "https://github.com/fabpot",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/twig/twig",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2026-12-06T22:05:29+00:00",
-            "published-time": "2026-12-19T18:44:05+00:00"
         },
         {
             "name": "twig/twig",

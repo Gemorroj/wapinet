@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -15,7 +16,6 @@ import { describeError } from '../../core/api/problem-details';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
 import { FilterDrawer } from '../../shared/filter-drawer/filter-drawer';
 import { Pagination } from '../../shared/pagination/pagination';
-import { RelativeDatePipe } from '../../shared/relative-date/relative-date.pipe';
 import { UserAvatar } from '../../shared/user-avatar/user-avatar';
 
 interface SortOption {
@@ -35,7 +35,7 @@ const SORTS: SortOption[] = [
         Pagination,
         Breadcrumbs,
         FormsModule,
-        RelativeDatePipe,
+        DatePipe,
         RouterLink,
         TuiBadge,
         TuiButton,

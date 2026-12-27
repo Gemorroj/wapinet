@@ -78,7 +78,7 @@ final class FilesController extends AbstractController
         }
 
         $pager = $paginate->paginate(
-            $fileRepository->getApiListQueryBuilder($query, $viewer),
+            $fileRepository->getListQueryBuilder($query, $viewer),
             $query->page,
             $query->perPage,
         );

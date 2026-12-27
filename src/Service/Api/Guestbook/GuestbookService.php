@@ -54,4 +54,19 @@ final readonly class GuestbookService
 
         return $message;
     }
+
+    public function update(Guestbook $message, string $text): void
+    {
+        $message->setMessage(\trim($text));
+        $message->setUpdatedAtValue();
+
+        $this->entityManager->persist($message);
+        $this->entityManager->flush();
+    }
+
+    public function delete(Guestbook $message): void
+    {
+        $this->entityManager->remove($message);
+        $this->entityManager->flush();
+    }
 }

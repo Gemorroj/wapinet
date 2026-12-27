@@ -2,24 +2,24 @@ import { Component, DestroyRef, OnInit, ViewChild, inject, signal } from '@angul
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiLoader, TuiNotificationDirective } from '@taiga-ui/core';
+import { TuiButton, TuiIcon, TuiLoader, TuiNotificationDirective } from '@taiga-ui/core';
 import { TuiCardLarge } from '@taiga-ui/layout';
 
 import { GuestbookMessageResponse, IpInsightResponse } from '../../api/generated/models';
+import { GuestbookApi } from '../../core/api/guestbook-api';
+import { describeError } from '../../core/api/problem-details';
 import { AppConfigService } from '../../core/app-config';
 import { Auth } from '../../core/auth/auth';
 import { countryFlagUrl } from '../../core/browser/country-flag';
-import { GuestbookApi } from '../../core/api/guestbook-api';
-import { describeError } from '../../core/api/problem-details';
-import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
+import { readPage } from '../../core/router/page-query';
 import { BbcodeEditor } from '../../shared/bbcode-editor/bbcode-editor';
+import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
 import { Captcha } from '../../shared/captcha/captcha';
 import { CodeHighlightDirective } from '../../shared/code-highlight/code-highlight.directive';
 import { IpBadges } from '../../shared/ip-badges/ip-badges';
+import { Pagination } from '../../shared/pagination/pagination';
 import { RelativeDatePipe } from '../../shared/relative-date/relative-date.pipe';
 import { UserAvatar } from '../../shared/user-avatar/user-avatar';
-import { Pagination } from '../../shared/pagination/pagination';
-import { readPage } from '../../core/router/page-query';
 
 @Component({
     imports: [
@@ -34,6 +34,7 @@ import { readPage } from '../../core/router/page-query';
         RouterLink,
         TuiButton,
         TuiCardLarge,
+        TuiIcon,
         TuiLoader,
         TuiNotificationDirective,
         UserAvatar,
@@ -70,6 +71,10 @@ export class Guestbook implements OnInit {
     protected readonly openAnonymous = signal<number | null>(null);
     protected readonly insights = signal<Record<number, IpInsightResponse | null>>({});
     protected readonly loadingInsight = signal<number | null>(null);
+    protected readonly editingId = signal<number | null>(null);
+    protected readonly editMessage = signal('');
+    protected readonly savingEdit = signal(false);
+    protected readonly pendingDelete = signal<number | null>(null);
 
     async ngOnInit(): Promise<void> {
         this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -127,7 +132,7 @@ export class Guestbook implements OnInit {
             this.captchaToken.set('');
             this.bCheck.set('');
             this.captcha?.reset();
-            this.notice.set('Сообщение успешно добавлено.');
+            this.notice.set('Сообщение добавлено.');
 
             if (1 === this.page()) {
                 await this.load();
@@ -155,6 +160,55 @@ export class Guestbook implements OnInit {
         this.editor?.focus();
     }
 
+    protected startEdit(item: GuestbookMessageResponse): void {
+        this.error.set(null);
+        this.notice.set(null);
+        this.editingId.set(item.id);
+        this.editMessage.set(item.message);
+    }
+
+    protected cancelEdit(): void {
+        this.editingId.set(null);
+    }
+
+    protected async saveEdit(id: number): Promise<void> {
+        const message = this.editMessage().trim();
+
+        if ('' === message) {
+            this.error.set('Введите сообщение.');
+            return;
+        }
+
+        this.savingEdit.set(true);
+        this.error.set(null);
+        this.notice.set(null);
+
+        try {
+            await this.guestbookApi.update(id, { message });
+            this.editingId.set(null);
+            this.notice.set('Сообщение обновлено.');
+            await this.load();
+        } catch (error) {
+            this.error.set(describeError(error));
+        } finally {
+            this.savingEdit.set(false);
+        }
+    }
+
+    protected async deleteMessage(id: number): Promise<void> {
+        this.error.set(null);
+        this.notice.set(null);
+
+        try {
+            await this.guestbookApi.delete(id);
+            this.pendingDelete.set(null);
+            this.notice.set('Сообщение удалено.');
+            await this.load();
+        } catch (error) {
+            this.error.set(describeError(error));
+        }
+    }
+
     protected async goToPage(page: number): Promise<void> {
         await this.router.navigate([], { queryParams: { page }, queryParamsHandling: 'merge' });
     }
@@ -177,6 +231,8 @@ export class Guestbook implements OnInit {
         this.loading.set(true);
         this.error.set(null);
         this.openAnonymous.set(null);
+        this.editingId.set(null);
+        this.pendingDelete.set(null);
 
         try {
             const result = await this.guestbookApi.list(this.page());

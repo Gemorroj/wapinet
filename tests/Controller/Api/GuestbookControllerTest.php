@@ -92,6 +92,40 @@ final class GuestbookControllerTest extends WebTestCaseWapinet
         static::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
     }
 
+    public function testAdminCanUpdateAndDeleteMessage(): void
+    {
+        $client = static::createClient();
+        $id = $this->createMessage('guestbook_'.\bin2hex(\random_bytes(4)));
+        $this->messageIds[] = $id;
+        $admin = $this->createUser('ROLE_ADMIN');
+        $headers = $this->auth($client, $admin['username']);
+
+        $client->jsonRequest('PATCH', '/api/guestbook/'.$id, ['message' => 'Обновлённое сообщение'], $headers);
+        static::assertResponseIsSuccessful();
+        $data = $this->json($client);
+        static::assertSame('Обновлённое сообщение', $data['message']);
+        static::assertStringContainsString('Обновлённое сообщение', $data['messageHtml']);
+
+        $client->request('DELETE', '/api/guestbook/'.$id, server: $headers);
+        static::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
+        static::assertFalse(static::getContainer()->get(Connection::class)->fetchOne('SELECT id FROM guestbook WHERE id = ?', [$id]));
+    }
+
+    public function testRegularUserCannotUpdateOrDeleteMessage(): void
+    {
+        $client = static::createClient();
+        $id = $this->createMessage('guestbook_'.\bin2hex(\random_bytes(4)));
+        $this->messageIds[] = $id;
+        $user = $this->createUser();
+        $headers = $this->auth($client, $user['username']);
+
+        $client->jsonRequest('PATCH', '/api/guestbook/'.$id, ['message' => 'Нельзя'], $headers);
+        static::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+
+        $client->request('DELETE', '/api/guestbook/'.$id, server: $headers);
+        static::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+    }
+
     private function createMessage(string $message): int
     {
         $connection = static::getContainer()->get(Connection::class);
@@ -108,7 +142,7 @@ final class GuestbookControllerTest extends WebTestCaseWapinet
     /**
      * @return array{id: int, username: string}
      */
-    private function createUser(): array
+    private function createUser(?string $roles = null): array
     {
         $connection = static::getContainer()->get(Connection::class);
         $username = 'guestbook_'.\bin2hex(\random_bytes(4));
@@ -120,7 +154,7 @@ final class GuestbookControllerTest extends WebTestCaseWapinet
             'enabled' => 1,
             'created_at' => new \DateTimeImmutable()->format('Y-m-d H:i:s'),
             'salt' => null,
-            'roles' => null,
+            'roles' => $roles,
         ]);
 
         $id = (int) $connection->lastInsertId();

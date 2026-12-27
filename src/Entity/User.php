@@ -299,9 +299,14 @@ class User implements UserInterface, EquatableInterface, LegacyPasswordAuthentic
 
     public function isAdmin(): bool
     {
-        $roles = $this->getRoles();
+        return \in_array('ROLE_ADMIN', $this->getRoles(), true);
+    }
 
-        return \in_array('ROLE_ADMIN', $roles, true) || \in_array('ROLE_SUPER_ADMIN', $roles, true);
+    public function setAdmin(bool $admin): self
+    {
+        $this->roles = $admin ? ['ROLE_ADMIN'] : null;
+
+        return $this;
     }
 
     /**

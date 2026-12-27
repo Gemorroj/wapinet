@@ -81,20 +81,20 @@
                 <div tuiTitle>
                     <a [routerLink]="['/gist/view', item.id]">{{ item.subject }}</a>
 
-                    <div tuiSubtitle class="gists__meta">
-                        @if (item.user; as user) {
+                    @if (item.user; as user) {
+                        <div tuiSubtitle>
                             <a [routerLink]="['/user/profile', user.username]">{{ user.username }}</a>
-                        }
-                        <span>{{ item.createdAt | relativeDate }}</span>
-                        @if (item.updatedAt) {
-                            <span>Обновлено {{ item.updatedAt | relativeDate }}</span>
-                        }
-                    </div>
+                        </div>
+                    }
                 </div>
+
+                <time tuiAccessories class="app-row-meta" [attr.datetime]="item.createdAt" title="Дата публикации">
+                    {{ item.createdAt | date: 'dd.MM.yyyy' }}
+                </time>
             </div>
         } @empty {
             @if (!loading()) {
-                <div tuiNotification>Записей не найдено.</div>
+                <div tuiNotification>Записей нет.</div>
             }
         }
     </div>

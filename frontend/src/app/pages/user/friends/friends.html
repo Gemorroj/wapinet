@@ -11,7 +11,7 @@
 
     <h1 class="app-title">Друзья {{ username() }}</h1>
 
-    <app-user-list [items]="items()" [loading]="loading()" emptyText="Друзей не найдено." />
+    <app-user-list [items]="items()" [loading]="loading()" emptyText="Друзей нет." />
 
     <app-pagination [total]="total()" [perPage]="perPage()" [page]="page()" (pageChange)="goToPage($event)" />
 </section>

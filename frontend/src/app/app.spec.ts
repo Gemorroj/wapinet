@@ -9,16 +9,18 @@ import { OnlineApi } from './core/api/online-api';
 
 describe('App', () => {
     let authenticated: WritableSignal<boolean>;
+    let admin: WritableSignal<boolean>;
     let count: ReturnType<typeof vi.fn>;
 
     beforeEach(async () => {
         authenticated = signal(false);
+        admin = signal(false);
         count = vi.fn().mockResolvedValue({ count: 5 });
 
         await TestBed.configureTestingModule({
             imports: [App],
             providers: [
-                { provide: Auth, useValue: { authenticated, user: signal(null), logout: vi.fn() } },
+                { provide: Auth, useValue: { authenticated, user: signal(null), isAdmin: admin, logout: vi.fn() } },
                 { provide: OnlineApi, useValue: { count } },
                 provideRouter([]),
                 provideTaiga(),
@@ -63,6 +65,20 @@ describe('App', () => {
 
         fixture.destroy();
         intervalSpy.mockRestore();
+    });
+
+    it('shows the administration link for administrators', async () => {
+        authenticated.set(true);
+        admin.set(true);
+
+        const fixture = TestBed.createComponent(App);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const link = fixture.nativeElement.querySelector('.app-user a[href="/admin"]') as HTMLAnchorElement | null;
+
+        expect(link?.textContent).toContain('Админка');
     });
 
     it('switches the theme', async () => {

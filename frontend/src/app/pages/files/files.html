@@ -118,7 +118,6 @@
                         @if (metaNumber(file, 'duration') !== null) {
                             · {{ duration(metaNumber(file, 'duration')) }}
                         }
-                        · {{ file.createdAt | relativeDate }}
                         @if (file.user) {
                             · {{ file.user.username }}
                         }
@@ -126,6 +125,10 @@
                 </div>
 
                 <div tuiAccessories class="files__accessories">
+                    <time class="app-row-meta" [attr.datetime]="file.createdAt" title="Дата загрузки">
+                        {{ file.createdAt | date: 'dd.MM.yyyy' }}
+                    </time>
+
                     @if (file.hidden) {
                         <span tuiBadge appearance="warning">На модерации</span>
                     }
@@ -169,7 +172,7 @@
             </div>
         } @empty {
             @if (!loading()) {
-                <div tuiNotification>Файлов не найдено.</div>
+                <div tuiNotification>Файлов нет.</div>
             }
         }
     </div>
