@@ -469,6 +469,7 @@ php-zts bin/console cache:warmup --env=prod
 Права на записываемые каталоги:
 
 ```bash
+chown -R root:root .
 mkdir -p public/static/file public/media/cache/resolve/thumbnail/static public/media/cache/thumbnail/static
 chown -R frankenphp:frankenphp var public/static/file public/media/cache
 chmod -R u+rwX,g+rwX,o-rwx var
