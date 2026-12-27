@@ -380,6 +380,11 @@ wapinet.ru {
     }
 
     log {
+        output file /var/log/frankenphp/wapinet-access.log {
+            roll_size 100MiB
+            roll_keep 10
+            roll_keep_for 720h
+        }
         format json
     }
 
@@ -444,8 +449,9 @@ cd /var/www/wapinet
 cp bin/frankenphp/frankenphp.service.dist bin/frankenphp/frankenphp.service
 ln -s /var/www/wapinet/bin/frankenphp/frankenphp.service /etc/systemd/system/frankenphp.service
 
-install -d -o www-data -g www-data /var/lib/frankenphp
-install -d -o www-data -g www-data -m 0700 var/sessions
+install -d -o frankenphp -g frankenphp /var/lib/frankenphp
+install -d -o frankenphp -g frankenphp -m 0750 /var/log/frankenphp
+install -d -o frankenphp -g frankenphp -m 0700 var/sessions
 
 systemctl daemon-reload
 ```
@@ -464,7 +470,7 @@ php-zts bin/console cache:warmup --env=prod
 
 ```bash
 mkdir -p public/static/file public/media/cache/resolve/thumbnail/static public/media/cache/thumbnail/static
-chown -R www-data:www-data var public/static/file public/media/cache
+chown -R frankenphp:frankenphp var public/static/file public/media/cache
 chmod -R u+rwX,g+rwX,o-rwx var
 chmod -R u+rwX,go+rX,go-w public/static/file public/media/cache
 ```
@@ -484,7 +490,7 @@ QUIT;
 ```
 
 ```bash
-rsync -aH --info=progress2 --partial --chown=www-data:www-data -e 'ssh -p 2200' root@oldip:/var/www/wapinet/public/static/file/ /var/www/wapinet/public/static/file/
+rsync -aH --info=progress2 --partial --chown=frankenphp:frankenphp -e 'ssh -p 2200' root@oldip:/var/www/wapinet/public/static/file/ /var/www/wapinet/public/static/file/
 mysql -h 127.0.0.1 -u wapinet -p wapinet < wapinet.sql
 
 # Первичная индексация Manticore и загрузка таблиц в searchd
@@ -511,7 +517,10 @@ systemctl enable frankenphp
 systemctl start frankenphp
 systemctl status frankenphp
 journalctl -u frankenphp -f
+tail -f /var/log/frankenphp/wapinet-access.log
 ```
+
+Access-лог (JSON) пишется в `/var/log/frankenphp/wapinet-access.log` с встроенной ротацией Caddy; логи запуска, TLS и ошибок FrankenPHP — в journald (`journalctl -u frankenphp`).
 
 Проверка HTTPS и worker mode:
 
@@ -549,10 +558,10 @@ git pull
 php-zts ../composer.phar install --no-dev --optimize-autoloader
 php-zts bin/console cache:clear --env=prod
 php-zts bin/console cache:warmup --env=prod
-chown -R www-data:www-data var
+chown -R frankenphp:frankenphp var
 chmod -R u+rwX,g+rwX,o-rwx var
 systemctl restart messenger scheduler
 systemctl restart frankenphp
 ```
 
-`systemctl reload frankenphp` перезагружает только Caddyfile. После изменения PHP-кода нужен `restart`: в `opcache.validate_timestamps=0` старый код иначе останется в OPcache/worker’ах.
+`systemctl reload frankenphp` перезагружает только Caddyfile. После изменения PHP-кода нужен `restart`: в `opcache.validate_timestamps=0` старый код иначе останется в OPcache/worker’ах. Изменение параметров `output file` в блоке `log` тоже требует `restart`, а не `reload`.

@@ -4,8 +4,9 @@ After=network.target
 
 [Service]
 Type=simple
-User=www-data
-ExecStart=/usr/bin/php-zts /var/www/wapinet/bin/console messenger:consume async --limit=1000 --memory-limit=128M --time-limit=3600 --ansi
+User=frankenphp
+Group=frankenphp
+ExecStart=/usr/bin/php-zts /var/www/wapinet/bin/console messenger:consume async --limit=1000 --memory-limit=128M --time-limit=3600
 Restart=always
 RestartSec=5
 
