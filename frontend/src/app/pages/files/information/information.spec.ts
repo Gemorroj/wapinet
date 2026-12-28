@@ -31,6 +31,6 @@ describe('FileInformation', () => {
 
         fixture.detectChanges();
 
-        expect(fixture.nativeElement.querySelector('a[href="mailto:admin@wapinet.ru"]')).not.toBeNull();
+        expect(fixture.nativeElement.querySelector('a[href="mailto:wapinet@mail.ru"]')).not.toBeNull();
     });
 });

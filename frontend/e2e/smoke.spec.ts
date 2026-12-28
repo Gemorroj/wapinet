@@ -522,7 +522,7 @@ test('file information page renders the rules', async ({ page }) => {
 
     await expect(page.getByRole('heading', { name: 'Запрещается' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Хранение файлов' })).toBeVisible();
-    await expect(page.locator('.information a[href="mailto:admin@wapinet.ru"]')).toBeVisible();
+    await expect(page.locator('.information a[href="mailto:wapinet@mail.ru"]')).toBeVisible();
 });
 
 test('news list opens an article', async ({ page }) => {
