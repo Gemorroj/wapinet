@@ -62,6 +62,31 @@ final class OnlineControllerTest extends WebTestCaseWapinet
         static::assertArrayHasKey('geo', $item);
         static::assertNull($item['geo']);
         static::assertGreaterThan(0, $data['count']);
+        static::assertStringContainsString('max-age=15', (string) $client->getResponse()->headers->get('Cache-Control'));
+        static::assertStringContainsString('private', (string) $client->getResponse()->headers->get('Cache-Control'));
+        static::assertStringContainsString('Authorization', (string) $client->getResponse()->headers->get('Vary'));
+    }
+
+    public function testExpiredEntriesAreNotCountedWithoutVisit(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/api/online/count');
+        static::assertResponseIsSuccessful();
+        $before = $this->json($client)['count'];
+
+        $browser = $this->createOnlineEntry('127.0.0.1', new \DateTimeImmutable('-10 minutes'));
+
+        $client->request('GET', '/api/online/count');
+        static::assertResponseIsSuccessful();
+        static::assertSame($before, $this->json($client)['count']);
+
+        $client->request('GET', '/api/online');
+        static::assertResponseIsSuccessful();
+
+        $data = $this->json($client);
+        static::assertSame($before, $data['count']);
+        static::assertNull($this->findItemOrNull($data, $browser));
     }
 
     public function testPublicCount(): void
@@ -223,14 +248,14 @@ final class OnlineControllerTest extends WebTestCaseWapinet
         static::assertNotEmpty($item['geo']['country']);
     }
 
-    private function createOnlineEntry(string $ip = '127.0.0.1'): string
+    private function createOnlineEntry(string $ip = '127.0.0.1', ?\DateTimeImmutable $datetime = null): string
     {
         $connection = static::getContainer()->get(Connection::class);
         $browser = 'test_browser_'.\bin2hex(\random_bytes(4));
         $this->browsers[] = $browser;
 
         $connection->insert('online', [
-            'datetime' => new \DateTimeImmutable()->format('Y-m-d H:i:s'),
+            'datetime' => ($datetime ?? new \DateTimeImmutable())->format('Y-m-d H:i:s'),
             'ip' => $ip,
             'browser' => $browser,
             'path' => '/test/path',
@@ -273,9 +298,9 @@ final class OnlineControllerTest extends WebTestCaseWapinet
     /**
      * @param array<string, mixed> $data
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed>|null
      */
-    private function findItem(array $data, string $browser): array
+    private function findItemOrNull(array $data, string $browser): ?array
     {
         foreach ($data['items'] as $item) {
             if ($item['browser'] === $browser) {
@@ -283,7 +308,17 @@ final class OnlineControllerTest extends WebTestCaseWapinet
             }
         }
 
-        static::fail('Online entry not found.');
+        return null;
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
+    private function findItem(array $data, string $browser): array
+    {
+        return $this->findItemOrNull($data, $browser) ?? static::fail('Online entry not found.');
     }
 
     /**

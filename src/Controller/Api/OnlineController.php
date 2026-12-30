@@ -26,7 +26,10 @@ use Symfony\Component\Routing\Attribute\Route;
 #[OA\Tag(name: 'Online')]
 final class OnlineController extends AbstractController
 {
+    private const int CACHE_MAXAGE = 15;
+
     #[Route('', name: 'list', methods: ['GET'])]
+    #[Cache(maxage: self::CACHE_MAXAGE, public: false, vary: ['Authorization'])]
     #[OA\Response(
         response: 200,
         description: 'Current online sessions',
@@ -51,7 +54,7 @@ final class OnlineController extends AbstractController
             );
         }
 
-        return $this->json(new OnlineListResponse($items, $onlineRepository->countAll()));
+        return $this->json(new OnlineListResponse($items, $onlineRepository->countActive()));
     }
 
     #[Route('/visit', name: 'visit', methods: ['POST'])]
@@ -75,7 +78,7 @@ final class OnlineController extends AbstractController
     }
 
     #[Route('/count', name: 'count', methods: ['GET'])]
-    #[Cache(maxage: 15, public: true)]
+    #[Cache(maxage: self::CACHE_MAXAGE, public: true)]
     #[OA\Response(
         response: 200,
         description: 'Current online sessions count',
@@ -83,6 +86,6 @@ final class OnlineController extends AbstractController
     )]
     public function count(OnlineRepository $onlineRepository): JsonResponse
     {
-        return $this->json(new OnlineCountResponse($onlineRepository->countAll()));
+        return $this->json(new OnlineCountResponse($onlineRepository->countActive()));
     }
 }

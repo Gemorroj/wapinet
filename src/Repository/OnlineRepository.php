@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Online;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Clock\ClockInterface;
 
 /**
  * @extends ServiceEntityRepository<Online>
@@ -18,7 +20,7 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 final class OnlineRepository extends ServiceEntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
+    public function __construct(ManagerRegistry $registry, private readonly ClockInterface $clock)
     {
         parent::__construct($registry, Online::class);
     }
@@ -29,15 +31,22 @@ final class OnlineRepository extends ServiceEntityRepository
     public function getRecent(int $limit = 500): array
     {
         return $this->createQueryBuilder('o')
+            ->where('o.datetime >= :lifetime')
+            ->setParameter('lifetime', $this->lifetime())
             ->orderBy('o.datetime', \SortDirection::Descending)
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
     }
 
-    public function countAll(): int
+    public function countActive(): int
     {
-        return $this->count([]);
+        return (int) $this->createQueryBuilder('o')
+            ->select('COUNT(o.id)')
+            ->where('o.datetime >= :lifetime')
+            ->setParameter('lifetime', $this->lifetime())
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     public function cleanup(\DateTimeInterface $lifetime): void
@@ -45,6 +54,11 @@ final class OnlineRepository extends ServiceEntityRepository
         $this->getEntityManager()->createQuery('DELETE FROM App\Entity\Online o WHERE o.datetime < :lifetime')
              ->setParameter('lifetime', $lifetime)
              ->execute();
+    }
+
+    private function lifetime(): \DateTimeImmutable
+    {
+        return $this->clock->now()->modify('-'.User::LIFETIME);
     }
 
     public function upsert(string $ip, string $browser, string $path, \DateTimeImmutable $datetime): void
