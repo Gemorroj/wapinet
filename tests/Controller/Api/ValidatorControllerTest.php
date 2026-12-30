@@ -4,7 +4,17 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller\Api;
 
+use App\Controller\Api\CssValidatorController;
+use App\Controller\Api\HtmlValidatorController;
+use App\Dto\Api\Validator\CssValidatorRequest;
+use App\Dto\Api\Validator\ValidatorRequest;
+use App\Dto\Api\Validator\ValidatorResponse;
+use App\Exception\PublicHttpException;
+use App\Service\Api\Validator\ValidatorRunnerInterface;
 use App\Tests\WebTestCaseWapinet;
+use CSSValidator\Options\ProfileType;
+use CSSValidator\Options\WarningType;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientException;
 
 final class ValidatorControllerTest extends WebTestCaseWapinet
 {
@@ -154,5 +164,64 @@ final class ValidatorControllerTest extends WebTestCaseWapinet
         );
 
         static::assertResponseStatusCodeSame(422);
+    }
+
+    public function testHtmlValidatorMapsHttpClientErrorTo502(): void
+    {
+        $upstreamError = new class('upstream error') extends \RuntimeException implements HttpClientException {
+        };
+        $controller = new HtmlValidatorController();
+
+        try {
+            $controller->validate(new ValidatorRequest(code: '<p>test</p>'), $this->failingRunner($upstreamError));
+            self::fail('Expected PublicHttpException.');
+        } catch (PublicHttpException $exception) {
+            self::assertSame(502, $exception->getStatusCode());
+            self::assertSame('Сервис проверки W3C недоступен.', $exception->getPublicMessage());
+        }
+    }
+
+    public function testCssValidatorMapsHttpClientErrorTo502(): void
+    {
+        $upstreamError = new class('upstream error') extends \RuntimeException implements HttpClientException {
+        };
+        $controller = new CssValidatorController();
+
+        try {
+            $controller->validate(new CssValidatorRequest(code: 'body { color: red; }'), $this->failingRunner($upstreamError));
+            self::fail('Expected PublicHttpException.');
+        } catch (PublicHttpException $exception) {
+            self::assertSame(502, $exception->getStatusCode());
+            self::assertSame('Сервис проверки W3C недоступен.', $exception->getPublicMessage());
+        }
+    }
+
+    private function failingRunner(\Throwable $exception): ValidatorRunnerInterface
+    {
+        return new class($exception) implements ValidatorRunnerInterface {
+            public function __construct(
+                private readonly \Throwable $exception,
+            ) {
+            }
+
+            public function validatePhp(?string $code = null, ?string $url = null): ValidatorResponse
+            {
+                throw $this->exception;
+            }
+
+            public function validateHtml(?string $code = null, ?string $url = null): ValidatorResponse
+            {
+                throw $this->exception;
+            }
+
+            public function validateCss(
+                ?string $code = null,
+                ?string $url = null,
+                ?ProfileType $profile = null,
+                ?WarningType $warnings = null,
+            ): ValidatorResponse {
+                throw $this->exception;
+            }
+        };
     }
 }

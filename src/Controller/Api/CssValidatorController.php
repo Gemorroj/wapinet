@@ -17,6 +17,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientException;
 
 #[Route('/api/css-validator', name: 'api_css_validator_')]
 final class CssValidatorController extends AbstractController
@@ -44,7 +45,7 @@ final class CssValidatorController extends AbstractController
             return $this->json($runner->validateCss($payload->code, $payload->url, $payload->profile, $payload->warnings));
         } catch (SourceException $exception) {
             throw new PublicHttpException(422, $exception->getMessage(), $exception);
-        } catch (CssValidatorException $exception) {
+        } catch (CssValidatorException|HttpClientException $exception) {
             throw new PublicHttpException(502, 'Сервис проверки W3C недоступен.', $exception);
         }
     }

@@ -17,6 +17,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientException;
 
 #[Route('/api/html-validator', name: 'api_html_validator_')]
 final class HtmlValidatorController extends AbstractController
@@ -44,7 +45,7 @@ final class HtmlValidatorController extends AbstractController
             return $this->json($runner->validateHtml($payload->code, $payload->url));
         } catch (SourceException $exception) {
             throw new PublicHttpException(422, $exception->getMessage(), $exception);
-        } catch (HtmlValidatorException $exception) {
+        } catch (HtmlValidatorException|HttpClientException $exception) {
             throw new PublicHttpException(502, 'Сервис проверки W3C недоступен.', $exception);
         }
     }
