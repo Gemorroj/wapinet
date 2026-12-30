@@ -1,0 +1,1 @@
+import{Ft as Pt,Wi as h,_r as O,ln as re}from"./main-MN5IWTRR.js";var n=class e{api=h(re);list(r={}){return this.api.invoke(Pt,r)}static ɵfac=function(p){return new(p||e)};static ɵprov=O({token:e,factory:e.ɵfac,providedIn:`root`})};export{n as t};

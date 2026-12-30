@@ -1,0 +1,1 @@
+import{i as G}from"./chunk-DBMYJy_D.js";import{Qa as sZ,Tr as Pi,Wi as h,ea as ib,ta as ir,ti as X}from"./main-MN5IWTRR.js";function y(){let o=h(G,{optional:!0}),f=o?.control()||h(ir,{optional:!0}),p=ib(sZ(f,h(Pi)),{requireSync:!0});return X(()=>{let r=o?.child();return r?r.value():p()})}export{y as t};
