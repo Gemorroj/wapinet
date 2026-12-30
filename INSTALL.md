@@ -298,12 +298,12 @@ curl -L -o GeoLite2-City.mmdb https://github.com/P3TERX/GeoLite.mmdb/raw/downloa
 curl -L -o GeoLite2-ASN.mmdb https://github.com/P3TERX/GeoLite.mmdb/raw/download/GeoLite2-ASN.mmdb
 
 cd /opt
-mkdir 7z2606-linux-x64
-cd 7z2606-linux-x64
-curl -fL -o 7z.tar.xz "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-linux-x64.tar.xz"
+mkdir 7z2607-linux-x64
+cd 7z2607-linux-x64
+curl -fL -o 7z.tar.xz "https://github.com/ip7z/7zip/releases/download/26.07/7z2607-linux-x64.tar.xz"
 tar xJf 7z.tar.xz
 rm -f 7z.tar.xz
-/opt/7z2606-linux-x64/7zz i
+/opt/7z2607-linux-x64/7zz i
 
 add-apt-repository ppa:ubuntuhandbook1/ffmpeg9
 apt update

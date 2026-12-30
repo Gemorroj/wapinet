@@ -43,9 +43,9 @@ RUN set -eux; \
     chmod 644 /var/www/GeoLite2-City.mmdb /var/www/GeoLite2-ASN.mmdb
 
 RUN set -eux; \
-    mkdir -p /opt/7z2606-linux-x64; \
-    curl -fsSL -o /tmp/7z.tar.xz https://github.com/ip7z/7zip/releases/download/26.06/7z2606-linux-x64.tar.xz; \
-    tar -xJf /tmp/7z.tar.xz -C /opt/7z2606-linux-x64; \
+    mkdir -p /opt/7z2607-linux-x64; \
+    curl -fsSL -o /tmp/7z.tar.xz https://github.com/ip7z/7zip/releases/download/26.07/7z2607-linux-x64.tar.xz; \
+    tar -xJf /tmp/7z.tar.xz -C /opt/7z2607-linux-x64; \
     rm -f /tmp/7z.tar.xz
 
 WORKDIR /var/www/wapinet
@@ -59,7 +59,7 @@ RUN set -eux; \
     usermod -o -u "${LOCAL_UID}" -g "${LOCAL_GID}" www-data; \
     mkdir -p /var/www/.composer /config/caddy /data/caddy; \
     chown -R www-data:www-data /var/www/.composer /config /data; \
-    ln -s /opt/7z2606-linux-x64/7zz /usr/local/bin/7zz
+    ln -s /opt/7z2607-linux-x64/7zz /usr/local/bin/7zz
 
 COPY conf.d/ /usr/local/etc/php/conf.d/
 
