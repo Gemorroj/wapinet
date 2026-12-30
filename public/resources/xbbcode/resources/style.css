@@ -61,11 +61,20 @@
     --xbbcode-autolink-color: light-dark(#0000ff, #4493f8);
 }
 
+img.bb {
+    max-width: 100%;
+    height: auto;
+}
+
 iframe.bb {
     max-width: 100%;
+    height: auto;
 }
 
 table.bb {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
     border-collapse: collapse;
 }
 

@@ -1395,23 +1395,23 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/Gemorroj/Archive7z.git",
-                "reference": "3c20a7d8c4bb3156a185c1e184b399f521a9c56c"
+                "reference": "cf30ab925238741925a0bea67790a54f0013a247"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Gemorroj/Archive7z/zipball/3c20a7d8c4bb3156a185c1e184b399f521a9c56c",
-                "reference": "3c20a7d8c4bb3156a185c1e184b399f521a9c56c",
+                "url": "https://api.github.com/repos/Gemorroj/Archive7z/zipball/cf30ab925238741925a0bea67790a54f0013a247",
+                "reference": "cf30ab925238741925a0bea67790a54f0013a247",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
-                "symfony/polyfill-mbstring": "^1.43",
+                "symfony/polyfill-mbstring": "^1.44",
                 "symfony/process": "^7.4||^8.0"
             },
             "require-dev": {
                 "ext-mbstring": "*",
                 "friendsofphp/php-cs-fixer": "^3.95",
-                "phpstan/phpstan": "^2.3",
+                "phpstan/phpstan": "^2.4",
                 "phpunit/phpunit": "^11.5||^12.5||^13"
             },
             "suggest": {
@@ -1444,8 +1444,8 @@
                 "issues": "https://github.com/Gemorroj/Archive7z/issues",
                 "source": "https://github.com/Gemorroj/Archive7z/tree/master"
             },
-            "time": "2026-12-26T23:20:51+00:00",
-            "published-time": "2026-12-26T23:20:59+00:00"
+            "time": "2026-12-30T12:24:30+00:00",
+            "published-time": "2026-12-30T12:24:39+00:00"
         },
         {
             "name": "gemorroj/cssvalidator",
@@ -1980,12 +1980,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/Gemorroj/xBBCode.git",
-                "reference": "c74706ea1edf311fabc49fcc9606e472701d8caa"
+                "reference": "13aa91a9e678e4b97ebfa1dd0c1ff6c12ef15fab"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Gemorroj/xBBCode/zipball/c74706ea1edf311fabc49fcc9606e472701d8caa",
-                "reference": "c74706ea1edf311fabc49fcc9606e472701d8caa",
+                "url": "https://api.github.com/repos/Gemorroj/xBBCode/zipball/13aa91a9e678e4b97ebfa1dd0c1ff6c12ef15fab",
+                "reference": "13aa91a9e678e4b97ebfa1dd0c1ff6c12ef15fab",
                 "shasum": ""
             },
             "require": {
@@ -2026,8 +2026,8 @@
                 "issues": "https://github.com/Gemorroj/xBBCode/issues",
                 "source": "https://github.com/Gemorroj/xBBCode/tree/master"
             },
-            "time": "2026-12-27T09:44:55+00:00",
-            "published-time": "2026-12-27T09:45:03+00:00"
+            "time": "2026-12-30T14:05:51+00:00",
+            "published-time": "2026-12-30T14:06:01+00:00"
         },
         {
             "name": "geoip2/geoip2",

@@ -1,0 +1,1 @@
+import{Vi as h,Xr as V,mn as re,tn as et,vr as O}from"./main-UAVCNY7W.js";var c=class e{api=h(re);state=V(null);config=this.state.asReadonly();async load(){let o=this.state();if(o!==null)return o;let t=await this.api.invoke(et);return this.state.set(t),t}static ɵfac=function(t){return new(t||e)};static ɵprov=O({token:e,factory:e.ɵfac,providedIn:`root`})};export{c as t};

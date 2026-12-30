@@ -1,4 +1,19 @@
 <div class="bbcode-editor">
+    <div class="bbcode-editor__actions">
+        <button
+            tuiButton
+            type="button"
+            size="xs"
+            appearance="flat"
+            class="bbcode-editor__mode"
+            [disabled]="'edit' === mode() && !canPreview()"
+            (click)="switchMode()"
+        >
+            <tui-icon [icon]="'edit' === mode() ? '@tui.eye' : '@tui.pencil'" />
+            {{ 'edit' === mode() ? 'Предпросмотр' : 'Редактировать' }}
+        </button>
+    </div>
+
     @if (mode() === 'edit') {
         <tui-textfield>
             <label tuiLabel>{{ label() }}</label>
@@ -53,21 +68,6 @@
             <div class="bbcode-editor__preview" appCodeHighlight [innerHTML]="html()"></div>
         }
     }
-
-    <div class="bbcode-editor__actions">
-        <button
-            tuiButton
-            type="button"
-            size="s"
-            appearance="flat"
-            class="bbcode-editor__mode"
-            [disabled]="'edit' === mode() && !canPreview()"
-            (click)="switchMode()"
-        >
-            <tui-icon [icon]="'edit' === mode() ? '@tui.eye' : '@tui.pencil'" />
-            {{ 'edit' === mode() ? 'Предпросмотр' : 'Редактировать' }}
-        </button>
-    </div>
 </div>
 
 <!-- [tuiDialog] is the open input alias; a bare tuiDialog attribute would bind an empty string to it. -->

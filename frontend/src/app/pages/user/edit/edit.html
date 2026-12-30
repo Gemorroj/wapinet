@@ -10,14 +10,14 @@
     @if (loading()) {
         <tui-loader [loading]="true" />
     } @else {
-        <form tuiCardLarge="normal" appearance="floating" class="edit__form" (ngSubmit)="submit()">
+        <form tuiCardLarge="compact" appearance="floating" class="edit__form" (ngSubmit)="submit()">
             <h1 class="app-form-title">Редактирование профиля</h1>
 
             <app-user-profile-fields [value]="profile()" (valueChange)="profile.set($event)" />
 
-            <div class="app-actions">
-                <button tuiButton type="submit" size="s" [disabled]="saving()">Сохранить</button>
+            <div class="app-form-actions">
                 <a tuiButton size="s" appearance="flat" [routerLink]="['/user/profile', username()]">Отмена</a>
+                <button tuiButton type="submit" size="s" [disabled]="saving()">Сохранить</button>
             </div>
         </form>
     }

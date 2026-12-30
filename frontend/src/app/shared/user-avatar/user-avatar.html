@@ -1,4 +1,4 @@
-<div class="user-avatar">
+<div class="user-avatar" [attr.data-size]="size()">
     <div tuiAvatar [size]="size()">
         <img [src]="avatarUrl()" [alt]="alt()" loading="lazy" />
     </div>

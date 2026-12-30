@@ -3,7 +3,7 @@ import { Component, DestroyRef, OnDestroy, OnInit, computed, inject, signal } fr
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiCell, TuiIcon, TuiInput, TuiLoader, TuiNotificationDirective, TuiTitle } from '@taiga-ui/core';
+import { TuiButton, TuiCell, TuiIcon, TuiLoader, TuiNotificationDirective, TuiTitle } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit/components/badge';
 import { TuiChip } from '@taiga-ui/kit/components/chip';
 import { TuiCardLarge } from '@taiga-ui/layout';
@@ -22,6 +22,7 @@ import { ArchiveEntryView, ArchiveList } from '../../../shared/archive-list/arch
 import { Breadcrumb, Breadcrumbs } from '../../../shared/breadcrumbs/breadcrumbs';
 import { CodeHighlightDirective } from '../../../shared/code-highlight/code-highlight.directive';
 import { InfoHint } from '../../../shared/info-hint/info-hint';
+import { PasswordInput } from '../../../shared/password-input/password-input';
 import { RelativeDatePipe } from '../../../shared/relative-date/relative-date.pipe';
 import { VkComments } from '../../../shared/vk-comments/vk-comments';
 import { FilePermissions } from './file-permissions/file-permissions';
@@ -58,6 +59,7 @@ const CONVERSION_POLL_ATTEMPTS = 60;
         CodeHighlightDirective,
         FilePermissions,
         InfoHint,
+        PasswordInput,
         RelativeDatePipe,
         FormsModule,
         RouterLink,
@@ -67,7 +69,6 @@ const CONVERSION_POLL_ATTEMPTS = 60;
         TuiCell,
         TuiChip,
         TuiIcon,
-        TuiInput,
         TuiLoader,
         TuiNotificationDirective,
         TuiTitle,

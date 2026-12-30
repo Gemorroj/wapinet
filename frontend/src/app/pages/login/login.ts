@@ -6,9 +6,10 @@ import { TuiCardLarge } from '@taiga-ui/layout';
 
 import { Auth } from '../../core/auth/auth';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
+import { PasswordInput } from '../../shared/password-input/password-input';
 
 @Component({
-    imports: [Breadcrumbs, FormsModule, TuiButton, TuiCardLarge, TuiInput, TuiNotificationDirective],
+    imports: [Breadcrumbs, FormsModule, PasswordInput, TuiButton, TuiCardLarge, TuiInput, TuiNotificationDirective],
     selector: 'app-login',
     styleUrl: './login.css',
     templateUrl: './login.html',

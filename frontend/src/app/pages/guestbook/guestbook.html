@@ -10,7 +10,7 @@
         <div tuiNotification appearance="positive">{{ notice() }}</div>
     }
 
-    <form tuiCardLarge="normal" appearance="floating" (ngSubmit)="submit()" (focusin)="captchaActive.set(true)">
+    <form tuiCardLarge="compact" appearance="floating" (ngSubmit)="submit()" (focusin)="captchaActive.set(true)">
         <app-bbcode-editor
             label="Сообщение"
             name="message"
@@ -32,142 +32,144 @@
             }
         }
 
-        <div class="app-actions">
+        <div class="app-form-actions">
             <button tuiButton type="submit" size="s" [disabled]="sending()">Отправить</button>
         </div>
     </form>
 
-    @if (!loading()) {
-        <p class="guestbook__summary">Сообщений: {{ total() }}</p>
-    }
+    <div class="guestbook__messages">
+        @if (!loading()) {
+            <p class="guestbook__summary">Сообщений: {{ total() }}</p>
+        }
 
-    @if (loading()) {
-        <tui-loader [loading]="true" />
-    }
+        @if (loading()) {
+            <tui-loader [loading]="true" />
+        }
 
-    <div class="guestbook__list">
-        @for (item of items(); track item.id) {
-            <article class="app-comment">
-                <header class="app-comment__head">
-                    <app-user-avatar size="m" [avatarUrl]="item.avatarUrl" [alt]="item.user?.username ?? 'Anonymous'" [isOnline]="item.isOnline" />
+        <div class="guestbook__list">
+            @for (item of items(); track item.id) {
+                <article class="app-comment">
+                    <header class="app-comment__head">
+                        <app-user-avatar size="xs" [avatarUrl]="item.avatarUrl" [alt]="item.user?.username ?? 'Anonymous'" [isOnline]="item.isOnline" />
 
-                    @if (item.user; as user) {
-                        <a class="app-comment__author" [routerLink]="['/user/profile', user.username]">{{ user.username }}</a>
-                    } @else {
-                        <button
-                            type="button"
-                            class="guestbook__anonymous"
-                            [attr.aria-expanded]="openAnonymous() === item.id"
-                            (click)="toggleAnonymous(item.id)"
-                        >
-                            <span>Анонимно</span>
-                            @if (item.countryCode) {
-                                <img
-                                    class="guestbook__flag"
-                                    [src]="flagUrl(item.countryCode)"
-                                    [alt]="item.countryName ?? ''"
-                                    [title]="item.countryName ?? ''"
-                                    loading="lazy"
-                                />
-                            }
-                        </button>
-                    }
-
-                    <span class="app-comment__meta">{{ item.createdAt | relativeDate }}</span>
-
-                    <button type="button" class="guestbook__reply" (click)="reply(item)">Ответить</button>
-
-                    @if (auth.isAdmin() && editingId() !== item.id) {
-                        <span class="guestbook__admin-actions">
-                            <button tuiButton type="button" size="s" appearance="flat" aria-label="Изменить" title="Изменить" (click)="startEdit(item)">
-                                <tui-icon icon="@tui.pencil" />
+                        @if (item.user; as user) {
+                            <a class="app-comment__author" [routerLink]="['/user/profile', user.username]">{{ user.username }}</a>
+                        } @else {
+                            <button
+                                type="button"
+                                class="guestbook__anonymous"
+                                [attr.aria-expanded]="openAnonymous() === item.id"
+                                (click)="toggleAnonymous(item.id)"
+                            >
+                                <span>Анонимно</span>
+                                @if (item.countryCode) {
+                                    <img
+                                        class="guestbook__flag"
+                                        [src]="flagUrl(item.countryCode)"
+                                        [alt]="item.countryName ?? ''"
+                                        [title]="item.countryName ?? ''"
+                                        loading="lazy"
+                                    />
+                                }
                             </button>
-                            @if (pendingDelete() === item.id) {
-                                <button tuiButton type="button" size="s" appearance="primary-destructive" (click)="deleteMessage(item.id)">Удалить</button>
-                                <button tuiButton type="button" size="s" appearance="secondary" (click)="pendingDelete.set(null)">Отмена</button>
-                            } @else {
-                                <button
-                                    tuiButton
-                                    type="button"
-                                    size="s"
-                                    appearance="flat-destructive"
-                                    aria-label="Удалить"
-                                    title="Удалить"
-                                    (click)="pendingDelete.set(item.id)"
-                                >
-                                    <tui-icon icon="@tui.trash" />
-                                </button>
-                            }
-                        </span>
-                    }
-                </header>
+                        }
 
-                <div class="app-comment__body">
-                    @if (!item.user && openAnonymous() === item.id) {
-                        <dl class="app-meta guestbook__anonymous-info">
-                            @if (item.ip) {
-                                <dt>IP</dt>
-                                <dd>
-                                    <a [routerLink]="['/whois']" [queryParams]="{ query: item.ip, protocol: 'auto' }">{{ item.ip }}</a>
-                                </dd>
-                            }
-                            @if (item.browser) {
-                                <dt>Браузер</dt>
-                                <dd>{{ item.browser }}</dd>
-                            }
-                            @if (loadingInsight() === item.id) {
-                                <dt>Сеть</dt>
-                                <dd>Определяем…</dd>
-                            } @else if (insights()[item.id]; as insight) {
-                                @if (insight.kind || insight.reputation?.torExit || insight.reputation?.appears) {
-                                    <dt>Сеть</dt>
-                                    <dd><app-ip-badges [insight]="insight" [colored]="true" /></dd>
+                        <span class="app-comment__meta">{{ item.createdAt | relativeDate }}</span>
+
+                        <button type="button" class="guestbook__reply" (click)="reply(item)">Ответить</button>
+
+                        @if (auth.isAdmin() && editingId() !== item.id) {
+                            <span class="guestbook__admin-actions">
+                                <button tuiButton type="button" size="xs" appearance="flat" aria-label="Изменить" title="Изменить" (click)="startEdit(item)">
+                                    <tui-icon icon="@tui.pencil" />
+                                </button>
+                                @if (pendingDelete() === item.id) {
+                                    <button tuiButton type="button" size="xs" appearance="primary-destructive" (click)="deleteMessage(item.id)">Удалить</button>
+                                    <button tuiButton type="button" size="xs" appearance="secondary" (click)="pendingDelete.set(null)">Отмена</button>
+                                } @else {
+                                    <button
+                                        tuiButton
+                                        type="button"
+                                        size="xs"
+                                        appearance="flat-destructive"
+                                        aria-label="Удалить"
+                                        title="Удалить"
+                                        (click)="pendingDelete.set(item.id)"
+                                    >
+                                        <tui-icon icon="@tui.trash" />
+                                    </button>
                                 }
-                                @if (insight.organization) {
-                                    <dt>Оператор</dt>
-                                    <dd>{{ insight.organization }}</dd>
-                                }
-                                @if (insight.asn) {
-                                    <dt>ASN</dt>
-                                    <dd>{{ insight.asn }}</dd>
-                                }
-                                @if (insight.ptr) {
-                                    <dt>PTR</dt>
+                            </span>
+                        }
+                    </header>
+
+                    <div class="app-comment__body">
+                        @if (!item.user && openAnonymous() === item.id) {
+                            <dl class="app-meta guestbook__anonymous-info">
+                                @if (item.ip) {
+                                    <dt>IP</dt>
                                     <dd>
-                                        <a [routerLink]="['/whois']" [queryParams]="{ query: insight.ptr, protocol: 'auto' }">{{ insight.ptr }}</a>
+                                        <a [routerLink]="['/whois']" [queryParams]="{ query: item.ip, protocol: 'auto' }">{{ item.ip }}</a>
                                     </dd>
                                 }
-                            }
-                        </dl>
-                    }
+                                @if (item.browser) {
+                                    <dt>Браузер</dt>
+                                    <dd>{{ item.browser }}</dd>
+                                }
+                                @if (loadingInsight() === item.id) {
+                                    <dt>Сеть</dt>
+                                    <dd>Определяем…</dd>
+                                } @else if (insights()[item.id]; as insight) {
+                                    @if (insight.kind || insight.reputation?.torExit || insight.reputation?.appears) {
+                                        <dt>Сеть</dt>
+                                        <dd><app-ip-badges [insight]="insight" [colored]="true" /></dd>
+                                    }
+                                    @if (insight.organization) {
+                                        <dt>Оператор</dt>
+                                        <dd>{{ insight.organization }}</dd>
+                                    }
+                                    @if (insight.asn) {
+                                        <dt>ASN</dt>
+                                        <dd>{{ insight.asn }}</dd>
+                                    }
+                                    @if (insight.ptr) {
+                                        <dt>PTR</dt>
+                                        <dd>
+                                            <a [routerLink]="['/whois']" [queryParams]="{ query: insight.ptr, protocol: 'auto' }">{{ insight.ptr }}</a>
+                                        </dd>
+                                    }
+                                }
+                            </dl>
+                        }
 
-                    @if (auth.isAdmin() && editingId() === item.id) {
-                        <div class="guestbook__edit">
-                            <app-bbcode-editor
-                                label="Сообщение"
-                                name="editMessage"
-                                [rows]="3"
-                                [maxRows]="12"
-                                [limit]="5000"
-                                [value]="editMessage()"
-                                (valueChange)="editMessage.set($event)"
-                            />
-                            <div class="app-actions">
-                                <button tuiButton type="button" size="s" [disabled]="savingEdit()" (click)="saveEdit(item.id)">Сохранить</button>
-                                <button tuiButton type="button" size="s" appearance="flat" (click)="cancelEdit()">Отмена</button>
+                        @if (auth.isAdmin() && editingId() === item.id) {
+                            <div class="guestbook__edit">
+                                <app-bbcode-editor
+                                    label="Сообщение"
+                                    name="editMessage"
+                                    [rows]="3"
+                                    [maxRows]="12"
+                                    [limit]="5000"
+                                    [value]="editMessage()"
+                                    (valueChange)="editMessage.set($event)"
+                                />
+                                <div class="app-form-actions">
+                                    <button tuiButton type="button" size="s" appearance="flat" (click)="cancelEdit()">Отмена</button>
+                                    <button tuiButton type="button" size="s" [disabled]="savingEdit()" (click)="saveEdit(item.id)">Сохранить</button>
+                                </div>
                             </div>
-                        </div>
-                    } @else {
-                        <div class="guestbook__text" appCodeHighlight [innerHTML]="item.messageHtml"></div>
-                    }
-                </div>
-            </article>
-        } @empty {
-            @if (!loading()) {
-                <div tuiNotification>Сообщений нет.</div>
+                        } @else {
+                            <div class="guestbook__text" appCodeHighlight [innerHTML]="item.messageHtml"></div>
+                        }
+                    </div>
+                </article>
+            } @empty {
+                @if (!loading()) {
+                    <div tuiNotification>Сообщений нет.</div>
+                }
             }
-        }
-    </div>
+        </div>
 
-    <app-pagination [total]="total()" [perPage]="perPage()" [page]="page()" (pageChange)="goToPage($event)" />
+        <app-pagination [total]="total()" [perPage]="perPage()" [page]="page()" (pageChange)="goToPage($event)" />
+    </div>
 </section>

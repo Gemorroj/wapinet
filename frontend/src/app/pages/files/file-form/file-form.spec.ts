@@ -67,6 +67,7 @@ describe('FileForm', () => {
 
     beforeEach(async () => {
         show.mockClear();
+        show.mockResolvedValue(file);
         tagList.mockClear();
         load.mockClear();
         route.snapshot.paramMap = convertToParamMap({});
@@ -96,6 +97,7 @@ describe('FileForm', () => {
 
         expect(fixture.nativeElement.textContent).toContain('Описание');
         expect(fixture.nativeElement.querySelector('form')).not.toBeNull();
+        expect(fixture.nativeElement.querySelector('input[name="removePassword"]')).toBeNull();
         expect(show).not.toHaveBeenCalled();
 
         fixture.destroy();
@@ -116,6 +118,44 @@ describe('FileForm', () => {
         expect(text).toContain('cover-demo.mp3');
         expect((fixture.nativeElement.querySelector('textarea[name="description"]') as HTMLTextAreaElement).value).toBe('Демо: аудио с обложкой');
         expect(fixture.nativeElement.querySelectorAll('tui-input-chip').length).toBe(2);
+
+        fixture.destroy();
+    });
+
+    it('toggles password visibility and clears the password when removal is selected', async () => {
+        route.snapshot.paramMap = convertToParamMap({ id: '5' });
+        show.mockResolvedValueOnce({ ...file, hasPassword: true });
+
+        const fixture = TestBed.createComponent(FileForm);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const password = fixture.nativeElement.querySelector('input[name="password"]') as HTMLInputElement;
+        const toggle = fixture.nativeElement.querySelector('button[aria-label="Показать пароль"]') as HTMLButtonElement;
+        const remove = fixture.nativeElement.querySelector('input[name="removePassword"]') as HTMLInputElement;
+
+        expect(password.type).toBe('password');
+        expect(remove).not.toBeNull();
+
+        toggle.click();
+        fixture.detectChanges();
+
+        expect(password.type).toBe('text');
+
+        password.value = 'secret';
+        password.dispatchEvent(new Event('input'));
+        await fixture.whenStable();
+
+        remove.checked = true;
+        remove.dispatchEvent(new Event('change'));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(password.disabled).toBe(true);
+        expect(password.value).toBe('');
+        expect(fixture.nativeElement.querySelector('button[aria-label="Скрыть пароль"]')).toBeNull();
 
         fixture.destroy();
     });

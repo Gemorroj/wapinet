@@ -14,14 +14,14 @@
         <div tuiNotification appearance="negative">{{ error() }}</div>
     }
 
-    <section tuiCardLarge="normal" appearance="floating">
+    <section tuiCardLarge="compact" appearance="floating">
         <h2 tuiTitle="m">Браузер</h2>
         <p class="app-hint">Источник: JavaScript API — <code>navigator</code>, <code>screen</code>, <code>window</code>, WebGL.</p>
 
         <ng-container *ngTemplateOutlet="metaRows; context: { $implicit: client() }" />
     </section>
 
-    <section tuiCardLarge="normal" appearance="floating">
+    <section tuiCardLarge="compact" appearance="floating">
         <h2 tuiTitle="m">Возможности платформы</h2>
         <p class="app-hint">
             Источник: наличие API в <code>window</code> и <code>navigator</code>. Часть возможностей работает только по HTTPS и после разрешения пользователя.
@@ -30,7 +30,7 @@
         <ng-container *ngTemplateOutlet="metaRows; context: { $implicit: capabilities }" />
     </section>
 
-    <section tuiCardLarge="normal" appearance="floating">
+    <section tuiCardLarge="compact" appearance="floating">
         <h2 tuiTitle="m">Canvas-отпечаток</h2>
         <p class="app-hint">Источник: отрисовка тестового изображения через Canvas API.</p>
 
@@ -53,7 +53,7 @@
         }
     </section>
 
-    <section tuiCardLarge="normal" appearance="floating">
+    <section tuiCardLarge="compact" appearance="floating">
         <h2 tuiTitle="m">Аудио-отпечаток</h2>
         <p class="app-hint">Источник: рендеринг тестового сигнала через OfflineAudioContext.</p>
 
@@ -82,7 +82,7 @@
         }
     </section>
 
-    <section tuiCardLarge="normal" appearance="floating">
+    <section tuiCardLarge="compact" appearance="floating">
         <h2 tuiTitle="m">Медиа и кодеки</h2>
         <p class="app-hint">
             Источник: <code>canPlayType</code>, MediaSource Extensions и Encrypted Media Extensions. «Возможно» — браузер не уверен, что воспроизведёт поток.
@@ -112,7 +112,7 @@
         }
     </section>
 
-    <section tuiCardLarge="normal" appearance="floating">
+    <section tuiCardLarge="compact" appearance="floating">
         <h2 tuiTitle="m">WebRTC</h2>
         <p class="app-hint">Источник: ICE-кандидаты браузера через STUN.</p>
 
@@ -151,7 +151,7 @@
         }
     </section>
 
-    <section tuiCardLarge="normal" appearance="floating">
+    <section tuiCardLarge="compact" appearance="floating">
         <h2 tuiTitle="m">Соединение</h2>
         <p class="app-hint">Источник: HTTP-запрос, который сервер получил от вашего клиента.</p>
 
@@ -179,7 +179,7 @@
         }
     </section>
 
-    <section tuiCardLarge="normal" appearance="floating">
+    <section tuiCardLarge="compact" appearance="floating">
         <h2 tuiTitle="m">Геолокация по IP</h2>
         <p class="app-hint">{{ geoSource() }}</p>
 
@@ -207,13 +207,13 @@
     @if (server()?.insight; as insight) {
         <app-ip-insight [insight]="insight" [showGeo]="false" />
     } @else if (server()) {
-        <section tuiCardLarge="normal" appearance="floating">
+        <section tuiCardLarge="compact" appearance="floating">
             <h2 tuiTitle="m">Сеть и репутация</h2>
             <p class="browser-info__empty">Данные о провайдере и типе сети недоступны.</p>
         </section>
     }
 
-    <section tuiCardLarge="normal" appearance="floating">
+    <section tuiCardLarge="compact" appearance="floating">
         <h2 tuiTitle="m">Признаки VPN и прокси</h2>
         <p class="app-hint">Источник: MaxMind City, StopForumSpam и заголовки запроса.</p>
 
@@ -231,7 +231,7 @@
         }
     </section>
 
-    <section tuiCardLarge="normal" appearance="floating">
+    <section tuiCardLarge="compact" appearance="floating">
         <h2 tuiTitle="m">Разрешения</h2>
         <p class="app-hint">
             Источник: Permissions API. Состояние читается без запроса к пользователю; «не поддерживается» означает, что браузер не знает такое разрешение.

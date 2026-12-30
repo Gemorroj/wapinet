@@ -7,7 +7,7 @@
     }
 
     @if ('menu' === mode()) {
-        <div tuiCardLarge="normal" appearance="floating">
+        <div tuiCardLarge="compact" appearance="floating">
             <h2 class="app-form-title">Архиватор</h2>
 
             <div class="archiver__choice">
@@ -31,7 +31,7 @@
     }
 
     @if ('create' === mode() || 'extract' === mode()) {
-        <form tuiCardLarge="normal" appearance="floating" (ngSubmit)="submit()">
+        <form tuiCardLarge="compact" appearance="floating" (ngSubmit)="submit()">
             <h2 class="app-form-title">{{ 'create' === mode() ? 'Создать архив' : 'Распаковать архив' }}</h2>
             <p class="app-hint">
                 {{
@@ -57,11 +57,11 @@
                 </p>
             }
 
-            <div class="app-actions">
+            <div class="app-form-actions">
+                <a tuiButton size="s" appearance="flat" routerLink="/archiver">Отмена</a>
                 <button tuiButton size="s" type="submit" [disabled]="submitting()">
                     {{ submitting() ? 'Загружаем…' : 'create' === mode() ? 'Создать' : 'Распаковать' }}
                 </button>
-                <a tuiButton size="s" appearance="flat" routerLink="/archiver">Отмена</a>
             </div>
         </form>
     }
@@ -70,7 +70,7 @@
         @if (loading()) {
             <tui-loader [loading]="true" />
         } @else if (archive(); as item) {
-            <div tuiCardLarge="normal" appearance="floating">
+            <div tuiCardLarge="compact" appearance="floating">
                 <div class="archiver__head">
                     <div class="archiver__title">
                         <h2 class="app-form-title">Архив</h2>
@@ -133,7 +133,7 @@
                 }
             </div>
 
-            <form tuiCardLarge="normal" appearance="floating" (ngSubmit)="add()">
+            <form tuiCardLarge="compact" appearance="floating" (ngSubmit)="add()">
                 <h2 class="app-form-title">Добавить файлы</h2>
                 <p class="app-hint">Можно выбрать несколько файлов. Файл с тем же именем заменит существующий.</p>
 
@@ -146,15 +146,15 @@
                     (urlChange)="sourceUrl.set($event)"
                 />
 
-                <div class="app-actions">
+                <div class="app-form-actions">
+                    <a tuiButton size="s" appearance="flat" routerLink="/archiver">Вернуться к архиватору</a>
                     <button tuiButton size="s" type="submit" [disabled]="submitting()">
                         {{ submitting() ? 'Загружаем…' : 'Добавить' }}
                     </button>
-                    <a tuiButton size="s" appearance="flat" routerLink="/archiver">Вернуться к архиватору</a>
                 </div>
             </form>
         } @else {
-            <div tuiCardLarge="normal" appearance="floating">
+            <div tuiCardLarge="compact" appearance="floating">
                 <h2 class="app-form-title">Архив не найден</h2>
                 <p class="app-hint">Возможно, ссылка устарела или срок хранения архива истёк.</p>
                 <div class="app-actions">

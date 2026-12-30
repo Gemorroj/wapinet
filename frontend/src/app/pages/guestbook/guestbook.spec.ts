@@ -101,6 +101,18 @@ describe('Guestbook', () => {
         fixture.destroy();
     });
 
+    it('renders compact comment avatars', async () => {
+        const fixture = TestBed.createComponent(Guestbook);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelectorAll('.app-comment')).toHaveLength(2);
+        expect(fixture.nativeElement.querySelector('[tuiAvatar]').getAttribute('data-size')).toBe('xs');
+
+        fixture.destroy();
+    });
+
     it('sends a message', async () => {
         const fixture = TestBed.createComponent(Guestbook);
 

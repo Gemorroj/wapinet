@@ -9,7 +9,7 @@
     </tui-tabs>
 
     @if (tabIndex() === 0) {
-        <div tuiCardLarge="normal" appearance="floating">
+        <div tuiCardLarge="compact" appearance="floating">
             <h2 class="app-form-title">Хэши</h2>
 
             <div class="hash__modes">
@@ -41,8 +41,8 @@
             <p class="app-hint">Для проверки файлов берите SHA-256. MD5 и SHA-1 — только чтобы сверить старые контрольные суммы.</p>
 
             @if (mode() === 'file' && url()) {
-                <div>
-                    <button tuiButton type="button" size="m" [disabled]="loading()" (click)="hashUrl()">Посчитать хэш</button>
+                <div class="app-form-actions">
+                    <button tuiButton type="button" size="s" [disabled]="loading()" (click)="hashUrl()">Посчитать хэш</button>
                 </div>
             }
 
@@ -52,11 +52,11 @@
         </div>
 
         @if (loading()) {
-            <div tuiCardLarge="normal" appearance="floating">
+            <div tuiCardLarge="compact" appearance="floating">
                 <tui-loader [loading]="true" />
             </div>
         } @else if (results().length) {
-            <div tuiCardLarge="normal" appearance="floating">
+            <div tuiCardLarge="compact" appearance="floating">
                 <h2 tuiTitle="m">Результат</h2>
 
                 <div class="hash__results">

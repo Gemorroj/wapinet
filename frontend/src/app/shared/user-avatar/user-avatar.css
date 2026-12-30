@@ -12,3 +12,10 @@
     inset-block-end: 0;
     inset-inline-end: 0;
 }
+
+.user-avatar[data-size='xs'] > .online-badge {
+    inline-size: 0.5rem;
+    min-inline-size: 0.5rem;
+    block-size: 0.5rem;
+    min-block-size: 0.5rem;
+}

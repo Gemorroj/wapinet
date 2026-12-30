@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiCheckbox, TuiDropdown, TuiInput, TuiLoader, TuiNotificationDirective, TuiTextfield, TuiTitle } from '@taiga-ui/core';
+import { TuiButton, TuiCheckbox, TuiDropdown, TuiLoader, TuiNotificationDirective, TuiTitle } from '@taiga-ui/core';
 import { TuiDataListWrapper } from '@taiga-ui/kit/components/data-list-wrapper';
 import { TuiInputChip } from '@taiga-ui/kit/components/input-chip';
 import { TuiCardLarge } from '@taiga-ui/layout';
@@ -17,6 +17,7 @@ import { Breadcrumb, Breadcrumbs } from '../../../shared/breadcrumbs/breadcrumbs
 import { BbcodeEditor } from '../../../shared/bbcode-editor/bbcode-editor';
 import { Captcha } from '../../../shared/captcha/captcha';
 import { FileSource } from '../../../shared/file-source/file-source';
+import { PasswordInput } from '../../../shared/password-input/password-input';
 
 @Component({
     imports: [
@@ -25,17 +26,16 @@ import { FileSource } from '../../../shared/file-source/file-source';
         Captcha,
         FileSource,
         FormsModule,
+        PasswordInput,
         RouterLink,
         TuiButton,
         TuiCardLarge,
         TuiCheckbox,
         TuiDataListWrapper,
         TuiDropdown,
-        TuiInput,
         TuiInputChip,
         TuiLoader,
         TuiNotificationDirective,
-        TuiTextfield,
         TuiTitle,
     ],
     selector: 'app-file-form',
@@ -211,6 +211,14 @@ export class FileForm implements OnInit {
         const id = this.fileId();
 
         await this.router.navigate(null !== id ? ['/files', id] : ['/files']);
+    }
+
+    protected setRemovePassword(remove: boolean): void {
+        this.removePassword.set(remove);
+
+        if (remove) {
+            this.password.set('');
+        }
     }
 
     protected setTags(tags: string[]): void {

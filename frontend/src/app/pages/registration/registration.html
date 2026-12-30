@@ -5,7 +5,7 @@
         <div tuiNotification appearance="negative">{{ error() }}</div>
     }
 
-    <form tuiCardLarge="normal" appearance="floating" class="registration__form" (ngSubmit)="submit()" (focusin)="captchaActive.set(true)">
+    <form tuiCardLarge="compact" appearance="floating" class="registration__form" (ngSubmit)="submit()" (focusin)="captchaActive.set(true)">
         <h1 class="app-form-title">Регистрация</h1>
 
         <tui-textfield>
@@ -18,32 +18,35 @@
             <input tuiInput type="email" name="email" autocomplete="email" maxlength="180" [(ngModel)]="email" required />
         </tui-textfield>
 
-        <tui-textfield>
-            <label tuiLabel>Пароль</label>
-            <input tuiInput type="password" name="password" autocomplete="new-password" maxlength="4096" minlength="6" [(ngModel)]="password" required />
-        </tui-textfield>
+        <app-password-input
+            label="Пароль"
+            name="password"
+            autocomplete="new-password"
+            [maxlength]="4096"
+            [minlength]="6"
+            [required]="true"
+            [value]="password"
+            (valueChange)="password = $event"
+        />
 
-        <tui-textfield>
-            <label tuiLabel>Пароль ещё раз</label>
-            <input
-                tuiInput
-                type="password"
-                name="passwordRepeat"
-                autocomplete="new-password"
-                maxlength="4096"
-                minlength="6"
-                [(ngModel)]="passwordRepeat"
-                required
-            />
-        </tui-textfield>
+        <app-password-input
+            label="Пароль ещё раз"
+            name="passwordRepeat"
+            autocomplete="new-password"
+            [maxlength]="4096"
+            [minlength]="6"
+            [required]="true"
+            [value]="passwordRepeat"
+            (valueChange)="passwordRepeat = $event"
+        />
 
         @if (appConfig.config()?.captcha?.enabled && captchaActive()) {
             <app-captcha [siteKey]="appConfig.config()?.captcha?.siteKey ?? ''" (token)="captchaToken.set($event)" (failed)="onCaptchaFailed()" />
         }
 
-        <div class="app-actions">
-            <button tuiButton type="submit" size="s" [disabled]="loading()">Зарегистрироваться</button>
+        <div class="app-form-actions">
             <a tuiButton size="s" appearance="flat" routerLink="/login">Уже есть аккаунт</a>
+            <button tuiButton type="submit" size="s" [disabled]="loading()">Зарегистрироваться</button>
         </div>
     </form>
 </section>

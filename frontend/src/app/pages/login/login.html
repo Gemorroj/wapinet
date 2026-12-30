@@ -9,7 +9,7 @@
         <div tuiNotification appearance="negative">{{ error() }}</div>
     }
 
-    <form tuiCardLarge="normal" appearance="floating" (ngSubmit)="submit()">
+    <form tuiCardLarge="compact" appearance="floating" (ngSubmit)="submit()">
         <h1 class="app-form-title">Вход</h1>
 
         <tui-textfield>
@@ -17,11 +17,18 @@
             <input tuiInput name="username" autocomplete="username" maxlength="180" [(ngModel)]="username" required />
         </tui-textfield>
 
-        <tui-textfield>
-            <label tuiLabel>Пароль</label>
-            <input tuiInput type="password" name="password" autocomplete="current-password" maxlength="4096" [(ngModel)]="password" required />
-        </tui-textfield>
+        <app-password-input
+            label="Пароль"
+            name="password"
+            autocomplete="current-password"
+            [maxlength]="4096"
+            [required]="true"
+            [value]="password"
+            (valueChange)="password = $event"
+        />
 
-        <button tuiButton type="submit" size="s" [disabled]="loading()">Войти</button>
+        <div class="app-form-actions">
+            <button tuiButton type="submit" size="s" [disabled]="loading()">Войти</button>
+        </div>
     </form>
 </section>

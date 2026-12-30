@@ -10,7 +10,7 @@
     }
 
     @if (currentFile(); as current) {
-        <section tuiCardLarge="normal" appearance="floating" class="file-form__current">
+        <section tuiCardLarge="compact" appearance="floating" class="file-form__current">
             <h2 tuiTitle="m">Текущий файл</h2>
 
             <div class="file-form__current-file">
@@ -33,7 +33,7 @@
     }
 
     @if (!editing() || currentFile()?.canEdit) {
-        <form tuiCardLarge="normal" appearance="floating" (ngSubmit)="save()" (focusin)="captchaActive.set(true)">
+        <form tuiCardLarge="compact" appearance="floating" (ngSubmit)="save()" (focusin)="captchaActive.set(true)">
             <h1 class="app-form-title">{{ editing() ? 'Редактирование файла' : 'Загрузка файла' }}</h1>
 
             <app-file-source
@@ -47,39 +47,49 @@
             <app-bbcode-editor label="Описание" name="description" [limit]="5000" [value]="description()" (valueChange)="description.set($event)" />
 
             <div class="file-form__row">
-                <tui-textfield multi>
-                    <label tuiLabel>Теги</label>
-                    <input
-                        tuiInputChip
-                        name="tags"
-                        maxlength="255"
-                        [unique]="true"
-                        [ngModel]="tags()"
-                        (ngModelChange)="setTags($event)"
-                        (input)="onTagInput($event)"
-                    />
-                    @if (suggestions().length) {
-                        <tui-data-list-wrapper *tuiDropdown [items]="suggestions()" />
-                    }
-                    <tui-input-chip *tuiItem="let item" />
-                </tui-textfield>
+                <div class="file-form__field">
+                    <tui-textfield multi>
+                        <label tuiLabel>Теги</label>
+                        <input
+                            tuiInputChip
+                            name="tags"
+                            maxlength="255"
+                            placeholder="Например: музыка, обложка"
+                            [unique]="true"
+                            [ngModel]="tags()"
+                            (ngModelChange)="setTags($event)"
+                            (input)="onTagInput($event)"
+                        />
+                        @if (suggestions().length) {
+                            <tui-data-list-wrapper *tuiDropdown [items]="suggestions()" />
+                        }
+                        <tui-input-chip *tuiItem="let item" />
+                    </tui-textfield>
 
-                <tui-textfield>
-                    <label tuiLabel>Пароль (необязательно)</label>
-                    <input tuiInput type="password" name="password" maxlength="100" [ngModel]="password()" (ngModelChange)="password.set($event)" />
-                    @if (editing()) {
-                        <label class="file-form__password-clear" title="Удалить пароль">
-                            <input
-                                tuiCheckbox
-                                type="checkbox"
-                                name="removePassword"
-                                [ngModel]="removePassword()"
-                                (ngModelChange)="removePassword.set($event)"
-                            />
-                            Удалить
+                    <p class="app-hint">Введите тег и нажмите Enter или запятую.</p>
+                </div>
+
+                <div class="file-form__field">
+                    <app-password-input
+                        label="Пароль"
+                        name="password"
+                        autocomplete="new-password"
+                        [maxlength]="100"
+                        [disabled]="removePassword()"
+                        [value]="password()"
+                        (valueChange)="password.set($event)"
+                    />
+
+                    @if (editing() && currentFile()?.hasPassword) {
+                        <p class="app-hint">Оставьте пустым, чтобы не менять пароль.</p>
+                        <label class="file-form__option">
+                            <input tuiCheckbox type="checkbox" name="removePassword" [ngModel]="removePassword()" (ngModelChange)="setRemovePassword($event)" />
+                            Удалить пароль
                         </label>
+                    } @else {
+                        <p class="app-hint">Оставьте пустым, если пароль не нужен.</p>
                     }
-                </tui-textfield>
+                </div>
             </div>
 
             @if (!auth.authenticated()) {
@@ -94,11 +104,11 @@
                 }
             }
 
-            <div class="app-actions">
+            <div class="app-form-actions">
+                <button tuiButton type="button" size="s" appearance="flat" (click)="cancel()">Отмена</button>
                 <button tuiButton type="submit" size="s" [disabled]="saving()">
                     {{ saving() ? 'Сохраняем…' : editing() ? 'Сохранить' : 'Загрузить' }}
                 </button>
-                <button tuiButton type="button" size="s" appearance="flat" (click)="cancel()">Отмена</button>
             </div>
         </form>
     }

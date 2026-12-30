@@ -10,20 +10,27 @@
     }
 
     @if (passwordRequired()) {
-        <form tuiCardLarge="normal" appearance="floating" (ngSubmit)="unlock()">
+        <form tuiCardLarge="compact" appearance="floating" (ngSubmit)="unlock()">
             <h2 tuiTitle>Файл защищён паролем</h2>
 
-            <tui-textfield>
-                <label tuiLabel>Пароль</label>
-                <input tuiInput type="password" name="password" maxlength="100" [ngModel]="password()" (ngModelChange)="password.set($event)" />
-            </tui-textfield>
+            <app-password-input
+                label="Пароль"
+                name="password"
+                autocomplete="current-password"
+                [maxlength]="100"
+                [required]="true"
+                [value]="password()"
+                (valueChange)="password.set($event)"
+            />
 
-            <button tuiButton type="submit" size="s" [disabled]="unlocking()">Открыть</button>
+            <div class="app-form-actions">
+                <button tuiButton type="submit" size="s" [disabled]="unlocking()">Открыть</button>
+            </div>
         </form>
     }
 
     @if (file(); as item) {
-        <article tuiCardLarge="normal" appearance="floating" class="file-detail__card" [class.file-detail__card_no-preview]="!hasPreview(item)">
+        <article tuiCardLarge="compact" appearance="floating" class="file-detail__card" [class.file-detail__card_no-preview]="!hasPreview(item)">
             @if (hasPreview(item)) {
                 <div class="file-detail__preview">
                     @if (isImage(item)) {
@@ -241,7 +248,7 @@
         </article>
 
         @if (item.category === 'playlist') {
-            <section tuiCardLarge="normal" appearance="floating">
+            <section tuiCardLarge="compact" appearance="floating">
                 <div class="app-section-head">
                     <h2 tuiTitle="m">Содержимое плейлиста</h2>
                     @if (item.content.playlist.length) {
@@ -269,7 +276,7 @@
         }
 
         @if (item.category === 'torrent') {
-            <section tuiCardLarge="normal" appearance="floating">
+            <section tuiCardLarge="compact" appearance="floating">
                 <div class="app-section-head">
                     <h2 tuiTitle="m">Содержимое торрента</h2>
                     @if (item.content.torrent.length) {
@@ -295,7 +302,7 @@
         }
 
         @if (item.category === 'archive') {
-            <section tuiCardLarge="normal" appearance="floating">
+            <section tuiCardLarge="compact" appearance="floating">
                 <div class="app-section-head">
                     <h2 tuiTitle="m">Содержимое архива</h2>
                     @if (archiveEntries().length) {
@@ -308,21 +315,20 @@
                 }
 
                 @if (archivePasswordRequired()) {
-                    <form tuiCardLarge="normal" appearance="floating" (ngSubmit)="unlockArchive()">
+                    <form tuiCardLarge="compact" appearance="floating" (ngSubmit)="unlockArchive()">
                         <p>Архив защищён паролем.</p>
 
-                        <tui-textfield>
-                            <label tuiLabel>Пароль архива</label>
-                            <input
-                                tuiInput
-                                type="password"
-                                name="archivePassword"
-                                [ngModel]="archivePassword()"
-                                (ngModelChange)="archivePassword.set($event)"
-                            />
-                        </tui-textfield>
+                        <app-password-input
+                            label="Пароль архива"
+                            name="archivePassword"
+                            autocomplete="current-password"
+                            [value]="archivePassword()"
+                            (valueChange)="archivePassword.set($event)"
+                        />
 
-                        <button tuiButton type="submit" size="s" [disabled]="archiveLoading()">Открыть архив</button>
+                        <div class="app-form-actions">
+                            <button tuiButton type="submit" size="s" [disabled]="archiveLoading()">Открыть архив</button>
+                        </div>
                     </form>
                 } @else if (archiveLoading()) {
                     <tui-loader [loading]="true" />

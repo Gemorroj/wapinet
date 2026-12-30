@@ -12,6 +12,6 @@ export class UserAvatar {
     readonly avatarUrl = input.required<string>();
     readonly alt = input('');
     readonly isOnline = input(false);
-    readonly size = input<'m' | 'l' | 'xl'>('l');
+    readonly size = input<'xs' | 's' | 'm' | 'l' | 'xl'>('l');
     readonly onlineLabel = input('Онлайн');
 }

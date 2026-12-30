@@ -15,7 +15,7 @@
         <tui-loader [loading]="true" />
     }
 
-    <form tuiCardLarge="normal" appearance="floating" class="subscriber__form" (ngSubmit)="submit()">
+    <form tuiCardLarge="compact" appearance="floating" class="subscriber__form" (ngSubmit)="submit()">
         <h1 class="app-form-title">Подписки</h1>
 
         <label class="subscriber__check">
@@ -28,9 +28,9 @@
             Присылать E-mail о действиях друзей
         </label>
 
-        <div class="app-actions">
-            <button tuiButton type="submit" size="s" [disabled]="saving()">Сохранить</button>
+        <div class="app-form-actions">
             <a tuiButton size="s" appearance="flat" routerLink="/user/profile">Отмена</a>
+            <button tuiButton type="submit" size="s" [disabled]="saving()">Сохранить</button>
         </div>
     </form>
 </section>

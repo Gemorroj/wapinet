@@ -10,7 +10,7 @@
 
     @switch (tabIndex()) {
         @case (0) {
-            <div tuiCardLarge="normal" appearance="floating">
+            <div tuiCardLarge="compact" appearance="floating">
                 <h2 class="app-form-title">Конвертер Unicode</h2>
 
                 <div class="unicode__mode">
@@ -84,14 +84,14 @@
                     <app-code-block [code]="result()" />
                 </app-tool-result>
             } @else {
-                <div tuiCardLarge="normal" appearance="floating">
+                <div tuiCardLarge="compact" appearance="floating">
                     <p class="app-hint">Введите текст выше — результат появится сразу.</p>
                 </div>
             }
         }
 
         @case (1) {
-            <div tuiCardLarge="normal" appearance="floating">
+            <div tuiCardLarge="compact" appearance="floating">
                 <h2 class="app-form-title">Справочник символов</h2>
                 <p class="app-hint">
                     Поиск по символу, названию, мнемонике, <code>U+2190</code>, <code>&amp;#x2190;</code> или <code>\u2190</code>. Нажмите на значение, чтобы
@@ -100,7 +100,7 @@
             </div>
 
             <div class="unicode__search">
-                <div tuiCardLarge="normal" appearance="floating">
+                <div tuiCardLarge="compact" appearance="floating">
                     <tui-textfield>
                         <label tuiLabel>Поиск</label>
                         <input tuiInput name="query" placeholder="стрелка, &larr;, 2190" [ngModel]="query()" (ngModelChange)="query.set($event)" />
@@ -118,7 +118,7 @@
             </div>
 
             @for (section of sections(); track section.title) {
-                <div tuiCardLarge="normal" appearance="floating">
+                <div tuiCardLarge="compact" appearance="floating">
                     <h2 tuiTitle="m">{{ section.title }}</h2>
 
                     @if ('Эмодзи: флаги' === section.title) {
@@ -234,14 +234,14 @@
                     }
                 </div>
             } @empty {
-                <div tuiCardLarge="normal" appearance="floating">
+                <div tuiCardLarge="compact" appearance="floating">
                     <p class="app-hint">Ничего не найдено. Попробуйте другой запрос.</p>
                 </div>
             }
         }
 
         @case (2) {
-            <div tuiCardLarge="normal" appearance="floating">
+            <div tuiCardLarge="compact" appearance="floating">
                 <h2 class="app-form-title">Инспектор символа</h2>
                 <p class="app-hint">Вставьте символ, эмодзи или текст. Для каждой графемы покажем code points, HTML, JS/CSS escape, UTF-8 и UTF-16.</p>
 
@@ -273,7 +273,7 @@
             </div>
 
             @if (inspectRows().length) {
-                <div tuiCardLarge="normal" appearance="floating">
+                <div tuiCardLarge="compact" appearance="floating">
                     <h2 tuiTitle="m">Разбор по графемам</h2>
 
                     <div class="unicode__scroll">
@@ -347,7 +347,7 @@
                     }
                 </div>
             } @else {
-                <div tuiCardLarge="normal" appearance="floating">
+                <div tuiCardLarge="compact" appearance="floating">
                     <p class="app-hint">Вставьте символ или текст выше.</p>
                 </div>
             }

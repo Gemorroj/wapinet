@@ -14,7 +14,7 @@
 
         <article class="app-comment">
             <header class="app-comment__head">
-                <app-user-avatar size="m" [avatarUrl]="item.avatarUrl" [alt]="item.user?.username ?? 'Автор'" [isOnline]="item.isOnline" />
+                <app-user-avatar size="xs" [avatarUrl]="item.avatarUrl" [alt]="item.user?.username ?? 'Автор'" [isOnline]="item.isOnline" />
 
                 @if (item.user; as user) {
                     <a class="app-comment__author" [routerLink]="['/user/profile', user.username]">{{ user.username }}</a>

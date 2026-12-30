@@ -9,9 +9,10 @@ import { describeError } from '../../core/api/problem-details';
 import { UsersApi } from '../../core/api/users-api';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
 import { Captcha } from '../../shared/captcha/captcha';
+import { PasswordInput } from '../../shared/password-input/password-input';
 
 @Component({
-    imports: [Breadcrumbs, Captcha, FormsModule, RouterLink, TuiButton, TuiCardLarge, TuiInput, TuiNotificationDirective],
+    imports: [Breadcrumbs, Captcha, FormsModule, PasswordInput, RouterLink, TuiButton, TuiCardLarge, TuiInput, TuiNotificationDirective],
     selector: 'app-registration',
     styleUrl: './registration.css',
     templateUrl: './registration.html',
