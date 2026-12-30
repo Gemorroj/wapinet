@@ -1,0 +1,1 @@
+import{Er as Pi,Ha as sZ,Vi as h,Xi as ib,Zi as ir,f as St,ti as X}from"./main-7DFV5HPW.js";function y(){let o=h(St,{optional:!0}),f=o?.control()||h(ir,{optional:!0}),p=ib(sZ(f,h(Pi)),{requireSync:!0});return X(()=>{let r=o?.child();return r?r.value():p()})}export{y as t};

@@ -85,7 +85,6 @@ docker compose exec frontend npm run build # собирает public/app
 
 #### Отложено
 
-- Политика: ссылки на каналы в MAX.
 - Видео-курсы: ссылки на RuTube и VK.
 - Страница полезных ссылок: внешние ресурсы для разработчиков (пример — https://externals.io/ https://3v4l.org).
 - Аудио-теги: переделать на медиа комбайн полностью в браузере - TagLib-wasm + MediaBunny

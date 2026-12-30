@@ -1,19 +1,52 @@
 <div class="app-grid">
-    @for (item of items(); track item.href) {
-        @if (item.extraLinks?.length) {
+    @for (item of items(); track item.href ?? item.title) {
+        @if (item.links?.length) {
             <div class="link-grid__item">
+                <div tuiCell>
+                    @if (item.avatarUrl) {
+                        <div tuiAvatar size="l" [round]="false">
+                            <img [src]="item.avatarUrl" [alt]="item.avatarAlt ?? item.title" [style.object-fit]="imageFit()" loading="lazy" />
+                        </div>
+                    }
+
+                    <div tuiTitle>{{ item.title }}</div>
+                </div>
+
+                @if (item.subtitle) {
+                    <div class="link-grid__subtitle">{{ item.subtitle }}</div>
+                }
+
+                <div class="link-grid__links">
+                    @for (link of item.links; track link.href) {
+                        <a tuiChip [href]="link.href" target="_blank" rel="noopener noreferrer">
+                            @if (link.icon) {
+                                @let icon = icons[link.icon];
+
+                                <svg class="link-grid__icon" [attr.viewBox]="icon.viewBox" aria-hidden="true">
+                                    <path [attr.d]="icon.path" [attr.fill-rule]="icon.fillRule" fill="currentColor" />
+                                </svg>
+                            }
+                            {{ link.label }}
+                        </a>
+                    }
+                </div>
+            </div>
+        } @else if (item.href) {
+            @if (item.extraLinks?.length) {
+                <div class="link-grid__item">
+                    <a tuiCell [href]="item.href" target="_blank" rel="noopener noreferrer">
+                        <ng-container *ngTemplateOutlet="cell; context: { $implicit: item }" />
+                    </a>
+
+                    @for (extra of item.extraLinks; track extra.href) {
+                        <a tuiLink [href]="extra.href" target="_blank" rel="noopener noreferrer">{{ extra.label }}</a>
+                    }
+                </div>
+            } @else {
                 <a tuiCell [href]="item.href" target="_blank" rel="noopener noreferrer">
                     <ng-container *ngTemplateOutlet="cell; context: { $implicit: item }" />
                 </a>
-
-                @for (extra of item.extraLinks; track extra.href) {
-                    <a tuiLink [href]="extra.href" target="_blank" rel="noopener noreferrer">{{ extra.label }}</a>
-                }
-            </div>
-        } @else {
-            <a tuiCell [href]="item.href" target="_blank" rel="noopener noreferrer">
-                <ng-container *ngTemplateOutlet="cell; context: { $implicit: item }" />
-            </a>
+            }
         }
     }
 </div>
