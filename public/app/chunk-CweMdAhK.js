@@ -1,0 +1,1 @@
+import{Er as O,Tn as yt,Ui as h,fn as pe}from"./main-NJCPRDMT.js";var n=class e{api=h(pe);list(r={}){return this.api.invoke(yt,r)}static ɵfac=function(p){return new(p||e)};static ɵprov=O({token:e,factory:e.ɵfac,providedIn:`root`})};export{n as t};

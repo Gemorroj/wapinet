@@ -45,6 +45,10 @@ describe('AdminNewsList', () => {
         expect(element.textContent).toContain('Новость');
         expect(element.querySelector('.app-list__row .app-row-actions__meta time')).not.toBeNull();
         expect(element.querySelector('.app-list__row .app-row-actions__buttons .app-action-group button[aria-label="Удалить"]')).not.toBeNull();
+
+        const open = element.querySelector('.app-list__row .app-row-actions__buttons a.app-row-actions__primary') as HTMLAnchorElement | null;
+
+        expect(open?.querySelector('.app-row-actions__label')?.textContent).toBe('На сайте');
     });
 
     it('reads the page from the URL and deletes a news item', async () => {

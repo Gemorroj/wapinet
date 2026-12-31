@@ -36,6 +36,7 @@
                             tuiButton
                             size="s"
                             appearance="flat"
+                            class="app-row-actions__primary"
                             [routerLink]="['/news', item.id]"
                             target="_blank"
                             rel="noopener"
@@ -43,6 +44,7 @@
                             tuiHint="Открыть на сайте"
                         >
                             <tui-icon icon="@tui.external-link" />
+                            <span class="app-row-actions__label">На сайте</span>
                         </a>
 
                         <span class="app-action-group">

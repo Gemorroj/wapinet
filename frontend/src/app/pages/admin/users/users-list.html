@@ -54,6 +54,21 @@
                     </div>
 
                     <div class="app-row-actions__buttons">
+                        <a
+                            tuiButton
+                            size="s"
+                            appearance="flat"
+                            class="app-row-actions__primary"
+                            [routerLink]="['/user/profile', user.username]"
+                            target="_blank"
+                            rel="noopener"
+                            aria-label="Открыть профиль на сайте"
+                            tuiHint="Открыть профиль на сайте"
+                        >
+                            <tui-icon icon="@tui.external-link" />
+                            <span class="app-row-actions__label">Профиль</span>
+                        </a>
+
                         <span class="app-action-group">
                             @if (pendingDelete() === user.id) {
                                 <button tuiButton type="button" size="s" appearance="primary-destructive" (click)="remove(user.id)">Удалить</button>

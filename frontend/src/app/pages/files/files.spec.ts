@@ -86,6 +86,16 @@ describe('Files', () => {
         expect(fixture.nativeElement.querySelector('.files__description')).not.toBeNull();
     });
 
+    it('does not offer download actions in the file list', async () => {
+        const fixture = TestBed.createComponent(Files);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelector('button[aria-label="Скачать"]')).toBeNull();
+        expect(fixture.nativeElement.querySelector('.app-row-actions__buttons')).toBeNull();
+    });
+
     it('shows the current sort in the toolbar', async () => {
         params.next(convertToParamMap({ sort: 'views' }));
 
@@ -164,7 +174,7 @@ describe('Files', () => {
         expect(group.textContent).toContain('Удалить');
         expect(group.textContent).toContain('Отмена');
         expect(group.querySelector('a[aria-label="Изменить"]')).toBeNull();
-        expect(buttons.querySelector('button[aria-label="Скачать"]')).not.toBeNull();
+        expect(buttons.querySelector('button[aria-label="Скачать"]')).toBeNull();
 
         fixture.destroy();
     });

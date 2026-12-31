@@ -365,14 +365,55 @@ body [tuiCardLarge][data-appearance='floating'] {
     margin-inline-start: auto;
 }
 
+.app-row-actions__label {
+    display: none;
+}
+
 @media (max-width: 50rem) {
     .app-list > [tuiCell].app-list__row {
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.5rem 0.75rem;
+        align-items: start;
+    }
+
+    /* Keep the title and its actions in one column when the row starts with an avatar. */
+    .app-list > [tuiCell].app-list__row:has(> [tuiAvatar]) {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .app-list > [tuiCell].app-list__row:has(> [tuiAvatar]) > [tuiTitle] {
+        grid-column: 2;
     }
 
     .app-list > [tuiCell].app-list__row > [tuiAccessories] {
-        flex-basis: 100%;
+        grid-column: 1 / -1;
         max-block-size: none;
+        margin-inline-start: 0;
+    }
+
+    .app-list > [tuiCell].app-list__row:has(> [tuiAvatar]) > [tuiAccessories] {
+        grid-column: 2;
+    }
+
+    .app-row-actions__meta {
+        flex: 1 1 0;
+        min-inline-size: min-content;
+    }
+
+    .app-row-actions__label {
+        display: inline;
+    }
+
+    .app-row-actions__primary {
+        margin-inline-end: auto;
+        background: var(--tui-background-neutral-1);
+    }
+}
+
+@media (max-width: 22rem) {
+    .app-row-actions__label {
+        display: none;
     }
 }
 

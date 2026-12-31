@@ -26,7 +26,6 @@ import { TuiChevron } from '@taiga-ui/kit/directives/chevron';
 
 import { Auth } from '../../core/auth/auth';
 import { FileListItem } from '../../api/generated/models';
-import { saveBlob } from '../../core/browser/download';
 import { fileIcon } from '../../core/browser/file-icon';
 import { FilesApi } from '../../core/api/files-api';
 import { formatBytes } from '../../core/format/format-bytes';
@@ -385,14 +384,6 @@ export class Files implements OnInit {
             await this.filesApi.delete(file.id);
             this.pendingDelete.set(null);
             await this.load();
-        } catch (error) {
-            this.error.set(describeError(error));
-        }
-    }
-
-    protected async download(file: FileListItem): Promise<void> {
-        try {
-            saveBlob(await this.filesApi.download(file.id), file.name);
         } catch (error) {
             this.error.set(describeError(error));
         }

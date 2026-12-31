@@ -45,6 +45,12 @@ describe('AdminUsersList', () => {
         expect(element.textContent).toContain('Админ');
         expect(element.querySelector('.app-list__row .app-row-actions__meta time')).not.toBeNull();
         expect(element.querySelector('.app-list__row .app-row-actions__buttons .app-action-group button[aria-label="Удалить"]')).not.toBeNull();
+
+        const profile = element.querySelector('.app-list__row .app-row-actions__buttons a.app-row-actions__primary') as HTMLAnchorElement | null;
+
+        expect(profile?.getAttribute('href')).toBe('/user/profile/admin');
+        expect(profile?.target).toBe('_blank');
+        expect(profile?.querySelector('.app-row-actions__label')?.textContent).toBe('Профиль');
     });
 
     it('reads search and page from the URL', async () => {
