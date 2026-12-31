@@ -3,6 +3,7 @@
 namespace App\Service\Archiver;
 
 use App\Service\ByteSize;
+use App\Service\FileSystem\ArchivePath;
 use Symfony\Component\HttpFoundation\File\File;
 
 abstract class Archive
@@ -18,15 +19,15 @@ abstract class Archive
 
     protected function validateArchivePath(string $filename): void
     {
-        $filename = \str_replace('\\', '/', $filename);
-
-        if (\str_contains($filename, '../')) {
-            throw new ArchiverException('Архив содержит недопустимые пути: '.$filename);
+        if (null !== ArchivePath::normalize($filename)) {
+            return;
         }
 
-        if (\str_starts_with($filename, '/')) {
+        if (ArchivePath::isAbsolute($filename)) {
             throw new ArchiverException('Архив содержит абсолютные пути: '.$filename);
         }
+
+        throw new ArchiverException('Архив содержит недопустимые пути: '.$filename);
     }
 
     protected function validateFileSize(int $fileSize): void

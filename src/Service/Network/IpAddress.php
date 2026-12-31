@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Service\Network;
 
+use Symfony\Component\HttpFoundation\IpUtils;
+
 final class IpAddress
 {
     public static function isValid(?string $ip): bool
@@ -17,7 +19,7 @@ final class IpAddress
             return false;
         }
 
-        return false !== \filter_var($ip, \FILTER_VALIDATE_IP, \FILTER_FLAG_NO_PRIV_RANGE | \FILTER_FLAG_NO_RES_RANGE);
+        return !IpUtils::isPrivateIp((string) $ip);
     }
 
     public static function isIpv4(string $ip): bool

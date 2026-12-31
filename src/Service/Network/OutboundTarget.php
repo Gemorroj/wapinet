@@ -11,6 +11,7 @@ final readonly class OutboundTarget
         public int $port,
         public string $ip,
         public string $scheme,
+        public string $url,
     ) {
     }
 }

@@ -6,6 +6,7 @@ namespace App\Service\Network;
 
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
+use Uri\Rfc3986\Uri;
 
 final readonly class SafeHttpFetcher
 {
@@ -34,7 +35,7 @@ final readonly class SafeHttpFetcher
                 $options['resolve'] = [$target->host => $target->ip];
             }
 
-            $response = $this->httpClient->request('GET', $url, $options);
+            $response = $this->httpClient->request('GET', $target->url, $options);
             $status = $response->getStatusCode();
 
             if ($status < 300 || $status >= 400) {
@@ -48,7 +49,7 @@ final readonly class SafeHttpFetcher
             }
 
             $response->cancel();
-            $url = $this->absoluteUrl($location, $url);
+            $url = $this->absoluteUrl($location, $target->url);
         }
 
         throw new OutboundUrlBlockedException('Слишком много редиректов.');
@@ -70,34 +71,18 @@ final readonly class SafeHttpFetcher
 
     private function absoluteUrl(string $location, string $base): string
     {
-        if (1 === \preg_match('#^https?://#i', $location)) {
+        $location = \trim($location);
+
+        if ('' === $location) {
+            return $base;
+        }
+
+        $baseUri = Uri::parse($base);
+
+        if (null === $baseUri) {
             return $location;
         }
 
-        $parts = \parse_url($base);
-
-        if (false === $parts || !isset($parts['scheme'], $parts['host'])) {
-            return $location;
-        }
-
-        $origin = $parts['scheme'].'://'.$parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : '');
-
-        if ('//' === \substr($location, 0, 2)) {
-            return $parts['scheme'].':'.$location;
-        }
-
-        if ('/' === ($location[0] ?? '')) {
-            return $origin.$location;
-        }
-
-        if ('?' === ($location[0] ?? '')) {
-            return $origin.($parts['path'] ?? '/').$location;
-        }
-
-        $path = $parts['path'] ?? '/';
-        $position = \strrpos($path, '/');
-        $directory = false === $position ? '/' : \substr($path, 0, $position + 1);
-
-        return $origin.$directory.$location;
+        return Uri::parse($location, $baseUri)?->toRawString() ?? $location;
     }
 }

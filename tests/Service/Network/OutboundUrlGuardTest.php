@@ -87,6 +87,15 @@ final class OutboundUrlGuardTest extends TestCase
         $guard->resolve('http://mixed.example/');
     }
 
+    public function testRejectsInvalidResolvedAnswers(): void
+    {
+        $guard = $this->guard(['not-an-ip']);
+
+        $this->expectException(OutboundUrlBlockedException::class);
+
+        $guard->resolve('http://example.com/');
+    }
+
     public function testAllowsResolvedPublicAddressAndPrefersIpv4(): void
     {
         $guard = $this->guard(['93.184.216.34'], ['2606:2800:220:1:248:1893:25c8:1946']);
@@ -119,13 +128,24 @@ final class OutboundUrlGuardTest extends TestCase
         $this->guard()->resolve('http://[::ffff:127.0.0.1]/');
     }
 
-    public function testBlocksDecimalIpLiteral(): void
+    #[DataProvider('numericIpLiterals')]
+    public function testBlocksNonCanonicalIpLiterals(string $url): void
     {
-        // 2130706433 is 127.0.0.1, but it is not a valid IP literal, so it is
-        // treated as a hostname and the lookup fails.
         $this->expectException(OutboundUrlBlockedException::class);
 
-        $this->guard()->resolve('http://2130706433/');
+        $this->guard()->resolve($url);
+    }
+
+    /**
+     * @return iterable<string, array{0: string}>
+     */
+    public static function numericIpLiterals(): iterable
+    {
+        yield 'decimal' => ['http://2130706433/'];
+        yield 'hexadecimal' => ['http://0x7f000001/'];
+        yield 'octal' => ['http://0177.0.0.1/'];
+        yield 'short' => ['http://127.1/'];
+        yield 'ipv6 mapped compressed' => ['http://[::ffff:7f00:1]/'];
     }
 
     public function testAllowsCredentialsInUrl(): void
@@ -133,6 +153,55 @@ final class OutboundUrlGuardTest extends TestCase
         $target = $this->guard()->resolve('http://user:password@8.8.8.8/');
 
         static::assertSame('8.8.8.8', $target->host);
+        static::assertSame('http://user:password@8.8.8.8/', $target->url);
+    }
+
+    public function testCanonicalizesUrlForTransport(): void
+    {
+        $guard = $this->guard(['93.184.216.34']);
+
+        $target = $guard->resolve('HTTPS://EXAMPLE.com:443/a/../b?x=1');
+
+        static::assertSame('example.com', $target->host);
+        static::assertSame(443, $target->port);
+        static::assertSame('https', $target->scheme);
+        static::assertSame('https://example.com/b?x=1', $target->url);
+    }
+
+    public function testCanonicalizesIdnHost(): void
+    {
+        $guard = $this->guard(['93.184.216.34']);
+
+        $target = $guard->resolve('http://пример.рф/путь');
+
+        static::assertSame('xn--e1afmkfd.xn--p1ai', $target->host);
+        static::assertSame('http://xn--e1afmkfd.xn--p1ai/%D0%BF%D1%83%D1%82%D1%8C', $target->url);
+    }
+
+    #[DataProvider('invalidUrls')]
+    public function testRejectsInvalidUrls(string $url): void
+    {
+        $this->expectException(OutboundUrlBlockedException::class);
+
+        $this->guard()->resolve($url);
+    }
+
+    /**
+     * @return iterable<string, array{0: string}>
+     */
+    public static function invalidUrls(): iterable
+    {
+        yield 'invalid port' => ['http://example.com:65536/'];
+        yield 'space in host' => ['http://exa mple.com/'];
+        yield 'empty host' => ['http:///'];
+    }
+
+    public function testBackslashHostConfusionKeepsCanonicalHost(): void
+    {
+        $target = $this->guard(['93.184.216.34'])->resolve('http://example.com\\@127.0.0.1/');
+
+        static::assertSame('example.com', $target->host);
+        static::assertSame('http://example.com/@127.0.0.1/', $target->url);
     }
 
     public function testRejectsTooLongUrl(): void

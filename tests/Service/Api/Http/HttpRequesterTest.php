@@ -180,6 +180,21 @@ final class HttpRequesterTest extends TestCase
         static::assertArrayNotHasKey('resolve', $captured['options']);
     }
 
+    public function testSendsCanonicalUrlToClient(): void
+    {
+        $captured = [];
+        $client = new MockHttpClient(static function (string $method, string $url) use (&$captured): MockResponse {
+            $captured = $url;
+
+            return new MockResponse('ok');
+        });
+
+        $response = $this->requester($client)->send(new HttpCallRequest(url: 'HTTP://8.8.8.8:80/a/../b?x=1'));
+
+        static::assertSame('http://8.8.8.8/b?x=1', $captured);
+        static::assertSame('HTTP://8.8.8.8:80/a/../b?x=1', $response->url);
+    }
+
     public function testRejectsPrivateUrl(): void
     {
         $this->expectException(PublicHttpException::class);

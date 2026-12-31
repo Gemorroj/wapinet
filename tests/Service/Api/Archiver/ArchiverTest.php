@@ -9,6 +9,7 @@ use App\Service\Api\Archiver\Archiver;
 use App\Service\Archiver\Archive7z;
 use App\Service\Archiver\ArchiveLimits;
 use App\Service\Archiver\ArchiveZip;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -219,6 +220,70 @@ final class ArchiverTest extends TestCase
         $this->expectException(PublicHttpException::class);
 
         $archiver->filePath($archive, 'missing.txt');
+    }
+
+    #[DataProvider('unsafePaths')]
+    public function testRejectsUnsafePaths(string $path): void
+    {
+        $archiver = $this->archiver();
+        $archive = $archiver->create([$this->upload('one.txt', '1')])->archive;
+        \mkdir($this->root.'/archiver/'.$archive.'/nested');
+
+        try {
+            $archiver->remove($archive, $path);
+            static::fail('Expected PublicHttpException for path: '.$path);
+        } catch (PublicHttpException $exception) {
+            static::assertSame(403, $exception->getStatusCode(), $path);
+        }
+
+        static::assertDirectoryExists($this->root.'/archiver/'.$archive, $path);
+        static::assertFileExists($this->root.'/archiver/'.$archive.'/one.txt', $path);
+    }
+
+    /**
+     * @return iterable<string, array{0: string}>
+     */
+    public static function unsafePaths(): iterable
+    {
+        yield 'dot' => ['.'];
+        yield 'parent' => ['..'];
+        yield 'nested parent' => ['nested/..'];
+        yield 'backslash traversal' => ['..\\one.txt'];
+        yield 'absolute' => ['/etc/passwd'];
+        yield 'windows drive' => ['C:\\Windows\\win.ini'];
+        yield 'empty' => [''];
+    }
+
+    public function testRejectsSymlinkEscapingArchive(): void
+    {
+        $archiver = $this->archiver();
+        $archive = $archiver->create([$this->upload('one.txt', '1')])->archive;
+        $outside = $this->root.'/outside.txt';
+        \file_put_contents($outside, 'secret');
+        $link = $this->root.'/archiver/'.$archive.'/link.txt';
+
+        if (!@\symlink($outside, $link)) {
+            static::markTestSkipped('Symlinks are not supported.');
+        }
+
+        try {
+            $archiver->filePath($archive, 'link.txt');
+            static::fail('Expected PublicHttpException for the escaping symlink.');
+        } catch (PublicHttpException $exception) {
+            static::assertSame(403, $exception->getStatusCode());
+        }
+    }
+
+    public function testResolvesNestedFileAndListsRelativePath(): void
+    {
+        $archiver = $this->archiver();
+        $archive = $archiver->create([$this->upload('one.txt', '1')])->archive;
+        $nested = $this->root.'/archiver/'.$archive.'/nested';
+        \mkdir($nested);
+        \file_put_contents($nested.'/deep.txt', 'deep');
+
+        static::assertSame($nested.'/deep.txt', $archiver->filePath($archive, 'nested/deep.txt'));
+        static::assertContains('nested/deep.txt', \array_column($archiver->response($archive)->items, 'path'));
     }
 
     private function archiver(?ArchiveLimits $limits = null): Archiver

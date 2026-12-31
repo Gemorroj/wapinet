@@ -6,8 +6,11 @@ use App\Dto\Api\ArchiveEntryResponse;
 use App\Entity\File;
 use App\Exception\PublicHttpException;
 use App\Service\Archiver\Archive7z;
+use App\Service\FileSystem\ArchivePath;
 use Archive7z\Model\Entry;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Filesystem\Path;
 use Symfony\Component\HttpFoundation\File\File as BaseFile;
 
 final readonly class FileArchive
@@ -17,6 +20,7 @@ final readonly class FileArchive
 
     public function __construct(
         private Archive7z $archive,
+        private Filesystem $filesystem,
         #[Autowire('%kernel.tmp_file_dir%')]
         private string $tmpDir,
     ) {
@@ -82,12 +86,7 @@ final readonly class FileArchive
             $root = \realpath($targetDir);
             $target = \realpath($targetDir.\DIRECTORY_SEPARATOR.$path);
 
-            if (
-                false === $root
-                || false === $target
-                || !\is_file($target)
-                || !\str_starts_with(\str_replace('\\', '/', $target), \str_replace('\\', '/', $root).'/')
-            ) {
+            if (false === $root || false === $target || !\is_file($target) || !Path::isBasePath($root, $target)) {
                 throw new PublicHttpException(404, 'Файл в архиве не найден.');
             }
 
@@ -114,7 +113,7 @@ final readonly class FileArchive
         } catch (\Throwable $exception) {
             throw $this->mapException($exception);
         } finally {
-            $this->removeDirectory($targetDir);
+            $this->filesystem->remove($targetDir);
         }
     }
 
@@ -136,19 +135,13 @@ final readonly class FileArchive
 
     private function normalizeEntryPath(string $path): string
     {
-        $path = \str_replace('\\', '/', $path);
+        $normalized = ArchivePath::normalize($path);
 
-        if (
-            '' === $path
-            || \str_contains($path, "\0")
-            || \str_starts_with($path, '/')
-            || 1 === \preg_match('#^[a-zA-Z]:#', $path)
-            || 1 === \preg_match('#(^|/)\.\.(/|$)#', $path)
-        ) {
+        if (null === $normalized) {
             throw new PublicHttpException(403, 'Недопустимый путь к файлу в архиве.');
         }
 
-        return $path;
+        return $normalized;
     }
 
     private function mapException(\Throwable $exception): \Throwable
@@ -160,23 +153,5 @@ final readonly class FileArchive
         }
 
         return new PublicHttpException(422, 'Не удалось прочитать архив.', $exception);
-    }
-
-    private function removeDirectory(string $directory): void
-    {
-        if (!\is_dir($directory)) {
-            return;
-        }
-
-        $iterator = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS),
-            \RecursiveIteratorIterator::CHILD_FIRST,
-        );
-
-        foreach ($iterator as $item) {
-            $item->isDir() ? @\rmdir($item->getPathname()) : @\unlink($item->getPathname());
-        }
-
-        @\rmdir($directory);
     }
 }

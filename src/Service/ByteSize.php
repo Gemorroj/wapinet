@@ -6,13 +6,40 @@ namespace App\Service;
 
 final class ByteSize
 {
-    public static function format(int $bytes): string
+    private const array UNITS = ['B', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
+
+    public static function format(int|float|null $bytes, int $precision = 1): string
     {
-        return match (true) {
-            $bytes >= 1024 ** 3 => \round($bytes / 1024 ** 3).' ГБ',
-            $bytes >= 1024 ** 2 => \round($bytes / 1024 ** 2).' МБ',
-            $bytes >= 1024 => \round($bytes / 1024).' КБ',
-            default => $bytes.' Б',
-        };
+        if (null === $bytes) {
+            return '';
+        }
+
+        $bytes = \max(0.0, (float) $bytes);
+        $precision = \max(0, $precision);
+        $unit = 0;
+
+        while ($bytes >= 1024 && $unit < \count(self::UNITS) - 1) {
+            $bytes /= 1024;
+            ++$unit;
+        }
+
+        if (0 === $unit) {
+            $precision = 0;
+        }
+
+        $value = \round($bytes, $precision);
+
+        if ($value >= 1024 && $unit < \count(self::UNITS) - 1) {
+            $value /= 1024;
+            ++$unit;
+        }
+
+        $formatted = \number_format($value, $precision, '.', '');
+
+        if ($precision > 0) {
+            $formatted = \rtrim(\rtrim($formatted, '0'), '.');
+        }
+
+        return $formatted.' '.self::UNITS[$unit];
     }
 }

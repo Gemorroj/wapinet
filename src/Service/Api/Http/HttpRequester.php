@@ -69,7 +69,7 @@ final readonly class HttpRequester
         $start = \hrtime(true);
 
         try {
-            $response = $this->httpClient->request($this->method($request->method), $request->url, $options);
+            $response = $this->httpClient->request($this->method($request->method), $target->url, $options);
             $status = $response->getStatusCode();
             $responseHeaders = $response->getHeaders(false);
             $httpVersion = $response->getInfo('http_version');

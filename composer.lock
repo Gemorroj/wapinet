@@ -2204,12 +2204,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/JamesHeinrich/getID3.git",
-                "reference": "b1eecbbab256c63d95622d5e7f94ca6bc4c59876"
+                "reference": "a9d98fd1303f11a19ecac1a10177fe14ca0db575"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/JamesHeinrich/getID3/zipball/b1eecbbab256c63d95622d5e7f94ca6bc4c59876",
-                "reference": "b1eecbbab256c63d95622d5e7f94ca6bc4c59876",
+                "url": "https://api.github.com/repos/JamesHeinrich/getID3/zipball/a9d98fd1303f11a19ecac1a10177fe14ca0db575",
+                "reference": "a9d98fd1303f11a19ecac1a10177fe14ca0db575",
                 "shasum": ""
             },
             "require": {
@@ -2264,8 +2264,8 @@
                 "issues": "https://github.com/JamesHeinrich/getID3/issues",
                 "source": "https://github.com/JamesHeinrich/getID3/tree/master"
             },
-            "time": "2026-12-30T00:54:32+00:00",
-            "published-time": "2026-12-30T00:54:42+00:00"
+            "time": "2026-12-31T00:51:25+00:00",
+            "published-time": "2026-12-31T00:51:31+00:00"
         },
         {
             "name": "jms/metadata",

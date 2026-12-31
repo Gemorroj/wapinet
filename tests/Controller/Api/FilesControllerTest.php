@@ -480,11 +480,13 @@ class FilesControllerTest extends WebTestCaseWapinet
             \trim($client->getInternalResponse()->getContent()),
         );
 
-        $client->request('GET', '/api/files/'.$file['id'].'/archive/entry?path=../secret.txt', server: [
-            'HTTP_AUTHORIZATION' => 'Bearer '.$token,
-            'HTTP_X_ARCHIVE_PASSWORD' => 'secret',
-        ]);
-        static::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+        foreach (['../secret.txt', '..\\secret.txt', 'dir/../secret.txt', '/etc/passwd', 'C:\\secret.txt'] as $path) {
+            $client->request('GET', '/api/files/'.$file['id'].'/archive/entry?path='.\rawurlencode($path), server: [
+                'HTTP_AUTHORIZATION' => 'Bearer '.$token,
+                'HTTP_X_ARCHIVE_PASSWORD' => 'secret',
+            ]);
+            static::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN, $path);
+        }
     }
 
     public function testDuplicateUploadReturnsConflict(): void

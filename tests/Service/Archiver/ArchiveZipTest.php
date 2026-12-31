@@ -64,6 +64,26 @@ final class ArchiveZipTest extends TestCase
         $this->archive()->isValid($archive);
     }
 
+    public function testRejectsWindowsDrivePath(): void
+    {
+        $archive = $this->createZip(['C:\\Windows\\win.ini' => 'root']);
+
+        $this->expectException(ArchiverException::class);
+        $this->expectExceptionMessage('абсолютные пути');
+
+        $this->archive()->isValid($archive);
+    }
+
+    public function testRejectsNestedParentDirectoryReference(): void
+    {
+        $archive = $this->createZip(['nested/../escape.txt' => 'escape']);
+
+        $this->expectException(ArchiverException::class);
+        $this->expectExceptionMessage('недопустимые пути');
+
+        $this->archive()->isValid($archive);
+    }
+
     public function testRejectsTooManyFiles(): void
     {
         $archive = $this->createZip(['a.txt' => 'a', 'b.txt' => 'b', 'c.txt' => 'c']);

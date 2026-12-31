@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Network;
 
 use Symfony\Component\HttpFoundation\IpUtils;
+use Uri\WhatWg\Url;
 
 final readonly class OutboundUrlGuard
 {
@@ -21,27 +22,27 @@ final readonly class OutboundUrlGuard
             throw new OutboundUrlBlockedException('URL слишком длинный.');
         }
 
-        $parts = \parse_url($url);
+        $parsed = Url::parse($url);
 
-        if (false === $parts) {
+        if (null === $parsed) {
             throw new OutboundUrlBlockedException('Некорректный URL.');
         }
 
-        $scheme = \strtolower($parts['scheme'] ?? '');
+        $scheme = $parsed->getScheme();
 
         if (!\in_array($scheme, ['http', 'https'], true)) {
             throw new OutboundUrlBlockedException('Поддерживаются только http и https.');
         }
 
-        $host = \trim($parts['host'] ?? '', '[]');
+        $host = \trim((string) $parsed->getAsciiHost(), '[]');
 
         if ('' === $host) {
             throw new OutboundUrlBlockedException('В URL не указан хост.');
         }
 
-        $port = $parts['port'] ?? ('https' === $scheme ? 443 : 80);
+        $port = $parsed->getPort() ?? ('https' === $scheme ? 443 : 80);
 
-        if ($port < 1) {
+        if ($port < 1 || $port > 65535) {
             throw new OutboundUrlBlockedException('Некорректный порт.');
         }
 
@@ -57,7 +58,7 @@ final readonly class OutboundUrlGuard
             }
         }
 
-        return new OutboundTarget($host, $port, $ips[0], $scheme);
+        return new OutboundTarget($host, $port, $ips[0], $scheme, $parsed->toAsciiString());
     }
 
     /**
@@ -70,7 +71,10 @@ final readonly class OutboundUrlGuard
         }
 
         $answers = $this->dnsLookup->records($host, ['A', 'AAAA']);
-        $ips = \array_values(\array_unique(\array_merge($answers['A'], $answers['AAAA'])));
+        $ips = \array_values(\array_filter(
+            \array_unique(\array_merge($answers['A'], $answers['AAAA'])),
+            static fn (string $ip): bool => false !== \filter_var($ip, \FILTER_VALIDATE_IP),
+        ));
 
         \usort($ips, static fn (string $a, string $b): int => (int) (false !== \filter_var($a, \FILTER_VALIDATE_IP, \FILTER_FLAG_IPV6))
             <=> (int) (false !== \filter_var($b, \FILTER_VALIDATE_IP, \FILTER_FLAG_IPV6)));

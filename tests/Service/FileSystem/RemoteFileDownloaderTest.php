@@ -53,6 +53,8 @@ final class RemoteFileDownloaderTest extends TestCase
             [['content-disposition' => ['attachment; filename*=x-unknown\'\'file.txt']], 'http://example.com/file.zip', 'file.txt'],
             [[], 'http://example.com/', 'index.html'],
             [[], 'http://example.com', 'index.html'],
+            [[], 'http://example.com/%D1%84%D0%B0%D0%B9%D0%BB.zip', 'файл.zip'],
+            [[], 'http://example.com/файл.zip', 'файл.zip'],
         ];
     }
 
@@ -110,6 +112,13 @@ final class RemoteFileDownloaderTest extends TestCase
         $this->expectException(RemoteFileException::class);
 
         $this->downloader(new MockHttpClient())->download('file:///etc/passwd');
+    }
+
+    public function testRejectsMalformedUrl(): void
+    {
+        $this->expectException(RemoteFileException::class);
+
+        $this->downloader(new MockHttpClient())->download('http://');
     }
 
     public function testRejectsPrivateAddress(): void

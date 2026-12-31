@@ -13,8 +13,10 @@ use App\Service\Archiver\ArchiveLimits;
 use App\Service\Archiver\ArchiverException;
 use App\Service\Archiver\ArchiveZip;
 use App\Service\ByteSize;
+use App\Service\FileSystem\ArchivePath;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Filesystem\Path;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
@@ -328,9 +330,9 @@ final readonly class Archiver
 
     private function resolve(string $directory, string $path): string
     {
-        $path = \str_replace('\\', '/', $path);
+        $path = ArchivePath::normalize($path);
 
-        if ('' === $path || '/' === $path[0] || \str_contains($path, '../')) {
+        if (null === $path) {
             throw new PublicHttpException(403, 'Недопустимый путь.');
         }
 
@@ -346,10 +348,7 @@ final readonly class Archiver
             throw new PublicHttpException(404, 'Файл не найден.');
         }
 
-        $base = \str_replace('\\', '/', $base);
-        $normalized = \str_replace('\\', '/', $file);
-
-        if (!\str_starts_with($normalized, $base.'/')) {
+        if ($file === $base || !Path::isBasePath($base, $file)) {
             throw new PublicHttpException(403, 'Недопустимый путь.');
         }
 
@@ -358,9 +357,10 @@ final readonly class Archiver
 
     private function relativePath(string $directory, string $path): string
     {
-        $path = \str_replace('\\', '/', $path);
-
-        return \ltrim(\substr($path, \strlen(\str_replace('\\', '/', $directory))), '/');
+        return Path::makeRelative(
+            \str_replace('\\', '/', $path),
+            \str_replace('\\', '/', $directory),
+        );
     }
 
     /**

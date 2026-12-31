@@ -10,6 +10,7 @@ use App\Service\Network\SafeHttpFetcher;
 use Riverline\MultiPartParser\StreamedPart;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Uri\WhatWg\Url;
 
 /**
  * Downloads an externally linked file into a temporary FileUrl. Shared by the
@@ -26,14 +27,18 @@ final readonly class RemoteFileDownloader
 
     public function download(string $url, int $timeout = 15, int $maxDuration = 120, ?int $maxSize = null): FileUrl
     {
-        $scheme = \strtolower((string) \parse_url($url, \PHP_URL_SCHEME));
+        $uri = Url::parse($url);
 
-        if (!\in_array($scheme, ['http', 'https'], true)) {
+        if (null === $uri) {
+            throw new RemoteFileException('Некорректная ссылка.');
+        }
+
+        if (!\in_array($uri->getScheme(), ['http', 'https'], true)) {
             throw new RemoteFileException('Поддерживаются только ссылки HTTP и HTTPS.');
         }
 
         try {
-            $response = $this->fetcher->get($url, timeout: $timeout, maxDuration: $maxDuration);
+            $response = $this->fetcher->get($uri->toAsciiString(), timeout: $timeout, maxDuration: $maxDuration);
             $status = $response->getStatusCode();
             $headers = $response->getHeaders();
         } catch (OutboundUrlBlockedException $exception) {
@@ -99,7 +104,7 @@ final readonly class RemoteFileDownloader
 
         return new FileUrl(
             $temporaryFile,
-            $this->originalName($headers, $url),
+            $this->originalName($headers, $uri),
             $headers['content-type'][0] ?? null,
         );
     }
@@ -118,7 +123,7 @@ final readonly class RemoteFileDownloader
     /**
      * @param array<string, list<string>> $headers
      */
-    private function originalName(array $headers, string $url): string
+    private function originalName(array $headers, Url $uri): string
     {
         $contentDisposition = $headers['content-disposition'][0] ?? null;
 
@@ -130,9 +135,9 @@ final readonly class RemoteFileDownloader
             }
         }
 
-        $path = \parse_url($url, \PHP_URL_PATH);
+        $path = $uri->getPath();
 
-        if (\is_string($path) && '' !== $path && '/' !== $path) {
+        if ('' !== $path && '/' !== $path) {
             $name = \basename(\rawurldecode($path));
 
             if ('' !== $name && '.' !== $name && '..' !== $name) {
