@@ -1,0 +1,1 @@
+import{Hi as h,Tr as O,pn as re,zt as Pt}from"./main-CBD5HCPM.js";var n=class e{api=h(re);list(r={}){return this.api.invoke(Pt,r)}static ɵfac=function(p){return new(p||e)};static ɵprov=O({token:e,factory:e.ɵfac,providedIn:`root`})};export{n as t};

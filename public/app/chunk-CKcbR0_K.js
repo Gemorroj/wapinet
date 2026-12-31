@@ -1,1 +1,0 @@
-import{Hi as h,Tr as O,Zr as V,en as et,pn as re}from"./main-KPNXMUYD.js";var c=class e{api=h(re);state=V(null);config=this.state.asReadonly();async load(){let o=this.state();if(o!==null)return o;let t=await this.api.invoke(et);return this.state.set(t),t}static ɵfac=function(t){return new(t||e)};static ɵprov=O({token:e,factory:e.ɵfac,providedIn:`root`})};export{c as t};

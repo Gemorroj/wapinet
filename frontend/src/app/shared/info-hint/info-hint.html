@@ -1,3 +1,6 @@
-<button type="button" class="info-hint" [tuiHint]="text()" [attr.aria-label]="label()">
-    <tui-icon icon="@tui.circle-help" />
+<button type="button" class="info-hint" [attr.aria-label]="label()">
+    <!-- Taiga UI opens hints on mobile via longtap for a/button hosts, so the trigger must stay an inner element. -->
+    <span class="info-hint__trigger" [tuiHint]="text()">
+        <tui-icon icon="@tui.circle-help" />
+    </span>
 </button>

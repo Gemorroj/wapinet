@@ -23,6 +23,14 @@
     color: var(--tui-text-primary);
 }
 
+.info-hint__trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: 100%;
+}
+
 .info-hint tui-icon {
     inline-size: 0.875rem;
     block-size: 0.875rem;
