@@ -71,6 +71,26 @@ describe('Login', () => {
         expect(router.navigateByUrl).toHaveBeenCalledWith('/gist');
     });
 
+    it('redirects to the home page when no return url is provided', async () => {
+        login.mockResolvedValue(undefined);
+
+        const fixture = TestBed.createComponent(Login);
+
+        fixture.detectChanges();
+
+        const component = fixture.componentInstance as unknown as {
+            username: { set(value: string): void };
+            password: { set(value: string): void };
+            submit(): Promise<void>;
+        };
+        component.username.set('bob');
+        component.password.set('secret');
+
+        await component.submit();
+
+        expect(router.navigateByUrl).toHaveBeenCalledWith('/');
+    });
+
     it('shows an error when the credentials are rejected', async () => {
         login.mockRejectedValue(new Error('unauthorized'));
 
@@ -100,6 +120,6 @@ describe('Login', () => {
 
         fixture.detectChanges();
 
-        expect(router.navigateByUrl).toHaveBeenCalledWith('/files');
+        expect(router.navigateByUrl).toHaveBeenCalledWith('/');
     });
 });

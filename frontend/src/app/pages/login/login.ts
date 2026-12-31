@@ -27,10 +27,10 @@ export class Login implements OnInit {
     protected readonly username = signal('');
     protected readonly password = signal('');
 
-    private returnUrl = '/files';
+    private returnUrl = '/';
 
     ngOnInit(): void {
-        this.returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? '/files';
+        this.returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? '/';
 
         const registered = this.route.snapshot.queryParamMap.get('registered');
 
