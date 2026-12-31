@@ -150,7 +150,7 @@ class FilesControllerTest extends WebTestCaseWapinet
         static::assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
     }
 
-    public function testShowIncrementsViews(): void
+    public function testShowReportsViewsBeforeCurrentView(): void
     {
         $client = static::createClient();
         $user = $this->createUser();
@@ -163,12 +163,25 @@ class FilesControllerTest extends WebTestCaseWapinet
         static::assertResponseIsSuccessful();
 
         $shown = $this->json($client);
-        static::assertSame(1, $shown['countViews']);
-        static::assertNotNull($shown['lastViewAt']);
+        static::assertSame(0, $shown['countViews']);
+        static::assertNull($shown['lastViewAt']);
+
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->clear();
+        $stored = $entityManager->getRepository(File::class)->find($file['id']);
+        static::assertInstanceOf(File::class, $stored);
+        static::assertSame(1, $stored->getCountViews());
+        static::assertNotNull($stored->getLastViewAt());
 
         $client->request('GET', '/api/files/'.$file['id'], server: ['HTTP_AUTHORIZATION' => 'Bearer '.$token]);
         static::assertResponseIsSuccessful();
-        static::assertSame(2, $this->json($client)['countViews']);
+
+        $again = $this->json($client);
+        static::assertSame(1, $again['countViews']);
+        static::assertSame(
+            $stored->getLastViewAt()->getTimestamp(),
+            new \DateTimeImmutable($again['lastViewAt'])->getTimestamp(),
+        );
     }
 
     public function testShowMissingFileReturnsNotFound(): void

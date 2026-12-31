@@ -146,9 +146,12 @@ final class FilesController extends AbstractController
     ): JsonResponse {
         $fileAccess->assertCanAccess($file, $request);
 
+        // Build the response before tracking so the current view is not reported as the last one.
+        $response = $presenter->toResponse($file);
+
         $viewTracker->track($file);
 
-        return $this->json($presenter->toResponse($file));
+        return $this->json($response);
     }
 
     #[Route('/{id}/uploader', name: 'uploader', requirements: ['id' => '\d+'], methods: ['GET'])]
