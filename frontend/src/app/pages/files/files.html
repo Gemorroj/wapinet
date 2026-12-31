@@ -9,10 +9,7 @@
         <div tuiNotification appearance="info">{{ notice() }}</div>
     }
     @if (isAdmin() && !hiddenFilter() && (hiddenCount() ?? 0) > 0) {
-        <div tuiNotification appearance="warning">
-            Файлов на модерации: {{ hiddenCount() }}.
-            <a routerLink="/files/hidden">Открыть скрытые</a>
-        </div>
+        <div tuiNotification appearance="warning">Файлов на модерации: {{ hiddenCount() }}.</div>
     }
     @if (hiddenFilter()) {
         <div tuiNotification appearance="info">Скрытые файлы. Опубликуйте те, которые прошли проверку.</div>
@@ -140,59 +137,16 @@
                     </div>
                 </div>
 
-                <div tuiAccessories class="app-row-actions">
-                    <div class="app-row-actions__meta">
-                        <time class="app-row-meta" [attr.datetime]="file.createdAt" title="Дата загрузки">
-                            {{ file.createdAt | date: 'dd.MM.yyyy' }}
-                        </time>
+                <div tuiAccessories class="files__meta">
+                    <time class="app-row-meta" [attr.datetime]="file.createdAt" title="Дата загрузки">
+                        {{ file.createdAt | date: 'dd.MM.yyyy' }}
+                    </time>
 
-                        @if (file.hidden) {
-                            <span tuiBadge appearance="warning">На модерации</span>
-                        }
-                        @if (file.hasPassword) {
-                            <span tuiBadge appearance="warning">Пароль</span>
-                        }
-                    </div>
-
-                    @if (auth.authenticated()) {
-                        <div class="app-row-actions__buttons">
-                            <span class="app-action-group">
-                                @if (pendingDelete() === file.id) {
-                                    <button tuiButton type="button" size="s" appearance="primary-destructive" (click)="confirmDelete(file)">Удалить</button>
-                                    <button tuiButton type="button" size="s" appearance="flat" (click)="pendingDelete.set(null)">Отмена</button>
-                                } @else {
-                                    <a tuiButton size="s" appearance="flat" [routerLink]="['/files', file.id, 'edit']" aria-label="Изменить" tuiHint="Изменить">
-                                        <tui-icon icon="@tui.pencil" />
-                                    </a>
-
-                                    @if (isAdmin() && file.hidden) {
-                                        <button
-                                            tuiButton
-                                            type="button"
-                                            size="s"
-                                            appearance="flat"
-                                            (click)="publish(file)"
-                                            aria-label="Опубликовать"
-                                            tuiHint="Опубликовать"
-                                        >
-                                            <tui-icon icon="@tui.eye" />
-                                        </button>
-                                    }
-
-                                    <button
-                                        tuiButton
-                                        type="button"
-                                        size="s"
-                                        appearance="flat-destructive"
-                                        (click)="pendingDelete.set(file.id)"
-                                        aria-label="Удалить"
-                                        tuiHint="Удалить"
-                                    >
-                                        <tui-icon icon="@tui.trash" />
-                                    </button>
-                                }
-                            </span>
-                        </div>
+                    @if (file.hidden) {
+                        <span tuiBadge appearance="warning">На модерации</span>
+                    }
+                    @if (file.hasPassword) {
+                        <span tuiBadge appearance="warning">Пароль</span>
                     }
                 </div>
             </div>

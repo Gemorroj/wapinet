@@ -86,16 +86,6 @@ describe('Files', () => {
         expect(fixture.nativeElement.querySelector('.files__description')).not.toBeNull();
     });
 
-    it('does not offer download actions in the file list', async () => {
-        const fixture = TestBed.createComponent(Files);
-
-        await fixture.whenStable();
-        fixture.detectChanges();
-
-        expect(fixture.nativeElement.querySelector('button[aria-label="Скачать"]')).toBeNull();
-        expect(fixture.nativeElement.querySelector('.app-row-actions__buttons')).toBeNull();
-    });
-
     it('shows the current sort in the toolbar', async () => {
         params.next(convertToParamMap({ sort: 'views' }));
 
@@ -149,9 +139,8 @@ describe('Files', () => {
         expect(fixture.nativeElement.querySelector('tui-drawer')).toBeNull();
     });
 
-    it('groups row metadata and management actions in a pill', async () => {
+    it('keeps file actions in the detail card only', async () => {
         admin = true;
-        authenticated = true;
 
         const fixture = TestBed.createComponent(Files);
 
@@ -159,22 +148,14 @@ describe('Files', () => {
         fixture.detectChanges();
 
         const row = fixture.nativeElement.querySelector('.app-list__row') as HTMLElement;
-        const meta = row.querySelector('.app-row-actions__meta') as HTMLElement;
-        const buttons = row.querySelector('.app-row-actions__buttons') as HTMLElement;
-        const group = buttons.querySelector('.app-action-group') as HTMLElement;
-        const remove = group.querySelector('button[aria-label="Удалить"]') as HTMLButtonElement;
 
-        expect(meta.querySelector('time')).not.toBeNull();
-        expect(group.querySelector('a[aria-label="Изменить"]')).not.toBeNull();
-        expect(remove).not.toBeNull();
-
-        remove.click();
-        fixture.detectChanges();
-
-        expect(group.textContent).toContain('Удалить');
-        expect(group.textContent).toContain('Отмена');
-        expect(group.querySelector('a[aria-label="Изменить"]')).toBeNull();
-        expect(buttons.querySelector('button[aria-label="Скачать"]')).toBeNull();
+        expect(row.querySelector('a[href="/files/1"]')).not.toBeNull();
+        expect(row.querySelector('.files__meta time')).not.toBeNull();
+        expect(row.querySelector('a[href="/files/1/edit"]')).toBeNull();
+        expect(row.querySelector('button[aria-label="Скачать"]')).toBeNull();
+        expect(row.querySelector('button[aria-label="Опубликовать"]')).toBeNull();
+        expect(row.querySelector('button[aria-label="Удалить"]')).toBeNull();
+        expect(row.querySelector('.app-action-group')).toBeNull();
 
         fixture.destroy();
     });
@@ -235,6 +216,6 @@ describe('Files', () => {
 
         expect(list).toHaveBeenCalledWith({ page: 1, perPage: 1, filter: { hidden: true } });
         expect(fixture.nativeElement.textContent).toContain('Файлов на модерации: 1');
-        expect(fixture.nativeElement.querySelector('a[href="/files/hidden"]')).not.toBeNull();
+        expect(fixture.nativeElement.textContent).not.toContain('Открыть скрытые');
     });
 });

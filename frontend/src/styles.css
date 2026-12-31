@@ -396,11 +396,6 @@ body [tuiCardLarge][data-appearance='floating'] {
         grid-column: 2;
     }
 
-    .app-row-actions__meta {
-        flex: 1 1 0;
-        min-inline-size: min-content;
-    }
-
     .app-row-actions__label {
         display: inline;
     }

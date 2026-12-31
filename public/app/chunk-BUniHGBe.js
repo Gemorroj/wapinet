@@ -1,1 +1,0 @@
-import{Ba as sZ,Nr as Pi,Ri as eb,Ui as h,f as St,sr as K,xa as or}from"./main-NJCPRDMT.js";function y(){let o=h(St,{optional:!0}),f=o?.control()||h(or,{optional:!0}),p=eb(sZ(f,h(Pi)),{requireSync:!0});return K(()=>{let r=o?.child();return r?r.value():p()})}export{y as t};

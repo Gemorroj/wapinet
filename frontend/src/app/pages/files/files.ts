@@ -7,7 +7,6 @@ import {
     TuiButton,
     TuiCell,
     TuiDropdown,
-    TuiHintDirective,
     TuiIcon,
     TuiInput,
     TuiLink,
@@ -31,9 +30,11 @@ import { FilesApi } from '../../core/api/files-api';
 import { formatBytes } from '../../core/format/format-bytes';
 import { formatDuration } from '../../core/format/format-duration';
 import { describeError } from '../../core/api/problem-details';
+import { readPage } from '../../core/router/page-query';
 import { TagsApi } from '../../core/api/tags-api';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
 import { FilterDrawer } from '../../shared/filter-drawer/filter-drawer';
+import { Pagination } from '../../shared/pagination/pagination';
 import { SortMenu, SortOption } from '../../shared/sort-menu/sort-menu';
 import { FilesNav } from './files-nav/files-nav';
 
@@ -85,8 +86,6 @@ const SORTS: SortOption<Sort>[] = [
     { value: 'views', label: 'По просмотрам' },
     { value: 'relevance', label: 'По релевантности' },
 ];
-import { Pagination } from '../../shared/pagination/pagination';
-import { readPage } from '../../core/router/page-query';
 
 @Component({
     imports: [
@@ -107,7 +106,6 @@ import { readPage } from '../../core/router/page-query';
         TuiComboBox,
         TuiDataListWrapper,
         TuiDropdown,
-        TuiHintDirective,
         TuiIcon,
         TuiInput,
         TuiLink,
@@ -129,7 +127,7 @@ import { readPage } from '../../core/router/page-query';
     templateUrl: './files.html',
 })
 export class Files implements OnInit {
-    protected readonly auth = inject(Auth);
+    private readonly auth = inject(Auth);
     private readonly filesApi = inject(FilesApi);
     private readonly tagsApi = inject(TagsApi);
     private readonly router = inject(Router);
@@ -152,7 +150,6 @@ export class Files implements OnInit {
     protected readonly loading = signal(false);
     protected readonly error = signal<string | null>(null);
     protected readonly notice = signal<string | null>(null);
-    protected readonly pendingDelete = signal<number | null>(null);
     protected readonly hiddenCount = signal<number | null>(null);
 
     protected readonly perPage = 20;
@@ -357,15 +354,6 @@ export class Files implements OnInit {
         });
     }
 
-    protected async publish(file: FileListItem): Promise<void> {
-        try {
-            await this.filesApi.update(file.id, { hidden: false });
-            await this.load();
-        } catch (error) {
-            this.error.set(describeError(error));
-        }
-    }
-
     protected async loadHiddenCount(): Promise<void> {
         if (!this.isAdmin()) {
             return;
@@ -376,16 +364,6 @@ export class Files implements OnInit {
             this.hiddenCount.set(result.total);
         } catch {
             this.hiddenCount.set(null);
-        }
-    }
-
-    protected async confirmDelete(file: FileListItem): Promise<void> {
-        try {
-            await this.filesApi.delete(file.id);
-            this.pendingDelete.set(null);
-            await this.load();
-        } catch (error) {
-            this.error.set(describeError(error));
         }
     }
 
