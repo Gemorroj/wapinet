@@ -10,12 +10,21 @@
 
         <tui-textfield>
             <label tuiLabel>Username</label>
-            <input tuiInput name="username" autocomplete="username" minlength="3" maxlength="180" [(ngModel)]="username" required />
+            <input
+                tuiInput
+                name="username"
+                autocomplete="username"
+                minlength="3"
+                maxlength="180"
+                [ngModel]="username()"
+                (ngModelChange)="username.set($event)"
+                required
+            />
         </tui-textfield>
 
         <tui-textfield>
             <label tuiLabel>E-mail</label>
-            <input tuiInput type="email" name="email" autocomplete="email" maxlength="180" [(ngModel)]="email" required />
+            <input tuiInput type="email" name="email" autocomplete="email" maxlength="180" [ngModel]="email()" (ngModelChange)="email.set($event)" required />
         </tui-textfield>
 
         <app-password-input
@@ -25,8 +34,8 @@
             [maxlength]="4096"
             [minlength]="6"
             [required]="true"
-            [value]="password"
-            (valueChange)="password = $event"
+            [value]="password()"
+            (valueChange)="password.set($event)"
         />
 
         <app-password-input
@@ -36,8 +45,8 @@
             [maxlength]="4096"
             [minlength]="6"
             [required]="true"
-            [value]="passwordRepeat"
-            (valueChange)="passwordRepeat = $event"
+            [value]="passwordRepeat()"
+            (valueChange)="passwordRepeat.set($event)"
         />
 
         @if (appConfig.config()?.captcha?.enabled && captchaActive()) {

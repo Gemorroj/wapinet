@@ -36,4 +36,22 @@ describe('UserList', () => {
 
         expect(fixture.nativeElement.textContent).toContain('Пользователей не найдено.');
     });
+
+    it('shows an optional empty action', () => {
+        const fixture = TestBed.createComponent(UserList);
+        const action = vi.fn();
+
+        fixture.componentRef.setInput('items', []);
+        fixture.componentRef.setInput('emptyText', 'Пользователи не найдены.');
+        fixture.componentRef.setInput('emptyActionLabel', 'Сбросить поиск');
+        fixture.componentInstance.emptyAction.subscribe(action);
+        fixture.detectChanges();
+
+        const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+
+        button.click();
+
+        expect(action).toHaveBeenCalledTimes(1);
+        expect(button.textContent).toContain('Сбросить поиск');
+    });
 });

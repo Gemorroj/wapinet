@@ -186,6 +186,8 @@ describe('Guestbook', () => {
             (button) => 'Ответить' === button.textContent?.trim(),
         );
 
+        expect(reply?.hasAttribute('tuiLink')).toBe(true);
+
         reply?.click();
         fixture.detectChanges();
         await fixture.whenStable();
@@ -247,6 +249,44 @@ describe('Guestbook', () => {
         await component.submit();
 
         expect(captcha.reset).toHaveBeenCalledWith(1);
+
+        fixture.destroy();
+    });
+
+    it('keeps compact administrator actions in the comment header', async () => {
+        admin = true;
+
+        const fixture = TestBed.createComponent(Guestbook);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const comment = fixture.nativeElement.querySelector('.app-comment') as HTMLElement;
+        const head = comment.querySelector('.app-comment__head') as HTMLElement;
+        const actions = head.querySelector('.app-comment__actions') as HTMLElement;
+        const adminActions = head.querySelector('.app-action-group') as HTMLElement;
+
+        expect(actions.textContent).toContain('Ответить');
+        expect(adminActions.querySelector('button[aria-label="Изменить"] tui-icon')).not.toBeNull();
+        expect(adminActions.querySelector('button[aria-label="Удалить"] tui-icon')).not.toBeNull();
+
+        (adminActions.querySelector('button[aria-label="Удалить"]') as HTMLButtonElement).click();
+        fixture.detectChanges();
+
+        expect(adminActions.textContent).toContain('Удалить');
+        expect(adminActions.textContent).toContain('Отмена');
+        expect(adminActions.querySelector('button[aria-label="Изменить"]')).toBeNull();
+
+        const cancel = [...adminActions.querySelectorAll('button')].find((button) => 'Отмена' === button.textContent?.trim());
+
+        cancel?.click();
+        fixture.detectChanges();
+
+        (adminActions.querySelector('button[aria-label="Изменить"]') as HTMLButtonElement).click();
+        fixture.detectChanges();
+
+        expect(comment.querySelector('.guestbook__edit')).not.toBeNull();
+        expect(head.querySelector('.app-action-group')).toBeNull();
 
         fixture.destroy();
     });

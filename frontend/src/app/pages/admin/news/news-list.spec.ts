@@ -43,6 +43,8 @@ describe('AdminNewsList', () => {
 
         expect(api.list).toHaveBeenCalledWith(1);
         expect(element.textContent).toContain('Новость');
+        expect(element.querySelector('.app-list__row .app-row-actions__meta time')).not.toBeNull();
+        expect(element.querySelector('.app-list__row .app-row-actions__buttons .app-action-group button[aria-label="Удалить"]')).not.toBeNull();
     });
 
     it('reads the page from the URL and deletes a news item', async () => {

@@ -70,16 +70,6 @@
     color: var(--tui-text-secondary);
 }
 
-.validator__place {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    font: inherit;
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 0.15em;
-}
-
 .validator__place:hover {
     color: var(--tui-text-action);
 }

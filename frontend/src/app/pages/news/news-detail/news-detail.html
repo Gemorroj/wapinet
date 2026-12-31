@@ -14,10 +14,12 @@
 
         <article class="app-comment">
             <header class="app-comment__head">
-                <span class="app-comment__meta">Опубликовано {{ item.createdAt | relativeDate }}</span>
-                @if (item.updatedAt) {
-                    <span class="app-comment__meta">Обновлено {{ item.updatedAt | relativeDate }}</span>
-                }
+                <div class="app-comment__identity">
+                    <span class="app-comment__meta">Опубликовано {{ item.createdAt | relativeDate }}</span>
+                    @if (item.updatedAt) {
+                        <span class="app-comment__meta">Обновлено {{ item.updatedAt | relativeDate }}</span>
+                    }
+                </div>
             </header>
 
             <div class="app-comment__body">

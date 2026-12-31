@@ -26,7 +26,8 @@ describe('Gists', () => {
         page: 1,
         perPage: 10,
     });
-    const auth = { authenticated: () => false };
+    let authenticated = false;
+    const auth = { authenticated: () => authenticated, user: () => null };
     const params = new BehaviorSubject(convertToParamMap({}));
     const queryParams = new BehaviorSubject(convertToParamMap({}));
     const route = {
@@ -36,6 +37,7 @@ describe('Gists', () => {
     };
 
     beforeEach(async () => {
+        authenticated = false;
         list.mockClear();
         params.next(convertToParamMap({}));
         queryParams.next(convertToParamMap({}));
@@ -65,6 +67,39 @@ describe('Gists', () => {
         });
         expect(fixture.nativeElement.textContent).toContain('Первая запись');
         expect(fixture.nativeElement.textContent).toContain('alice');
+
+        fixture.destroy();
+    });
+
+    it('shows the current sort in the toolbar without filters', async () => {
+        authenticated = true;
+        queryParams.next(convertToParamMap({ sort: 'relevance' }));
+
+        const fixture = TestBed.createComponent(Gists);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelector('button[aria-label="Сортировка: По релевантности"]')).not.toBeNull();
+        expect(fixture.nativeElement.querySelector('button[aria-label="Фильтры"]')).toBeNull();
+        expect(fixture.nativeElement.querySelector('button[aria-label="Мои записи"]')).toBeNull();
+
+        fixture.destroy();
+    });
+
+    it('offers to reset filters when nothing is found', async () => {
+        list.mockResolvedValueOnce({ items: [], total: 0, page: 1, perPage: 20 });
+        queryParams.next(convertToParamMap({ q: 'missing' }));
+
+        const fixture = TestBed.createComponent(Gists);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const text = fixture.nativeElement.textContent as string;
+
+        expect(text).toContain('Ничего не найдено.');
+        expect(text).toContain('Сбросить поиск');
 
         fixture.destroy();
     });

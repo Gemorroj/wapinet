@@ -22,13 +22,7 @@
             </button>
         </tui-textfield>
 
-        <button tuiButton type="button" size="s" appearance="secondary" (click)="filtersOpen.set(true)" aria-label="Фильтры">
-            <tui-icon icon="@tui.sliders-horizontal" />
-            <span class="gists__toolbar-label">Фильтры</span>
-            @if (activeFilterCount() > 0) {
-                <span tuiBadge size="s">{{ activeFilterCount() }}</span>
-            }
-        </button>
+        <app-sort-menu [options]="sorts" [value]="sort()" (valueChange)="selectSort($event)" />
 
         @if (auth.authenticated()) {
             <a tuiButton size="s" routerLink="/gist/new" aria-label="Написать запись">
@@ -37,37 +31,6 @@
             </a>
         }
     </div>
-
-    <app-filter-drawer [open]="filtersOpen()" (closed)="filtersOpen.set(false)" (applied)="applyFilters()" (clear)="resetFilters()">
-        <div class="gists__sorts" role="group" aria-label="Сортировка">
-            @for (option of sorts; track option.value) {
-                <button tuiChip type="button" [appearance]="sort() === option.value ? 'primary' : 'neutral'" (click)="selectSort(option)">
-                    {{ option.label }}
-                </button>
-            }
-        </div>
-
-        @if (!username()) {
-            <tui-textfield>
-                <label tuiLabel>Автор</label>
-                <input
-                    tuiInput
-                    maxlength="180"
-                    placeholder="Точное имя"
-                    [disabled]="mine()"
-                    [ngModel]="author()"
-                    (ngModelChange)="author.set($event)"
-                    (keyup.enter)="applyFilters()"
-                />
-            </tui-textfield>
-
-            @if (auth.authenticated()) {
-                <div class="gists__filter-toggles">
-                    <button tuiChip type="button" [appearance]="mine() ? 'primary' : 'neutral'" (click)="mine.set(!mine())">Мои записи</button>
-                </div>
-            }
-        }
-    </app-filter-drawer>
 
     @if (loading()) {
         <tui-loader [loading]="true" />
@@ -94,7 +57,14 @@
             </div>
         } @empty {
             @if (!loading()) {
-                <div tuiNotification>Записей нет.</div>
+                <div tuiNotification>
+                    @if (hasSearch()) {
+                        Ничего не найдено.
+                        <button tuiLink type="button" (click)="resetSearch()">Сбросить поиск</button>
+                    } @else {
+                        Записей пока нет.
+                    }
+                </div>
             }
         }
     </div>

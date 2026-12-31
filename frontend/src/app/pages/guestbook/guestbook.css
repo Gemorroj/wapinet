@@ -25,38 +25,40 @@
 }
 
 .guestbook__reply {
-    margin-inline-start: auto;
-    padding: 0;
-    border: 0;
-    background: transparent;
     color: var(--tui-text-secondary);
-    font: inherit;
     font-size: 0.8125rem;
-    cursor: pointer;
 }
 
 .guestbook__reply:hover {
     color: var(--tui-text-action);
-    text-decoration: underline;
 }
 
 .guestbook__anonymous {
     display: inline-flex;
     gap: 0.375rem;
     align-items: center;
-    padding: 0;
-    border: 0;
-    background: transparent;
     color: var(--tui-text-action);
-    font: inherit;
-    cursor: pointer;
 }
 
 .guestbook__anonymous[aria-expanded='true'] {
     color: var(--tui-text-secondary);
 }
 
+@media (max-width: 50rem) {
+    .guestbook__anonymous {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
+
+    .guestbook__anonymous span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
 .guestbook__flag {
+    flex: 0 0 auto;
     inline-size: 1rem;
     block-size: 0.75rem;
     object-fit: cover;
@@ -76,13 +78,6 @@
     font-size: 0.9375rem;
     line-height: 1.45;
     overflow-wrap: anywhere;
-}
-
-.guestbook__admin-actions {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-    align-items: center;
 }
 
 .guestbook__edit {

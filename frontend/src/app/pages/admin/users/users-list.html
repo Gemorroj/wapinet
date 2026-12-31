@@ -10,7 +10,16 @@
 
     <div class="admin-toolbar">
         <tui-textfield class="admin-toolbar__search" tuiTextfieldSize="s">
-            <input tuiInput name="q" maxlength="255" placeholder="Поиск" aria-label="Поиск пользователей" [(ngModel)]="q" (keyup.enter)="search()" />
+            <input
+                tuiInput
+                name="q"
+                maxlength="255"
+                placeholder="Поиск"
+                aria-label="Поиск пользователей"
+                [ngModel]="q()"
+                (ngModelChange)="q.set($event)"
+                (keyup.enter)="search()"
+            />
             <button tuiButton type="button" size="s" appearance="flat" (click)="search()" aria-label="Найти">
                 <tui-icon icon="@tui.search" />
             </button>
@@ -23,7 +32,7 @@
 
     <div class="app-list">
         @for (user of items(); track user.id) {
-            <div tuiCell>
+            <div tuiCell class="app-list__row">
                 <div tuiTitle>
                     <span class="admin-users__name">
                         {{ user.username }}
@@ -37,44 +46,56 @@
                     <div tuiSubtitle>{{ user.email }}</div>
                 </div>
 
-                <div tuiAccessories class="admin-row-actions">
-                    <time class="app-row-meta" [attr.datetime]="user.createdAt" title="Дата регистрации">
-                        {{ user.createdAt | date: 'dd.MM.yyyy' }}
-                    </time>
+                <div tuiAccessories class="app-row-actions">
+                    <div class="app-row-actions__meta">
+                        <time class="app-row-meta" [attr.datetime]="user.createdAt" title="Дата регистрации">
+                            {{ user.createdAt | date: 'dd.MM.yyyy' }}
+                        </time>
+                    </div>
 
-                    <a
-                        tuiButton
-                        size="s"
-                        appearance="flat"
-                        [routerLink]="['/admin/users', user.id, 'edit']"
-                        [queryParams]="{ returnUrl: router.url }"
-                        aria-label="Изменить"
-                        title="Изменить"
-                    >
-                        <tui-icon icon="@tui.pencil" />
-                    </a>
-
-                    @if (pendingDelete() === user.id) {
-                        <button tuiButton type="button" size="s" appearance="primary-destructive" (click)="remove(user.id)">Удалить</button>
-                        <button tuiButton type="button" size="s" appearance="secondary" (click)="pendingDelete.set(null)">Отмена</button>
-                    } @else {
-                        <button
-                            tuiButton
-                            type="button"
-                            size="s"
-                            appearance="flat-destructive"
-                            aria-label="Удалить"
-                            title="Удалить"
-                            (click)="pendingDelete.set(user.id)"
-                        >
-                            <tui-icon icon="@tui.trash" />
-                        </button>
-                    }
+                    <div class="app-row-actions__buttons">
+                        <span class="app-action-group">
+                            @if (pendingDelete() === user.id) {
+                                <button tuiButton type="button" size="s" appearance="primary-destructive" (click)="remove(user.id)">Удалить</button>
+                                <button tuiButton type="button" size="s" appearance="flat" (click)="pendingDelete.set(null)">Отмена</button>
+                            } @else {
+                                <a
+                                    tuiButton
+                                    size="s"
+                                    appearance="flat"
+                                    [routerLink]="['/admin/users', user.id, 'edit']"
+                                    [queryParams]="{ returnUrl: router.url }"
+                                    aria-label="Изменить"
+                                    title="Изменить"
+                                >
+                                    <tui-icon icon="@tui.pencil" />
+                                </a>
+                                <button
+                                    tuiButton
+                                    type="button"
+                                    size="s"
+                                    appearance="flat-destructive"
+                                    aria-label="Удалить"
+                                    title="Удалить"
+                                    (click)="pendingDelete.set(user.id)"
+                                >
+                                    <tui-icon icon="@tui.trash" />
+                                </button>
+                            }
+                        </span>
+                    </div>
                 </div>
             </div>
         } @empty {
             @if (!loading()) {
-                <div tuiNotification>Пользователей нет.</div>
+                <div tuiNotification>
+                    @if ('' !== q().trim()) {
+                        Пользователи не найдены.
+                        <button tuiLink type="button" (click)="resetSearch()">Сбросить поиск</button>
+                    } @else {
+                        Пользователей пока нет.
+                    }
+                </div>
             }
         }
     </div>

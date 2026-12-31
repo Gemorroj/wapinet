@@ -45,4 +45,27 @@ describe('GistDetail', () => {
 
         fixture.destroy();
     });
+
+    it('keeps edit and delete actions in the header pill', async () => {
+        const fixture = TestBed.createComponent(GistDetail);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const element = fixture.nativeElement as HTMLElement;
+        const head = element.querySelector('.app-comment__head') as HTMLElement;
+        const group = head.querySelector('.app-action-group') as HTMLElement;
+
+        expect(group.querySelector('a[aria-label="Редактировать"]')).not.toBeNull();
+        expect(group.querySelector('button[aria-label="Удалить"]')).not.toBeNull();
+
+        (group.querySelector('button[aria-label="Удалить"]') as HTMLButtonElement).click();
+        fixture.detectChanges();
+
+        expect(group.textContent).toContain('Удалить');
+        expect(group.textContent).toContain('Отмена');
+        expect(group.querySelector('a[aria-label="Редактировать"]')).toBeNull();
+
+        fixture.destroy();
+    });
 });

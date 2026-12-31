@@ -29,10 +29,10 @@ export class Registration implements OnInit {
     protected readonly error = signal<string | null>(null);
     protected readonly captchaActive = signal(false);
     protected readonly captchaToken = signal<string | null>(null);
-    protected username = '';
-    protected email = '';
-    protected password = '';
-    protected passwordRepeat = '';
+    protected readonly username = signal('');
+    protected readonly email = signal('');
+    protected readonly password = signal('');
+    protected readonly passwordRepeat = signal('');
 
     async ngOnInit(): Promise<void> {
         try {
@@ -45,7 +45,7 @@ export class Registration implements OnInit {
     protected async submit(): Promise<void> {
         this.error.set(null);
 
-        if (this.password !== this.passwordRepeat) {
+        if (this.password() !== this.passwordRepeat()) {
             this.error.set('Пароли не совпадают.');
 
             return;
@@ -70,13 +70,13 @@ export class Registration implements OnInit {
 
         try {
             await this.usersApi.register({
-                username: this.username,
-                email: this.email,
-                password: this.password,
+                username: this.username(),
+                email: this.email(),
+                password: this.password(),
                 captchaToken: this.captchaToken(),
             });
 
-            await this.router.navigate(['/login'], { queryParams: { registered: this.username } });
+            await this.router.navigate(['/login'], { queryParams: { registered: this.username() } });
         } catch (error) {
             if (this.appConfig.config()?.captcha?.enabled) {
                 this.captchaToken.set(null);

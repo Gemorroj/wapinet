@@ -1,0 +1,19 @@
+:host {
+    display: inline-flex;
+}
+
+.sort-menu__chevron {
+    font-size: 1rem;
+}
+
+.sort-menu__check {
+    margin-inline-start: auto;
+    color: var(--tui-text-action);
+}
+
+@media (max-width: 50rem) {
+    .sort-menu__label,
+    .sort-menu__chevron {
+        display: none;
+    }
+}

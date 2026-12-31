@@ -9,7 +9,12 @@
         </a>
     } @empty {
         @if (!loading()) {
-            <div tuiNotification>{{ emptyText() }}</div>
+            <div tuiNotification>
+                {{ emptyText() }}
+                @if (emptyActionLabel(); as label) {
+                    <button tuiLink type="button" (click)="emptyAction.emit()">{{ label }}</button>
+                }
+            </div>
         }
     }
 </div>

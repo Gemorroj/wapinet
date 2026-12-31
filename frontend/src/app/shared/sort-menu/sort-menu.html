@@ -1,0 +1,29 @@
+<button
+    tuiButton
+    type="button"
+    size="s"
+    appearance="flat"
+    [tuiDropdown]="menu"
+    tuiDropdownAlign="end"
+    [tuiDropdownOpen]="open()"
+    (tuiDropdownOpenChange)="open.set($event)"
+    [attr.aria-label]="'Сортировка: ' + label()"
+    [attr.title]="'Сортировка: ' + label()"
+>
+    <tui-icon icon="@tui.arrow-down-up" />
+    <span class="sort-menu__label">{{ label() }}</span>
+    <tui-icon class="sort-menu__chevron" icon="@tui.chevron-down" />
+</button>
+
+<ng-template #menu>
+    <tui-data-list>
+        @for (option of options(); track option.value) {
+            <button tuiOption type="button" (click)="select(option)">
+                {{ option.label }}
+                @if (option.value === value()) {
+                    <tui-icon class="sort-menu__check" icon="@tui.check" />
+                }
+            </button>
+        }
+    </tui-data-list>
+</ng-template>

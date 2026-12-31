@@ -2,7 +2,7 @@ import { Component, DestroyRef, OnInit, ViewChild, computed, inject, signal } fr
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Data, Router } from '@angular/router';
-import { TuiButton, TuiLoader, TuiNotificationDirective, TuiTextfield, TuiTitle, tuiItemsHandlersProvider } from '@taiga-ui/core';
+import { TuiButton, TuiLink, TuiLoader, TuiNotificationDirective, TuiTextfield, TuiTitle, tuiItemsHandlersProvider } from '@taiga-ui/core';
 import { TuiChip } from '@taiga-ui/kit/components/chip';
 import { TuiSelect } from '@taiga-ui/kit/components/select';
 import { TuiTabs } from '@taiga-ui/kit/components/tabs';
@@ -122,6 +122,7 @@ const WARNINGS: readonly SelectOption<WarningType>[] = [
         TuiButton,
         TuiCardLarge,
         TuiChip,
+        TuiLink,
         TuiLoader,
         TuiNotificationDirective,
         TuiSelect,

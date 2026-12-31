@@ -16,47 +16,59 @@
             <header class="app-comment__head">
                 <app-user-avatar size="xs" [avatarUrl]="item.avatarUrl" [alt]="item.user?.username ?? 'Автор'" [isOnline]="item.isOnline" />
 
-                @if (item.user; as user) {
-                    <a class="app-comment__author" [routerLink]="['/user/profile', user.username]">{{ user.username }}</a>
-                }
-                <span class="app-comment__meta">{{ item.createdAt | relativeDate }}</span>
-                @if (item.updatedAt) {
-                    <span class="app-comment__meta">Обновлено {{ item.updatedAt | relativeDate }}</span>
+                <div class="app-comment__identity">
+                    @if (item.user; as user) {
+                        <a class="app-comment__author" [routerLink]="['/user/profile', user.username]">{{ user.username }}</a>
+                    }
+                    <span class="app-comment__meta">{{ item.createdAt | relativeDate }}</span>
+                    @if (item.updatedAt) {
+                        <span class="app-comment__meta">Обновлено {{ item.updatedAt | relativeDate }}</span>
+                    }
+                </div>
+
+                @if (item.canEdit || item.canDelete) {
+                    <div class="app-comment__actions">
+                        <span class="app-action-group">
+                            @if (confirmingDelete()) {
+                                <button tuiButton type="button" size="xs" appearance="primary-destructive" [disabled]="deleting()" (click)="delete()">
+                                    Удалить
+                                </button>
+                                <button tuiButton type="button" size="xs" appearance="flat" (click)="confirmingDelete.set(false)">Отмена</button>
+                            } @else {
+                                @if (item.canEdit) {
+                                    <a
+                                        tuiButton
+                                        size="xs"
+                                        appearance="flat"
+                                        [routerLink]="['/gist/edit', item.id]"
+                                        aria-label="Редактировать"
+                                        title="Редактировать"
+                                    >
+                                        <tui-icon icon="@tui.pencil" />
+                                    </a>
+                                }
+                                @if (item.canDelete) {
+                                    <button
+                                        tuiButton
+                                        type="button"
+                                        size="xs"
+                                        appearance="flat-destructive"
+                                        aria-label="Удалить"
+                                        title="Удалить"
+                                        (click)="confirmingDelete.set(true)"
+                                    >
+                                        <tui-icon icon="@tui.trash" />
+                                    </button>
+                                }
+                            }
+                        </span>
+                    </div>
                 }
             </header>
 
             <div class="app-comment__body">
                 <div class="gist-detail__content" appCodeHighlight [innerHTML]="item.bodyHtml"></div>
             </div>
-
-            @if (item.canEdit || item.canDelete) {
-                <footer class="app-comment__footer app-actions">
-                    @if (item.canEdit) {
-                        <a tuiButton size="s" appearance="flat" [routerLink]="['/gist/edit', item.id]">
-                            <tui-icon icon="@tui.pencil" />
-                            Редактировать
-                        </a>
-                    }
-
-                    @if (item.canDelete) {
-                        @if (confirmingDelete()) {
-                            <button tuiButton type="button" size="s" appearance="primary-destructive" [disabled]="deleting()" (click)="delete()">
-                                <tui-icon icon="@tui.trash" />
-                                Точно удалить
-                            </button>
-                            <button tuiButton type="button" size="s" appearance="flat" (click)="confirmingDelete.set(false)">
-                                <tui-icon icon="@tui.x" />
-                                Отмена
-                            </button>
-                        } @else {
-                            <button tuiButton type="button" size="s" appearance="flat-destructive" (click)="confirmingDelete.set(true)">
-                                <tui-icon icon="@tui.trash" />
-                                Удалить
-                            </button>
-                        }
-                    }
-                </footer>
-            }
         </article>
 
         <app-vk-comments [xid]="'gist-' + item.id" />

@@ -39,8 +39,12 @@ describe('AdminUsersList', () => {
         fixture.detectChanges();
 
         expect(api.adminList).toHaveBeenCalledWith({ q: null, page: 1 });
-        expect((fixture.nativeElement as HTMLElement).textContent).toContain('admin@example.com');
-        expect((fixture.nativeElement as HTMLElement).textContent).toContain('Админ');
+        const element = fixture.nativeElement as HTMLElement;
+
+        expect(element.textContent).toContain('admin@example.com');
+        expect(element.textContent).toContain('Админ');
+        expect(element.querySelector('.app-list__row .app-row-actions__meta time')).not.toBeNull();
+        expect(element.querySelector('.app-list__row .app-row-actions__buttons .app-action-group button[aria-label="Удалить"]')).not.toBeNull();
     });
 
     it('reads search and page from the URL', async () => {
@@ -52,5 +56,21 @@ describe('AdminUsersList', () => {
         await fixture.whenStable();
 
         expect(api.adminList).toHaveBeenCalledWith({ q: 'bob', page: 2 });
+    });
+
+    it('offers to reset the search when no users are found', async () => {
+        api.adminList.mockResolvedValueOnce({ items: [], total: 0, page: 1, perPage: 50 });
+        queryParams.next(convertToParamMap({ q: 'missing' }));
+
+        const fixture = TestBed.createComponent(AdminUsersList);
+
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const text = (fixture.nativeElement as HTMLElement).textContent as string;
+
+        expect(text).toContain('Пользователи не найдены.');
+        expect(text).toContain('Сбросить поиск');
     });
 });

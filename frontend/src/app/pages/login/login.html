@@ -14,7 +14,7 @@
 
         <tui-textfield>
             <label tuiLabel>Логин</label>
-            <input tuiInput name="username" autocomplete="username" maxlength="180" [(ngModel)]="username" required />
+            <input tuiInput name="username" autocomplete="username" maxlength="180" [ngModel]="username()" (ngModelChange)="username.set($event)" required />
         </tui-textfield>
 
         <app-password-input
@@ -23,8 +23,8 @@
             autocomplete="current-password"
             [maxlength]="4096"
             [required]="true"
-            [value]="password"
-            (valueChange)="password = $event"
+            [value]="password()"
+            (valueChange)="password.set($event)"
         />
 
         <div class="app-form-actions">

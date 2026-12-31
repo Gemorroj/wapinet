@@ -3,12 +3,13 @@ import { provideRouter } from '@angular/router';
 import { provideTaiga } from '@taiga-ui/core';
 
 import { FileInformation } from './information';
+import { Auth } from '../../../core/auth/auth';
 
 describe('FileInformation', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [FileInformation],
-            providers: [provideRouter([]), provideTaiga()],
+            providers: [{ provide: Auth, useValue: { isAdmin: () => false } }, provideRouter([]), provideTaiga()],
         }).compileComponents();
     });
 

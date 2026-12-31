@@ -24,8 +24,8 @@ export class Login implements OnInit {
     protected readonly error = signal<string | null>(null);
     protected readonly registered = signal<string | null>(null);
 
-    protected username = '';
-    protected password = '';
+    protected readonly username = signal('');
+    protected readonly password = signal('');
 
     private returnUrl = '/files';
 
@@ -35,7 +35,7 @@ export class Login implements OnInit {
         const registered = this.route.snapshot.queryParamMap.get('registered');
 
         if (registered) {
-            this.username = registered;
+            this.username.set(registered);
             this.registered.set(registered);
         }
 
@@ -49,7 +49,7 @@ export class Login implements OnInit {
         this.loading.set(true);
 
         try {
-            await this.auth.login(this.username, this.password);
+            await this.auth.login(this.username(), this.password());
             await this.router.navigateByUrl(this.returnUrl);
         } catch {
             this.error.set('Неверный логин или пароль.');

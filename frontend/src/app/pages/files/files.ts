@@ -3,7 +3,18 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiCell, TuiDropdown, TuiIcon, TuiInput, TuiLoader, TuiNotificationDirective, TuiTitle, tuiItemsHandlersProvider } from '@taiga-ui/core';
+import {
+    TuiButton,
+    TuiCell,
+    TuiDropdown,
+    TuiIcon,
+    TuiInput,
+    TuiLink,
+    TuiLoader,
+    TuiNotificationDirective,
+    TuiTitle,
+    tuiItemsHandlersProvider,
+} from '@taiga-ui/core';
 import { TuiAvatar } from '@taiga-ui/kit/components/avatar';
 import { TuiBadge } from '@taiga-ui/kit/components/badge';
 import { TuiChip } from '@taiga-ui/kit/components/chip';
@@ -23,10 +34,18 @@ import { describeError } from '../../core/api/problem-details';
 import { TagsApi } from '../../core/api/tags-api';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
 import { FilterDrawer } from '../../shared/filter-drawer/filter-drawer';
+import { SortMenu, SortOption } from '../../shared/sort-menu/sort-menu';
+import { FilesNav } from './files-nav/files-nav';
 
 type Category = 'video' | 'audio' | 'image' | 'text' | 'office' | 'archive' | 'android' | 'java' | 'windows' | 'playlist' | 'torrent' | 'other';
 type DateFilter = 'all' | 'today' | 'yesterday';
 type Sort = 'newest' | 'oldest' | 'name' | 'views' | 'relevance';
+type FilterKey = 'category' | 'date' | 'tag' | 'user' | 'mine' | 'hidden';
+
+interface ActiveFilter {
+    key: FilterKey;
+    label: string;
+}
 
 interface FilterOption {
     value: string | null;
@@ -59,7 +78,7 @@ const DATES: Array<{ value: DateFilter; label: string }> = [
     { value: 'yesterday', label: 'Вчера' },
 ];
 
-const SORTS: Array<{ value: Sort; label: string }> = [
+const SORTS: SortOption<Sort>[] = [
     { value: 'newest', label: 'Сначала новые' },
     { value: 'oldest', label: 'Сначала старые' },
     { value: 'name', label: 'По имени' },
@@ -71,6 +90,8 @@ import { readPage } from '../../core/router/page-query';
 
 @Component({
     imports: [
+        FilesNav,
+        SortMenu,
         FilterDrawer,
         Pagination,
         Breadcrumbs,
@@ -88,6 +109,7 @@ import { readPage } from '../../core/router/page-query';
         TuiDropdown,
         TuiIcon,
         TuiInput,
+        TuiLink,
         TuiLoader,
         TuiNativeSelect,
         TuiNotificationDirective,
@@ -122,7 +144,6 @@ export class Files implements OnInit {
     protected readonly sort = signal<Sort>('newest');
     protected readonly categoryOption = computed(() => CATEGORIES.find((item) => item.value === this.category()) ?? CATEGORIES[0]);
     protected readonly dateOption = computed(() => DATES.find((item) => item.value === this.date()) ?? DATES[0]);
-    protected readonly sortOption = computed(() => SORTS.find((item) => item.value === this.sort()) ?? SORTS[0]);
 
     protected readonly items = signal<FileListItem[]>([]);
     protected readonly total = signal(0);
@@ -136,11 +157,11 @@ export class Files implements OnInit {
     protected readonly perPage = 20;
     protected readonly isAdmin = this.auth.isAdmin;
 
-    protected q = '';
-    protected tag = '';
-    protected user = '';
-    protected mine = false;
-    protected hiddenFilter = false;
+    protected readonly q = signal('');
+    protected readonly tag = signal('');
+    protected readonly user = signal('');
+    protected readonly mine = signal(false);
+    protected readonly hiddenFilter = signal(false);
 
     protected readonly filtersOpen = signal(false);
     protected readonly tagSuggestions = signal<string[]>([]);
@@ -161,16 +182,57 @@ export class Files implements OnInit {
         await this.navigateWithFilters();
     }
 
-    protected activeFilterCount(): number {
-        return [
-            this.category() !== null,
-            this.date() !== 'all',
-            this.sort() !== 'newest',
-            this.tag.trim() !== '',
-            this.user.trim() !== '',
-            this.mine,
-            this.hiddenFilter,
-        ].filter(Boolean).length;
+    protected readonly activeFilters = computed<ActiveFilter[]>(() => {
+        const filters: ActiveFilter[] = [];
+
+        if (null !== this.category()) {
+            filters.push({ key: 'category', label: this.categoryOption().label });
+        }
+        if ('all' !== this.date()) {
+            filters.push({ key: 'date', label: this.dateOption().label });
+        }
+        if ('' !== this.tag().trim()) {
+            filters.push({ key: 'tag', label: `#${this.tag().trim()}` });
+        }
+        if ('' !== this.user().trim()) {
+            filters.push({ key: 'user', label: `Автор: ${this.user().trim()}` });
+        }
+        if (this.mine()) {
+            filters.push({ key: 'mine', label: 'Мои файлы' });
+        }
+        if (this.hiddenFilter()) {
+            filters.push({ key: 'hidden', label: 'Скрытые' });
+        }
+
+        return filters;
+    });
+    protected readonly activeFilterCount = computed(() => this.activeFilters().length);
+    protected readonly hasActiveFilters = computed(() => this.activeFilters().length > 0 || '' !== this.q().trim());
+
+    protected async removeFilter(key: FilterKey): Promise<void> {
+        switch (key) {
+            case 'category':
+                this.category.set(null);
+                break;
+            case 'date':
+                this.date.set('all');
+                break;
+            case 'tag':
+                this.tag.set('');
+                break;
+            case 'user':
+                this.user.set('');
+                break;
+            case 'mine':
+                this.mine.set(false);
+                break;
+            case 'hidden':
+                this.hiddenFilter.set(false);
+                await this.router.navigate(['/files'], { queryParams: this.filterQueryParams() });
+                return;
+        }
+
+        await this.navigateWithFilters();
     }
 
     protected async applyFilters(): Promise<void> {
@@ -188,9 +250,15 @@ export class Files implements OnInit {
         await this.navigateWithFilters();
     }
 
-    protected async setSortOption(option: FilterOption): Promise<void> {
-        this.sort.set(option.value as Sort);
-        await this.navigateWithFilters();
+    protected selectSort(value: string): void {
+        const option = SORTS.find((item) => item.value === value);
+
+        if (!option) {
+            return;
+        }
+
+        this.sort.set(option.value);
+        void this.navigateWithFilters();
     }
 
     protected onTagInput(event: Event): void {
@@ -208,7 +276,7 @@ export class Files implements OnInit {
     }
 
     protected onTagChange(value: string | null): void {
-        this.tag = value ?? '';
+        this.tag.set(value ?? '');
     }
 
     private async loadTagSuggestions(query: string): Promise<void> {
@@ -244,7 +312,7 @@ export class Files implements OnInit {
             return;
         }
 
-        this.mine = !this.mine;
+        this.mine.update((mine) => !mine);
         await this.navigateWithFilters();
     }
 
@@ -253,28 +321,28 @@ export class Files implements OnInit {
             return;
         }
 
-        if (this.hiddenFilter) {
+        if (this.hiddenFilter()) {
             await this.router.navigate(['/files']);
             return;
         }
 
-        this.hiddenFilter = true;
+        this.hiddenFilter.set(true);
         await this.navigateWithFilters();
     }
 
     protected async resetFilters(): Promise<void> {
-        if (this.hiddenFilter) {
+        if (this.hiddenFilter()) {
             await this.router.navigate(['/files']);
             return;
         }
 
-        this.q = '';
+        this.q.set('');
         this.category.set(null);
         this.date.set('all');
-        this.tag = '';
-        this.user = '';
+        this.tag.set('');
+        this.user.set('');
         this.sort.set('newest');
-        this.mine = false;
+        this.mine.set(false);
         this.tagSuggestions.set([]);
         this.filtersOpen.set(false);
         await this.navigateWithFilters();
@@ -353,7 +421,7 @@ export class Files implements OnInit {
     }
 
     private readQueryParams(params: ParamMap): void {
-        this.q = params.get('q') ?? '';
+        this.q.set(params.get('q') ?? '');
         this.page.set(readPage(params));
 
         const category = params.get('category');
@@ -361,13 +429,13 @@ export class Files implements OnInit {
 
         const date = params.get('date');
         this.date.set(date === 'today' || date === 'yesterday' ? date : 'all');
-        this.tag = params.get('tag') ?? '';
-        this.user = params.get('user') ?? '';
-        this.hiddenFilter = this.route.snapshot.data['hidden'] === true || params.get('hidden') === '1';
+        this.tag.set(params.get('tag') ?? '');
+        this.user.set(params.get('user') ?? '');
+        this.hiddenFilter.set(this.route.snapshot.data['hidden'] === true || params.get('hidden') === '1');
 
         const sort = params.get('sort');
         this.sort.set(sort !== null && SORTS.some((item) => item.value === sort) ? (sort as Sort) : 'newest');
-        this.mine = params.get('mine') === '1';
+        this.mine.set(params.get('mine') === '1');
         this.notice.set(params.get('uploaded') === '1' ? 'Файл загружен. Он появится в публичном списке после проверки администратором.' : null);
     }
 
@@ -375,21 +443,25 @@ export class Files implements OnInit {
      * Filter changes go through the URL so the page can be shared and the
      * browser history works exactly like on other list pages.
      */
+    private filterQueryParams(): Record<string, string | null> {
+        return {
+            q: this.q().trim() || null,
+            category: this.category(),
+            date: 'all' === this.date() ? null : this.date(),
+            sort: 'newest' === this.sort() ? null : this.sort(),
+            tag: this.tag().trim() || null,
+            user: this.user().trim() || null,
+            mine: this.mine() ? '1' : null,
+            hidden: this.hiddenFilter() ? '1' : null,
+            uploaded: null,
+            page: null,
+        };
+    }
+
     private async navigateWithFilters(): Promise<void> {
         await this.router.navigate([], {
             relativeTo: this.route,
-            queryParams: {
-                q: this.q.trim() || null,
-                category: this.category(),
-                date: 'all' === this.date() ? null : this.date(),
-                sort: 'newest' === this.sort() ? null : this.sort(),
-                tag: this.tag.trim() || null,
-                user: this.user.trim() || null,
-                mine: this.mine ? '1' : null,
-                hidden: this.hiddenFilter ? '1' : null,
-                uploaded: null,
-                page: null,
-            },
+            queryParams: this.filterQueryParams(),
             queryParamsHandling: 'merge',
         });
     }
@@ -404,20 +476,20 @@ export class Files implements OnInit {
                 perPage: this.perPage,
                 sort: this.sort(),
                 filter: {
-                    q: this.q === '' ? undefined : this.q,
+                    q: this.q() === '' ? undefined : this.q(),
                     category: this.category() ?? undefined,
                     date: this.date(),
-                    tag: this.tag.trim() === '' ? undefined : this.tag.trim(),
-                    user: this.user.trim() === '' ? undefined : this.user.trim(),
-                    hidden: this.hiddenFilter ? true : undefined,
-                    mine: this.mine,
+                    tag: this.tag().trim() === '' ? undefined : this.tag().trim(),
+                    user: this.user().trim() === '' ? undefined : this.user().trim(),
+                    hidden: this.hiddenFilter() ? true : undefined,
+                    mine: this.mine(),
                 },
             });
 
             this.items.set(result.items);
             this.total.set(result.total);
 
-            if (this.isAdmin() && !this.hiddenFilter) {
+            if (this.isAdmin() && !this.hiddenFilter()) {
                 void this.loadHiddenCount();
             }
         } catch (error) {

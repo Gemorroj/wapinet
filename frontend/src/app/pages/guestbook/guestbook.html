@@ -52,55 +52,70 @@
                     <header class="app-comment__head">
                         <app-user-avatar size="xs" [avatarUrl]="item.avatarUrl" [alt]="item.user?.username ?? 'Anonymous'" [isOnline]="item.isOnline" />
 
-                        @if (item.user; as user) {
-                            <a class="app-comment__author" [routerLink]="['/user/profile', user.username]">{{ user.username }}</a>
-                        } @else {
-                            <button
-                                type="button"
-                                class="guestbook__anonymous"
-                                [attr.aria-expanded]="openAnonymous() === item.id"
-                                (click)="toggleAnonymous(item.id)"
-                            >
-                                <span>Анонимно</span>
-                                @if (item.countryCode) {
-                                    <img
-                                        class="guestbook__flag"
-                                        [src]="flagUrl(item.countryCode)"
-                                        [alt]="item.countryName ?? ''"
-                                        [title]="item.countryName ?? ''"
-                                        loading="lazy"
-                                    />
-                                }
-                            </button>
-                        }
-
-                        <span class="app-comment__meta">{{ item.createdAt | relativeDate }}</span>
-
-                        <button type="button" class="guestbook__reply" (click)="reply(item)">Ответить</button>
-
-                        @if (auth.isAdmin() && editingId() !== item.id) {
-                            <span class="guestbook__admin-actions">
-                                <button tuiButton type="button" size="xs" appearance="flat" aria-label="Изменить" title="Изменить" (click)="startEdit(item)">
-                                    <tui-icon icon="@tui.pencil" />
+                        <div class="app-comment__identity">
+                            @if (item.user; as user) {
+                                <a class="app-comment__author" [routerLink]="['/user/profile', user.username]">{{ user.username }}</a>
+                            } @else {
+                                <button
+                                    tuiLink
+                                    type="button"
+                                    class="guestbook__anonymous"
+                                    [attr.aria-expanded]="openAnonymous() === item.id"
+                                    (click)="toggleAnonymous(item.id)"
+                                >
+                                    <span>Анонимно</span>
+                                    @if (item.countryCode) {
+                                        <img
+                                            class="guestbook__flag"
+                                            [src]="flagUrl(item.countryCode)"
+                                            [alt]="item.countryName ?? ''"
+                                            [title]="item.countryName ?? ''"
+                                            loading="lazy"
+                                        />
+                                    }
                                 </button>
-                                @if (pendingDelete() === item.id) {
-                                    <button tuiButton type="button" size="xs" appearance="primary-destructive" (click)="deleteMessage(item.id)">Удалить</button>
-                                    <button tuiButton type="button" size="xs" appearance="secondary" (click)="pendingDelete.set(null)">Отмена</button>
-                                } @else {
-                                    <button
-                                        tuiButton
-                                        type="button"
-                                        size="xs"
-                                        appearance="flat-destructive"
-                                        aria-label="Удалить"
-                                        title="Удалить"
-                                        (click)="pendingDelete.set(item.id)"
-                                    >
-                                        <tui-icon icon="@tui.trash" />
-                                    </button>
-                                }
-                            </span>
-                        }
+                            }
+
+                            <span class="app-comment__meta">{{ item.createdAt | relativeDate }}</span>
+                        </div>
+
+                        <div class="app-comment__actions">
+                            <button tuiLink type="button" class="guestbook__reply" (click)="reply(item)">Ответить</button>
+
+                            @if (auth.isAdmin() && editingId() !== item.id) {
+                                <span class="app-action-group">
+                                    @if (pendingDelete() === item.id) {
+                                        <button tuiButton type="button" size="xs" appearance="primary-destructive" (click)="deleteMessage(item.id)">
+                                            Удалить
+                                        </button>
+                                        <button tuiButton type="button" size="xs" appearance="flat" (click)="pendingDelete.set(null)">Отмена</button>
+                                    } @else {
+                                        <button
+                                            tuiButton
+                                            type="button"
+                                            size="xs"
+                                            appearance="flat"
+                                            aria-label="Изменить"
+                                            title="Изменить"
+                                            (click)="startEdit(item)"
+                                        >
+                                            <tui-icon icon="@tui.pencil" />
+                                        </button>
+                                        <button
+                                            tuiButton
+                                            type="button"
+                                            size="xs"
+                                            appearance="flat-destructive"
+                                            aria-label="Удалить"
+                                            title="Удалить"
+                                            (click)="pendingDelete.set(item.id)"
+                                        >
+                                            <tui-icon icon="@tui.trash" />
+                                        </button>
+                                    }
+                                </span>
+                            }
+                        </div>
                     </header>
 
                     <div class="app-comment__body">

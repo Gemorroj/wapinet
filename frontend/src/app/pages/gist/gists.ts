@@ -3,9 +3,7 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiCell, TuiIcon, TuiInput, TuiLoader, TuiNotificationDirective, TuiTextfield, TuiTitle } from '@taiga-ui/core';
-import { TuiBadge } from '@taiga-ui/kit/components/badge';
-import { TuiChip } from '@taiga-ui/kit/components/chip';
+import { TuiButton, TuiCell, TuiIcon, TuiInput, TuiLink, TuiLoader, TuiNotificationDirective, TuiTextfield, TuiTitle } from '@taiga-ui/core';
 import { combineLatest } from 'rxjs';
 
 import { GistListItem } from '../../api/generated/models';
@@ -14,16 +12,11 @@ import { GistsApi, GistSort } from '../../core/api/gists-api';
 import { readPage } from '../../core/router/page-query';
 import { describeError } from '../../core/api/problem-details';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
-import { FilterDrawer } from '../../shared/filter-drawer/filter-drawer';
+import { SortMenu, SortOption } from '../../shared/sort-menu/sort-menu';
 import { Pagination } from '../../shared/pagination/pagination';
 import { UserAvatar } from '../../shared/user-avatar/user-avatar';
 
-interface SortOption {
-    readonly value: GistSort;
-    readonly label: string;
-}
-
-const SORTS: SortOption[] = [
+const SORTS: SortOption<GistSort>[] = [
     { value: 'newest', label: 'Сначала новые' },
     { value: 'oldest', label: 'Сначала старые' },
     { value: 'relevance', label: 'По релевантности' },
@@ -31,18 +24,17 @@ const SORTS: SortOption[] = [
 
 @Component({
     imports: [
-        FilterDrawer,
+        SortMenu,
         Pagination,
         Breadcrumbs,
         FormsModule,
         DatePipe,
         RouterLink,
-        TuiBadge,
         TuiButton,
         TuiCell,
-        TuiChip,
         TuiIcon,
         TuiInput,
+        TuiLink,
         TuiLoader,
         TuiNotificationDirective,
         TuiTextfield,
@@ -70,9 +62,6 @@ export class Gists implements OnInit {
     protected readonly error = signal<string | null>(null);
     protected readonly searchText = signal('');
     protected readonly sort = signal<GistSort>('newest');
-    protected readonly author = signal('');
-    protected readonly mine = signal(false);
-    protected readonly filtersOpen = signal(false);
 
     protected readonly title = computed(() => {
         const username = this.username();
@@ -82,15 +71,6 @@ export class Gists implements OnInit {
         }
 
         return 'Блоги';
-    });
-    protected readonly subtitle = computed(() => {
-        const username = this.username();
-
-        if (null !== username) {
-            return `Записи пользователя ${username}.`;
-        }
-
-        return 'Личные записи пользователей сайта.';
     });
     protected readonly breadcrumbs = computed<Breadcrumb[]>(() => {
         const items: Breadcrumb[] = [
@@ -105,11 +85,7 @@ export class Gists implements OnInit {
 
         return items;
     });
-    protected readonly activeFilterCount = computed(() => {
-        const sort = Number('newest' !== this.sort());
-
-        return sort + (this.username() ? 0 : Number(this.mine() || '' !== this.author().trim()));
-    });
+    protected readonly hasSearch = computed(() => '' !== this.searchText().trim());
 
     ngOnInit(): void {
         combineLatest([this.route.paramMap, this.route.queryParamMap])
@@ -117,8 +93,6 @@ export class Gists implements OnInit {
             .subscribe(([params, query]) => {
                 this.username.set(params.get('username'));
                 this.searchText.set(query.get('q') ?? '');
-                this.author.set(query.get('user') ?? '');
-                this.mine.set('1' === query.get('mine'));
 
                 const sort = query.get('sort');
 
@@ -131,34 +105,27 @@ export class Gists implements OnInit {
     protected async search(): Promise<void> {
         await this.router.navigate([], {
             relativeTo: this.route,
-            queryParams: this.filterQueryParams(),
+            queryParams: this.queryParams(),
             queryParamsHandling: 'merge',
         });
     }
 
-    protected selectSort(option: SortOption): void {
+    protected selectSort(value: string): void {
+        const option = SORTS.find((item) => item.value === value);
+
+        if (!option) {
+            return;
+        }
+
         this.sort.set(option.value);
+        void this.search();
     }
 
-    protected async applyFilters(): Promise<void> {
-        this.filtersOpen.set(false);
-
+    protected async resetSearch(): Promise<void> {
+        this.searchText.set('');
         await this.router.navigate([], {
             relativeTo: this.route,
-            queryParams: this.filterQueryParams(),
-            queryParamsHandling: 'merge',
-        });
-    }
-
-    protected async resetFilters(): Promise<void> {
-        this.sort.set('newest');
-        this.author.set('');
-        this.mine.set(false);
-        this.filtersOpen.set(false);
-
-        await this.router.navigate([], {
-            relativeTo: this.route,
-            queryParams: { sort: null, user: null, mine: null, page: null },
+            queryParams: { q: null, page: null },
             queryParamsHandling: 'merge',
         });
     }
@@ -171,18 +138,14 @@ export class Gists implements OnInit {
         });
     }
 
-    private filterQueryParams(): {
+    private queryParams(): {
         q: string | null;
         sort: GistSort | null;
-        user: string | null;
-        mine: string | null;
         page: null;
     } {
         return {
             q: this.searchText().trim() || null,
             sort: 'newest' === this.sort() ? null : this.sort(),
-            user: this.username() || this.mine() ? null : this.author().trim() || null,
-            mine: !this.username() && this.mine() ? '1' : null,
             page: null,
         };
     }
@@ -195,7 +158,7 @@ export class Gists implements OnInit {
             const result = await this.gistsApi.list({
                 filter: {
                     q: this.searchText().trim() || null,
-                    user: this.username() ?? (this.mine() ? (this.auth.user()?.username ?? null) : this.author().trim() || null),
+                    user: this.username(),
                 },
                 page: this.page(),
                 sort: this.sort(),

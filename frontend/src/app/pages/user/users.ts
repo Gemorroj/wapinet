@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -30,6 +30,7 @@ export class Users implements OnInit {
     protected readonly page = signal(1);
     protected readonly perPage = signal(10);
     protected readonly search = signal('');
+    protected readonly hasSearch = computed(() => '' !== this.search().trim());
     protected readonly loading = signal(false);
     protected readonly error = signal<string | null>(null);
 
@@ -44,6 +45,14 @@ export class Users implements OnInit {
     protected async submitSearch(): Promise<void> {
         await this.router.navigate([], {
             queryParams: { search: this.search().trim() || null, page: null },
+            queryParamsHandling: 'merge',
+        });
+    }
+
+    protected async resetSearch(): Promise<void> {
+        this.search.set('');
+        await this.router.navigate([], {
+            queryParams: { search: null, page: null },
             queryParamsHandling: 'merge',
         });
     }

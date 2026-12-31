@@ -9,7 +9,7 @@
     <div class="tags__row">
         <tui-textfield class="tags__search">
             <label tuiLabel>Поиск тега</label>
-            <input tuiInput [(ngModel)]="q" maxlength="255" (keyup.enter)="search()" />
+            <input tuiInput maxlength="255" [ngModel]="q()" (ngModelChange)="q.set($event)" (keyup.enter)="search()" />
         </tui-textfield>
         <button tuiButton type="button" size="s" (click)="search()">Найти</button>
     </div>
@@ -26,10 +26,19 @@
             </a>
         } @empty {
             @if (!loading()) {
-                <div tuiNotification>Тегов нет.</div>
+                <div tuiNotification>
+                    @if ('' !== q().trim()) {
+                        Теги не найдены.
+                        <button tuiLink type="button" (click)="resetSearch()">Сбросить поиск</button>
+                    } @else {
+                        Тегов пока нет.
+                    }
+                </div>
             }
         }
     </div>
 
     <app-pagination [total]="total()" [perPage]="perPage" [page]="page()" (pageChange)="goToPage($event)" />
+
+    <app-files-nav />
 </section>

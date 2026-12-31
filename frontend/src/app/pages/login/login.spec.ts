@@ -57,9 +57,13 @@ describe('Login', () => {
 
         fixture.detectChanges();
 
-        const component = fixture.componentInstance as unknown as { username: string; password: string; submit(): Promise<void> };
-        component.username = 'bob';
-        component.password = 'secret';
+        const component = fixture.componentInstance as unknown as {
+            username: { set(value: string): void };
+            password: { set(value: string): void };
+            submit(): Promise<void>;
+        };
+        component.username.set('bob');
+        component.password.set('secret');
 
         await component.submit();
 
@@ -74,9 +78,13 @@ describe('Login', () => {
 
         fixture.detectChanges();
 
-        const component = fixture.componentInstance as unknown as { username: string; password: string; submit(): Promise<void> };
-        component.username = 'bob';
-        component.password = 'wrong';
+        const component = fixture.componentInstance as unknown as {
+            username: { set(value: string): void };
+            password: { set(value: string): void };
+            submit(): Promise<void>;
+        };
+        component.username.set('bob');
+        component.password.set('wrong');
 
         await component.submit();
         fixture.detectChanges();

@@ -5,6 +5,7 @@ import { BehaviorSubject } from 'rxjs';
 
 import { TagsApi } from '../../../core/api/tags-api';
 import { Tags } from './tags';
+import { Auth } from '../../../core/auth/auth';
 
 describe('Tags', () => {
     const list = vi.fn().mockResolvedValue({
@@ -25,7 +26,13 @@ describe('Tags', () => {
 
         await TestBed.configureTestingModule({
             imports: [Tags],
-            providers: [{ provide: TagsApi, useValue: { list } }, provideRouter([]), { provide: ActivatedRoute, useValue: route }, provideTaiga()],
+            providers: [
+                { provide: Auth, useValue: { isAdmin: () => false } },
+                { provide: TagsApi, useValue: { list } },
+                provideRouter([]),
+                { provide: ActivatedRoute, useValue: route },
+                provideTaiga(),
+            ],
         }).compileComponents();
     });
 
@@ -58,5 +65,20 @@ describe('Tags', () => {
         await fixture.whenStable();
 
         expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ filter: { q: 'php' } }));
+    });
+
+    it('offers to reset the search when no tags are found', async () => {
+        list.mockResolvedValueOnce({ items: [], total: 0, page: 1, perPage: 50 });
+        params.next(convertToParamMap({ q: 'missing' }));
+
+        const fixture = TestBed.createComponent(Tags);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const text = fixture.nativeElement.textContent as string;
+
+        expect(text).toContain('Теги не найдены.');
+        expect(text).toContain('Сбросить поиск');
     });
 });

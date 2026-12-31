@@ -2,7 +2,7 @@ import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiInput, TuiLoader, TuiNotificationDirective } from '@taiga-ui/core';
+import { TuiButton, TuiInput, TuiLink, TuiLoader, TuiNotificationDirective } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit/components/badge';
 import { TuiChip } from '@taiga-ui/kit/components/chip';
 
@@ -11,10 +11,11 @@ import { describeError } from '../../../core/api/problem-details';
 import { TagsApi } from '../../../core/api/tags-api';
 import { Breadcrumb, Breadcrumbs } from '../../../shared/breadcrumbs/breadcrumbs';
 import { Pagination } from '../../../shared/pagination/pagination';
+import { FilesNav } from '../files-nav/files-nav';
 import { readPage } from '../../../core/router/page-query';
 
 @Component({
-    imports: [Pagination, Breadcrumbs, FormsModule, RouterLink, TuiBadge, TuiButton, TuiChip, TuiInput, TuiLoader, TuiNotificationDirective],
+    imports: [FilesNav, Pagination, Breadcrumbs, FormsModule, RouterLink, TuiBadge, TuiButton, TuiChip, TuiInput, TuiLink, TuiLoader, TuiNotificationDirective],
     selector: 'app-tags',
     styleUrl: './tags.css',
     templateUrl: './tags.html',
@@ -34,22 +35,31 @@ export class Tags implements OnInit {
 
     protected readonly perPage = 50;
 
-    protected q = '';
+    protected readonly q = signal('');
 
     ngOnInit(): void {
         this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-            this.q = params.get('q') ?? '';
+            this.q.set(params.get('q') ?? '');
             this.page.set(readPage(params));
             void this.load();
         });
     }
 
     protected async search(): Promise<void> {
-        const q = this.q.trim();
+        const q = this.q().trim();
 
         await this.router.navigate([], {
             relativeTo: this.route,
             queryParams: { q: '' === q ? null : q, page: null },
+            queryParamsHandling: 'merge',
+        });
+    }
+
+    protected async resetSearch(): Promise<void> {
+        this.q.set('');
+        await this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { q: null, page: null },
             queryParamsHandling: 'merge',
         });
     }
@@ -66,7 +76,7 @@ export class Tags implements OnInit {
             const result = await this.tagsApi.list({
                 page: this.page(),
                 perPage: this.perPage,
-                filter: { q: this.q === '' ? undefined : this.q },
+                filter: { q: '' === this.q().trim() ? undefined : this.q().trim() },
             });
 
             this.items.set(result.items);

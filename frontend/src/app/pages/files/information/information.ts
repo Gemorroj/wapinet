@@ -2,9 +2,10 @@ import { Component } from '@angular/core';
 import { TuiCardLarge } from '@taiga-ui/layout';
 
 import { Breadcrumb, Breadcrumbs } from '../../../shared/breadcrumbs/breadcrumbs';
+import { FilesNav } from '../files-nav/files-nav';
 
 @Component({
-    imports: [Breadcrumbs, TuiCardLarge],
+    imports: [Breadcrumbs, FilesNav, TuiCardLarge],
     selector: 'app-file-information',
     styleUrl: './information.css',
     templateUrl: './information.html',

@@ -151,36 +151,46 @@
                         </a>
                     }
 
-                    @if (item.canEdit) {
-                        <button tuiButton size="s" appearance="flat" (click)="edit()">
-                            <tui-icon icon="@tui.pencil" />
-                            Редактировать
-                        </button>
-                    }
+                    @if (item.canEdit || (isAdmin() && item.hidden) || item.canDelete) {
+                        <span class="app-action-group">
+                            @if (pendingDelete()) {
+                                <button tuiButton size="s" appearance="primary-destructive" (click)="confirmDelete()" [disabled]="deleting()">Удалить</button>
+                                <button tuiButton size="s" appearance="flat" (click)="pendingDelete.set(false)">Отмена</button>
+                            } @else {
+                                @if (item.canEdit) {
+                                    <button tuiButton size="s" appearance="flat" (click)="edit()" aria-label="Редактировать" title="Редактировать">
+                                        <tui-icon icon="@tui.pencil" />
+                                    </button>
+                                }
 
-                    @if (isAdmin() && item.hidden) {
-                        <button tuiButton size="s" (click)="publish()" [disabled]="publishing()">
-                            <tui-icon icon="@tui.eye" />
-                            Открыть доступ
-                        </button>
-                    }
+                                @if (isAdmin() && item.hidden) {
+                                    <button
+                                        tuiButton
+                                        size="s"
+                                        appearance="flat"
+                                        (click)="publish()"
+                                        [disabled]="publishing()"
+                                        aria-label="Открыть доступ"
+                                        title="Открыть доступ"
+                                    >
+                                        <tui-icon icon="@tui.eye" />
+                                    </button>
+                                }
 
-                    @if (item.canDelete) {
-                        @if (pendingDelete()) {
-                            <button tuiButton size="s" appearance="primary-destructive" (click)="confirmDelete()" [disabled]="deleting()">
-                                <tui-icon icon="@tui.trash" />
-                                Точно удалить
-                            </button>
-                            <button tuiButton size="s" appearance="flat" (click)="pendingDelete.set(false)">
-                                <tui-icon icon="@tui.x" />
-                                Отмена
-                            </button>
-                        } @else {
-                            <button tuiButton size="s" appearance="flat-destructive" (click)="pendingDelete.set(true)">
-                                <tui-icon icon="@tui.trash" />
-                                Удалить
-                            </button>
-                        }
+                                @if (item.canDelete) {
+                                    <button
+                                        tuiButton
+                                        size="s"
+                                        appearance="flat-destructive"
+                                        (click)="pendingDelete.set(true)"
+                                        aria-label="Удалить"
+                                        title="Удалить"
+                                    >
+                                        <tui-icon icon="@tui.trash" />
+                                    </button>
+                                }
+                            }
+                        </span>
                     }
                 </div>
 
@@ -206,7 +216,7 @@
                     <dt>Просмотры</dt>
                     <dd>{{ item.countViews }}</dd>
                     @if (item.lastViewAt) {
-                        <dt>Последний просмотр</dt>
+                        <dt>Последний раз</dt>
                         <dd>{{ item.lastViewAt | relativeDate }}</dd>
                     }
                     <dt class="file-detail__md5">

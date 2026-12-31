@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TuiBadge } from '@taiga-ui/kit/components/badge';
-import { TuiButton, TuiCell, TuiIcon, TuiInput, TuiLoader, TuiNotificationDirective, TuiTitle } from '@taiga-ui/core';
+import { TuiButton, TuiCell, TuiIcon, TuiInput, TuiLink, TuiLoader, TuiNotificationDirective, TuiTitle } from '@taiga-ui/core';
 
 import { AdminUserListItem } from '../../../api/generated/models';
 import { UsersApi } from '../../../core/api/users-api';
@@ -25,6 +25,7 @@ import { Pagination } from '../../../shared/pagination/pagination';
         TuiCell,
         TuiIcon,
         TuiInput,
+        TuiLink,
         TuiLoader,
         TuiNotificationDirective,
         TuiTitle,
@@ -48,12 +49,12 @@ export class AdminUsersList implements OnInit {
     protected readonly error = signal<string | null>(null);
     protected readonly notice = signal<string | null>(null);
     protected readonly pendingDelete = signal<number | null>(null);
-    protected q = '';
+    protected readonly q = signal('');
 
     ngOnInit(): void {
         this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
             this.page.set(readPage(params));
-            this.q = readQueryString(params, 'q');
+            this.q.set(readQueryString(params, 'q'));
             void this.load();
         });
     }
@@ -61,7 +62,16 @@ export class AdminUsersList implements OnInit {
     protected async search(): Promise<void> {
         await this.router.navigate([], {
             relativeTo: this.route,
-            queryParams: { q: this.q.trim() || null, page: null },
+            queryParams: { q: this.q().trim() || null, page: null },
+            queryParamsHandling: 'merge',
+        });
+    }
+
+    protected async resetSearch(): Promise<void> {
+        this.q.set('');
+        await this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { q: null, page: null },
             queryParamsHandling: 'merge',
         });
     }
@@ -93,7 +103,7 @@ export class AdminUsersList implements OnInit {
         this.error.set(null);
 
         try {
-            const result = await this.usersApi.adminList({ q: this.q.trim() || null, page: this.page() });
+            const result = await this.usersApi.adminList({ q: this.q().trim() || null, page: this.page() });
 
             this.items.set(result.items);
             this.total.set(result.total);

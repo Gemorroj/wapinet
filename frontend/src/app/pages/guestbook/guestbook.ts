@@ -2,7 +2,7 @@ import { Component, DestroyRef, OnInit, ViewChild, inject, signal } from '@angul
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiIcon, TuiLoader, TuiNotificationDirective } from '@taiga-ui/core';
+import { TuiButton, TuiIcon, TuiLink, TuiLoader, TuiNotificationDirective } from '@taiga-ui/core';
 import { TuiCardLarge } from '@taiga-ui/layout';
 
 import { GuestbookMessageResponse, IpInsightResponse } from '../../api/generated/models';
@@ -35,6 +35,7 @@ import { UserAvatar } from '../../shared/user-avatar/user-avatar';
         TuiButton,
         TuiCardLarge,
         TuiIcon,
+        TuiLink,
         TuiLoader,
         TuiNotificationDirective,
         UserAvatar,

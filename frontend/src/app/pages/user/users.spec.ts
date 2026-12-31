@@ -57,4 +57,21 @@ describe('Users', () => {
 
         fixture.destroy();
     });
+
+    it('offers to reset the search when no users are found', async () => {
+        list.mockResolvedValueOnce({ items: [], total: 0, page: 1, perPage: 20 });
+        queryParams.next(convertToParamMap({ search: 'missing' }));
+
+        const fixture = TestBed.createComponent(Users);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const text = fixture.nativeElement.textContent as string;
+
+        expect(text).toContain('Пользователи не найдены.');
+        expect(text).toContain('Сбросить поиск');
+
+        fixture.destroy();
+    });
 });

@@ -132,6 +132,28 @@ describe('FileDetail', () => {
         expect((fixture.nativeElement.querySelector('.file-permissions__details') as HTMLDetailsElement).open).toBe(false);
     });
 
+    it('keeps edit and delete actions in a pill', async () => {
+        show.mockResolvedValue({ ...file, canEdit: true, canDelete: true });
+
+        const fixture = TestBed.createComponent(FileDetail);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const group = fixture.nativeElement.querySelector('.app-actions .app-action-group') as HTMLElement;
+
+        expect(group.querySelector('button[aria-label="Редактировать"]')).not.toBeNull();
+
+        (group.querySelector('button[aria-label="Удалить"]') as HTMLButtonElement).click();
+        fixture.detectChanges();
+
+        expect(group.textContent).toContain('Удалить');
+        expect(group.textContent).toContain('Отмена');
+        expect(group.querySelector('button[aria-label="Редактировать"]')).toBeNull();
+
+        fixture.destroy();
+    });
+
     it('links to the previous and next image', async () => {
         show.mockResolvedValue({
             ...file,

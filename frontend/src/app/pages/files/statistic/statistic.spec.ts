@@ -4,6 +4,7 @@ import { provideTaiga } from '@taiga-ui/core';
 
 import { FilesApi } from '../../../core/api/files-api';
 import { FileStatistic } from './statistic';
+import { Auth } from '../../../core/auth/auth';
 
 describe('FileStatistic', () => {
     const statistics = vi.fn();
@@ -13,7 +14,12 @@ describe('FileStatistic', () => {
 
         await TestBed.configureTestingModule({
             imports: [FileStatistic],
-            providers: [{ provide: FilesApi, useValue: { statistics } }, provideRouter([]), provideTaiga()],
+            providers: [
+                { provide: Auth, useValue: { isAdmin: () => false } },
+                { provide: FilesApi, useValue: { statistics } },
+                provideRouter([]),
+                provideTaiga(),
+            ],
         }).compileComponents();
     });
 

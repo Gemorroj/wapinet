@@ -112,7 +112,7 @@
                                 <header class="validator__message-head">
                                     <span class="validator__severity">{{ 'error' === message.severity ? 'Ошибка' : 'Предупреждение' }}</span>
                                     @if (message.line != null) {
-                                        <button type="button" class="validator__place" (click)="jumpToLine(message.line)">
+                                        <button tuiLink type="button" class="validator__place" (click)="jumpToLine(message.line)">
                                             Строка {{ message.line }}
                                             @if (message.column != null) {
                                                 , колонка {{ message.column }}

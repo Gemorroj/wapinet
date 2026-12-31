@@ -26,8 +26,9 @@ describe('Files', () => {
 
     const list = vi.fn().mockResolvedValue({ items: [item], total: 1, page: 1, perPage: 20 });
     let admin = false;
+    let authenticated = false;
     const auth = {
-        authenticated: () => false,
+        authenticated: () => authenticated,
         user: () => null,
         isAdmin: () => admin,
     };
@@ -42,6 +43,7 @@ describe('Files', () => {
 
     beforeEach(async () => {
         admin = false;
+        authenticated = false;
         list.mockClear();
         params.next(convertToParamMap({}));
 
@@ -81,6 +83,20 @@ describe('Files', () => {
         expect(fixture.nativeElement.textContent).toContain('Тестовый файл');
         expect(fixture.nativeElement.textContent).toContain('1920×1080');
         expect(fixture.nativeElement.textContent).toContain('2:05');
+        expect(fixture.nativeElement.querySelector('.files__description')).not.toBeNull();
+    });
+
+    it('shows the current sort in the toolbar', async () => {
+        params.next(convertToParamMap({ sort: 'views' }));
+
+        const fixture = TestBed.createComponent(Files);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelector('button[aria-label="Сортировка: По просмотрам"]')).not.toBeNull();
+
+        fixture.destroy();
     });
 
     it('loads the page from the query string', async () => {
@@ -121,6 +137,81 @@ describe('Files', () => {
         fixture.detectChanges();
 
         expect(fixture.nativeElement.querySelector('tui-drawer')).toBeNull();
+    });
+
+    it('groups row metadata and management actions in a pill', async () => {
+        admin = true;
+        authenticated = true;
+
+        const fixture = TestBed.createComponent(Files);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const row = fixture.nativeElement.querySelector('.app-list__row') as HTMLElement;
+        const meta = row.querySelector('.app-row-actions__meta') as HTMLElement;
+        const buttons = row.querySelector('.app-row-actions__buttons') as HTMLElement;
+        const group = buttons.querySelector('.app-action-group') as HTMLElement;
+        const remove = group.querySelector('button[aria-label="Удалить"]') as HTMLButtonElement;
+
+        expect(meta.querySelector('time')).not.toBeNull();
+        expect(group.querySelector('a[aria-label="Изменить"]')).not.toBeNull();
+        expect(remove).not.toBeNull();
+
+        remove.click();
+        fixture.detectChanges();
+
+        expect(group.textContent).toContain('Удалить');
+        expect(group.textContent).toContain('Отмена');
+        expect(group.querySelector('a[aria-label="Изменить"]')).toBeNull();
+        expect(buttons.querySelector('button[aria-label="Скачать"]')).not.toBeNull();
+
+        fixture.destroy();
+    });
+
+    it('shows active filters as removable chips', async () => {
+        params.next(
+            convertToParamMap({
+                category: 'image',
+                date: 'today',
+                tag: 'wallpaper',
+                user: 'alice',
+                mine: '1',
+            }),
+        );
+
+        const fixture = TestBed.createComponent(Files);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const text = (fixture.nativeElement.querySelector('.app-filter-chips') as HTMLElement).textContent ?? '';
+
+        expect(text).toContain('Изображения');
+        expect(text).toContain('Сегодня');
+        expect(text).toContain('#wallpaper');
+        expect(text).toContain('Автор: alice');
+        expect(text).toContain('Мои файлы');
+        expect(fixture.nativeElement.querySelectorAll('.app-filter-chips button')).toHaveLength(5);
+
+        fixture.destroy();
+    });
+
+    it('offers to reset filters when nothing is found', async () => {
+        list.mockResolvedValueOnce({ items: [], total: 0, page: 1, perPage: 20 });
+        params.next(convertToParamMap({ q: 'missing' }));
+
+        const fixture = TestBed.createComponent(Files);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const text = fixture.nativeElement.textContent as string;
+
+        expect(text).toContain('Ничего не найдено.');
+        expect(text).toContain('Сбросить фильтры');
+
+        fixture.destroy();
     });
 
     it('shows the moderation counter to admins', async () => {

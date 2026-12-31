@@ -8,9 +8,10 @@ import { FilesApi } from '../../../core/api/files-api';
 import { formatBytes } from '../../../core/format/format-bytes';
 import { describeError } from '../../../core/api/problem-details';
 import { Breadcrumb, Breadcrumbs } from '../../../shared/breadcrumbs/breadcrumbs';
+import { FilesNav } from '../files-nav/files-nav';
 
 @Component({
-    imports: [Breadcrumbs, RouterLink, TuiBadge, TuiCell, TuiLoader, TuiNotificationDirective, TuiTitle],
+    imports: [Breadcrumbs, FilesNav, RouterLink, TuiBadge, TuiCell, TuiLoader, TuiNotificationDirective, TuiTitle],
     selector: 'app-file-statistic',
     templateUrl: './statistic.html',
 })

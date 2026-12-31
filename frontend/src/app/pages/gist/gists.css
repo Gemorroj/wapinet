@@ -10,19 +10,16 @@
     min-inline-size: 0;
 }
 
-.gists__sorts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-}
+@media (max-width: 50rem) {
+    .gists__toolbar {
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+    }
 
-.gists__filter-toggles {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-}
+    .gists__search {
+        min-inline-size: 8rem;
+    }
 
-@media (max-width: 40rem) {
     .gists__toolbar-label {
         display: none;
     }
