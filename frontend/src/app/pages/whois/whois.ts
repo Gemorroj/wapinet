@@ -3,7 +3,7 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiInput, TuiLoader, TuiNotificationDirective, TuiTextfield, TuiTitle } from '@taiga-ui/core';
+import { TuiButton, TuiHintDirective, TuiInput, TuiLoader, TuiNotificationDirective, TuiTextfield, TuiTitle } from '@taiga-ui/core';
 import { TuiChip } from '@taiga-ui/kit/components/chip';
 import { TuiCardLarge } from '@taiga-ui/layout';
 
@@ -33,6 +33,7 @@ interface WhoisExpiry {
         DatePipe,
         FormsModule,
         InfoHint,
+        TuiHintDirective,
         IpInsight,
         RouterLink,
         TuiButton,

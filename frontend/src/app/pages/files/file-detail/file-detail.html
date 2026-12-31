@@ -41,7 +41,7 @@
                                 class="file-detail__preview-link"
                                 [routerLink]="['/files/swiper', item.id]"
                                 [attr.aria-label]="'Открыть ' + item.name + ' на весь экран'"
-                                title="Открыть на весь экран"
+                                tuiHint="Открыть на весь экран"
                             >
                                 <img [src]="item.links.thumbnailUrl ?? item.links.url" [alt]="item.name" />
                                 <span class="file-detail__preview-expand">
@@ -132,7 +132,7 @@
                             appearance="flat"
                             [routerLink]="['/files', item.navigation.prevId]"
                             aria-label="Предыдущий файл"
-                            title="Предыдущий файл"
+                            tuiHint="Предыдущий файл"
                         >
                             <tui-icon icon="@tui.chevron-left" />
                         </a>
@@ -145,7 +145,7 @@
                             appearance="flat"
                             [routerLink]="['/files', item.navigation.nextId]"
                             aria-label="Следующий файл"
-                            title="Следующий файл"
+                            tuiHint="Следующий файл"
                         >
                             <tui-icon icon="@tui.chevron-right" />
                         </a>
@@ -158,7 +158,7 @@
                                 <button tuiButton size="s" appearance="flat" (click)="pendingDelete.set(false)">Отмена</button>
                             } @else {
                                 @if (item.canEdit) {
-                                    <button tuiButton size="s" appearance="flat" (click)="edit()" aria-label="Редактировать" title="Редактировать">
+                                    <button tuiButton size="s" appearance="flat" (click)="edit()" aria-label="Редактировать" tuiHint="Редактировать">
                                         <tui-icon icon="@tui.pencil" />
                                     </button>
                                 }
@@ -171,7 +171,7 @@
                                         (click)="publish()"
                                         [disabled]="publishing()"
                                         aria-label="Открыть доступ"
-                                        title="Открыть доступ"
+                                        tuiHint="Открыть доступ"
                                     >
                                         <tui-icon icon="@tui.eye" />
                                     </button>
@@ -184,7 +184,7 @@
                                         appearance="flat-destructive"
                                         (click)="pendingDelete.set(true)"
                                         aria-label="Удалить"
-                                        title="Удалить"
+                                        tuiHint="Удалить"
                                     >
                                         <tui-icon icon="@tui.trash" />
                                     </button>
@@ -205,14 +205,77 @@
                         <dt>Обновлён</dt>
                         <dd>{{ item.updatedAt | relativeDate }}</dd>
                     }
-                    @if (item.user) {
-                        <dt>Автор</dt>
-                        <dd>
+                    <dt>Автор</dt>
+                    <dd class="file-detail__author">
+                        @if (item.user) {
                             <a [routerLink]="['/files']" [queryParams]="{ user: item.user.username }">
                                 {{ item.user.username }}
                             </a>
-                        </dd>
-                    }
+                        } @else {
+                            Аноним
+                        }
+                        @if (isAdmin()) {
+                            <ng-template #uploaderHint>
+                                <dl class="app-meta">
+                                    @if (undefined === uploader()) {
+                                        <dt>IP</dt>
+                                        <dd>Определяем…</dd>
+                                    } @else if (uploader(); as info) {
+                                        @if (info.ip) {
+                                            <dt>IP</dt>
+                                            <dd>
+                                                <a [routerLink]="['/whois']" [queryParams]="{ query: info.ip, protocol: 'auto' }">{{ info.ip }}</a>
+                                            </dd>
+                                        }
+                                        @if (info.browser) {
+                                            <dt>Браузер</dt>
+                                            <dd>{{ info.browser }}</dd>
+                                        }
+                                        @if (info.insight; as insight) {
+                                            @if (countryLabel(insight.geo); as country) {
+                                                <dt>Страна</dt>
+                                                <dd>
+                                                    @if (insight.geo?.countryCode; as code) {
+                                                        <img class="file-detail__uploader-flag" [src]="flagUrl(code)" [alt]="country" loading="lazy" />
+                                                    }
+                                                    {{ country }}
+                                                </dd>
+                                            }
+                                            @if (insight.geo?.city; as city) {
+                                                <dt>Город</dt>
+                                                <dd>{{ city }}</dd>
+                                            } @else if (insight.geo?.region; as region) {
+                                                <dt>Регион</dt>
+                                                <dd>{{ region }}</dd>
+                                            }
+                                            @if (insight.kind || insight.reputation?.torExit || insight.reputation?.appears) {
+                                                <dt>Сеть</dt>
+                                                <dd><app-ip-badges [insight]="insight" [colored]="true" /></dd>
+                                            }
+                                            @if (insight.organization) {
+                                                <dt>Оператор</dt>
+                                                <dd>{{ insight.organization }}</dd>
+                                            }
+                                            @if (insight.asn) {
+                                                <dt>ASN</dt>
+                                                <dd>{{ insight.asn }}</dd>
+                                            }
+                                            @if (insight.ptr) {
+                                                <dt>PTR</dt>
+                                                <dd>
+                                                    <a [routerLink]="['/whois']" [queryParams]="{ query: insight.ptr, protocol: 'auto' }">{{ insight.ptr }}</a>
+                                                </dd>
+                                            }
+                                        }
+                                    } @else {
+                                        <dt>IP</dt>
+                                        <dd>Нет данных</dd>
+                                    }
+                                </dl>
+                            </ng-template>
+                            <app-info-hint [content]="uploaderHint" label="Данные о загрузившем" (shown)="onUploaderHint($event)" />
+                        }
+                    </dd>
                     <dt>Просмотры</dt>
                     <dd>{{ item.countViews }}</dd>
                     @if (item.lastViewAt) {
@@ -234,7 +297,7 @@
                             [class.file-detail__copy_copied]="copyStatus() === 'success'"
                             (click)="copyHash(item.hash)"
                             [attr.aria-label]="copyStatus() === 'success' ? 'Скопировано' : 'Скопировать MD5'"
-                            [attr.title]="copyStatus() === 'success' ? 'Скопировано' : 'Скопировать MD5'"
+                            [tuiHint]="copyStatus() === 'success' ? 'Скопировано' : 'Скопировать MD5'"
                         >
                             <tui-icon [icon]="copyStatus() === 'success' ? '@tui.check' : '@tui.copy'" />
                         </button>

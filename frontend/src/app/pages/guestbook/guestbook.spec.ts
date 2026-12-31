@@ -1,6 +1,7 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { provideTaiga } from '@taiga-ui/core';
+import { TuiRoot, provideTaiga, tuiHintOptionsProvider } from '@taiga-ui/core';
 import { BehaviorSubject } from 'rxjs';
 
 import { AppConfigService } from '../../core/app-config';
@@ -8,6 +9,12 @@ import { Auth } from '../../core/auth/auth';
 import { GuestbookApi } from '../../core/api/guestbook-api';
 import { YandexCaptcha } from '../../core/auth/yandex-captcha';
 import { Guestbook } from './guestbook';
+
+@Component({
+    imports: [Guestbook, TuiRoot],
+    template: `<tui-root><app-guestbook /></tui-root>`,
+})
+class TestHost {}
 
 describe('Guestbook', () => {
     const list = vi.fn().mockResolvedValue({
@@ -84,6 +91,7 @@ describe('Guestbook', () => {
                 provideRouter([]),
                 { provide: ActivatedRoute, useValue: route },
                 provideTaiga(),
+                tuiHintOptionsProvider({ showDelay: 0, hideDelay: 0 }),
             ],
         }).compileComponents();
     });
@@ -139,13 +147,14 @@ describe('Guestbook', () => {
         fixture.destroy();
     });
 
-    it('shows anonymous details on demand', async () => {
-        const fixture = TestBed.createComponent(Guestbook);
+    it('shows anonymous details in a hint on demand', async () => {
+        const fixture = TestBed.createComponent(TestHost);
 
         await fixture.whenStable();
         fixture.detectChanges();
 
-        expect(fixture.nativeElement.querySelector('.guestbook__anonymous-info')).toBeNull();
+        expect(document.querySelector('tui-hint')).toBeNull();
+        expect(insight).not.toHaveBeenCalled();
 
         const flag = fixture.nativeElement.querySelector('.guestbook__flag') as HTMLImageElement;
 
@@ -153,19 +162,27 @@ describe('Guestbook', () => {
         expect(flag.alt).toBe('Беларусь');
         expect(flag.title).toBe('Беларусь');
 
-        const button = fixture.nativeElement.querySelector('.guestbook__anonymous') as HTMLButtonElement;
+        const hintButton = fixture.nativeElement.querySelector('app-info-hint button') as HTMLButtonElement;
 
-        button.click();
-        fixture.detectChanges();
-        await fixture.whenStable();
-        fixture.detectChanges();
-        await fixture.whenStable();
-        fixture.detectChanges();
+        expect(hintButton.getAttribute('aria-label')).toBe('Данные анонимного автора');
 
-        const info = fixture.nativeElement.querySelector('.guestbook__anonymous-info') as HTMLElement;
+        const trigger = fixture.nativeElement.querySelector('app-info-hint .info-hint__trigger') as HTMLElement;
+
+        trigger.dispatchEvent(new MouseEvent('mouseenter'));
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(document.querySelector('tui-hint')?.textContent).toContain('Firefox');
+        });
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(document.querySelector('tui-hint')?.textContent).toContain('Example Hosting');
+        });
+
+        const info = document.querySelector('tui-hint') as HTMLElement;
 
         expect(info.textContent).toContain('1.2.3.4');
         expect(info.querySelector('a[href*="query=1.2.3.4"]')).toBeTruthy();
+        expect(info.querySelector('a[href*="query=host.example"]')).toBeTruthy();
         expect(info.textContent).not.toContain('Беларусь');
         expect(info.textContent).toContain('Firefox');
         expect(info.textContent).toContain('Хостинг');

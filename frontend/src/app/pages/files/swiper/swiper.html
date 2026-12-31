@@ -1,7 +1,7 @@
 <section class="swiper">
     <h1 class="app-sr-only">{{ file()?.name ?? 'Просмотр файла' }}</h1>
 
-    <a tuiButton size="s" appearance="secondary" class="swiper__close" [routerLink]="['/files', fileId]" aria-label="Закрыть просмотр" title="Закрыть">
+    <a tuiButton size="s" appearance="secondary" class="swiper__close" [routerLink]="['/files', fileId]" aria-label="Закрыть просмотр" tuiHint="Закрыть">
         <tui-icon icon="@tui.x" />
     </a>
 
@@ -31,7 +31,7 @@
                 (click)="goPrev()"
                 [disabled]="!item.navigation.prevId"
                 aria-label="Предыдущий файл"
-                title="Предыдущий файл"
+                tuiHint="Предыдущий файл"
             >
                 <tui-icon icon="@tui.chevron-left" />
             </button>
@@ -45,7 +45,7 @@
                 (click)="goNext()"
                 [disabled]="!item.navigation.nextId"
                 aria-label="Следующий файл"
-                title="Следующий файл"
+                tuiHint="Следующий файл"
             >
                 <tui-icon icon="@tui.chevron-right" />
             </button>

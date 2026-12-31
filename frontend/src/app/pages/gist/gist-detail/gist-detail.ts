@@ -1,7 +1,7 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiIcon, TuiLoader, TuiNotificationDirective } from '@taiga-ui/core';
+import { TuiButton, TuiHintDirective, TuiIcon, TuiLoader, TuiNotificationDirective } from '@taiga-ui/core';
 
 import { GistResponse } from '../../../api/generated/models';
 import { GistsApi } from '../../../core/api/gists-api';
@@ -19,6 +19,7 @@ import { VkComments } from '../../../shared/vk-comments/vk-comments';
         RelativeDatePipe,
         RouterLink,
         TuiButton,
+        TuiHintDirective,
         TuiIcon,
         TuiLoader,
         TuiNotificationDirective,

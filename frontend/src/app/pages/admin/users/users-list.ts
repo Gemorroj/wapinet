@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TuiBadge } from '@taiga-ui/kit/components/badge';
-import { TuiButton, TuiCell, TuiIcon, TuiInput, TuiLink, TuiLoader, TuiNotificationDirective, TuiTitle } from '@taiga-ui/core';
+import { TuiButton, TuiCell, TuiHintDirective, TuiIcon, TuiInput, TuiLink, TuiLoader, TuiNotificationDirective, TuiTitle } from '@taiga-ui/core';
 
 import { AdminUserListItem } from '../../../api/generated/models';
 import { UsersApi } from '../../../core/api/users-api';
@@ -23,6 +23,7 @@ import { Pagination } from '../../../shared/pagination/pagination';
         TuiBadge,
         TuiButton,
         TuiCell,
+        TuiHintDirective,
         TuiIcon,
         TuiInput,
         TuiLink,

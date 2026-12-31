@@ -3,11 +3,25 @@
     font-size: 0.875rem;
 }
 
+.online__heading {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    align-items: center;
+}
+
+.online__geo {
+    color: var(--tui-text-secondary);
+    font-size: 0.8125rem;
+}
+
 .online__flag {
     inline-size: 1rem;
     block-size: 0.75rem;
-    margin-inline: 0.35rem 0.25rem;
     object-fit: cover;
     border-radius: 2px;
-    vertical-align: -1px;
+}
+
+.online__path {
+    overflow-wrap: anywhere;
 }

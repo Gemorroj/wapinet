@@ -1,6 +1,6 @@
 import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiIcon, TuiLoader } from '@taiga-ui/core';
+import { TuiButton, TuiHintDirective, TuiIcon, TuiLoader } from '@taiga-ui/core';
 import { TuiCardLarge } from '@taiga-ui/layout';
 
 import { FileResponse } from '../../../api/generated/models';
@@ -8,7 +8,7 @@ import { FilesApi } from '../../../core/api/files-api';
 import { describeError } from '../../../core/api/problem-details';
 
 @Component({
-    imports: [RouterLink, TuiButton, TuiIcon, TuiCardLarge, TuiLoader],
+    imports: [RouterLink, TuiButton, TuiHintDirective, TuiIcon, TuiCardLarge, TuiLoader],
     selector: 'app-file-swiper',
     styleUrl: './swiper.css',
     templateUrl: './swiper.html',

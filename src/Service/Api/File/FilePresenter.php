@@ -8,6 +8,7 @@ use App\Dto\Api\File\FileListItem;
 use App\Dto\Api\File\FileNavigation;
 use App\Dto\Api\File\FilePermission;
 use App\Dto\Api\File\FileResponse;
+use App\Dto\Api\File\FileUploaderResponse;
 use App\Dto\Api\File\PlaylistEntry;
 use App\Dto\Api\File\TorrentEntry;
 use App\Dto\Api\User\UserSummary;
@@ -21,6 +22,7 @@ use App\Service\FileContent\Playlist;
 use App\Service\FileContent\PreviewGenerator;
 use App\Service\FileContent\Torrent;
 use App\Service\FileSystem\Storage;
+use App\Service\Network\IpInsightLookup;
 use Liip\ImagineBundle\Imagine\Cache\CacheManager;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -38,6 +40,7 @@ final readonly class FilePresenter
         private Playlist $playlist,
         private Torrent $torrent,
         private Bbcode $bbcode,
+        private IpInsightLookup $insightLookup,
     ) {
     }
 
@@ -112,6 +115,18 @@ final readonly class FilePresenter
                 $this->torrent($file),
                 $this->permissions($file),
             ),
+        );
+    }
+
+    public function uploader(File $file): FileUploaderResponse
+    {
+        $ip = $file->getIp();
+        $browser = $file->getBrowser();
+
+        return new FileUploaderResponse(
+            '' !== $ip ? $ip : null,
+            '' !== $browser ? $browser : null,
+            '' !== $ip ? $this->insightLookup->lookup($ip) : null,
         );
     }
 

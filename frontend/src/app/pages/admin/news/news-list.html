@@ -40,7 +40,7 @@
                             target="_blank"
                             rel="noopener"
                             aria-label="Открыть на сайте"
-                            title="Открыть на сайте"
+                            tuiHint="Открыть на сайте"
                         >
                             <tui-icon icon="@tui.external-link" />
                         </a>
@@ -57,7 +57,7 @@
                                     [routerLink]="['/admin/news', item.id, 'edit']"
                                     [queryParams]="{ returnUrl: router.url }"
                                     aria-label="Изменить"
-                                    title="Изменить"
+                                    tuiHint="Изменить"
                                 >
                                     <tui-icon icon="@tui.pencil" />
                                 </a>
@@ -67,7 +67,7 @@
                                     size="s"
                                     appearance="flat-destructive"
                                     aria-label="Удалить"
-                                    title="Удалить"
+                                    tuiHint="Удалить"
                                     (click)="pendingDelete.set(item.id)"
                                 >
                                     <tui-icon icon="@tui.trash" />

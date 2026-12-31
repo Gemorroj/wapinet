@@ -22,7 +22,7 @@
                         (click)="action(row.entry)"
                         [disabled]="busyPath() === row.entry.path"
                         [attr.aria-label]="actionLabel()"
-                        [attr.title]="actionLabel()"
+                        [tuiHint]="actionLabel()"
                     >
                         <tui-icon [icon]="actionIcon()" />
                     </button>
@@ -38,7 +38,7 @@
                         (click)="remove(row.entry)"
                         [disabled]="busyPath() === row.entry.path"
                         aria-label="Удалить"
-                        title="Удалить"
+                        tuiHint="Удалить"
                     >
                         <tui-icon icon="@tui.trash" />
                     </button>

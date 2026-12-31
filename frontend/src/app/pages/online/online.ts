@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TuiButton, TuiCell, TuiIcon, TuiLoader, TuiNotificationDirective, TuiTitle } from '@taiga-ui/core';
 
 import { BrowserGeoInfo, OnlineItemResponse } from '../../api/generated/models';
@@ -7,10 +8,11 @@ import { OnlineApi } from '../../core/api/online-api';
 import { describeError } from '../../core/api/problem-details';
 import { countryFlagUrl, geoCountryLabel } from '../../core/browser/country-flag';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
+import { InfoHint } from '../../shared/info-hint/info-hint';
 import { RelativeDatePipe } from '../../shared/relative-date/relative-date.pipe';
 
 @Component({
-    imports: [Breadcrumbs, DatePipe, RelativeDatePipe, TuiButton, TuiCell, TuiIcon, TuiLoader, TuiNotificationDirective, TuiTitle],
+    imports: [Breadcrumbs, DatePipe, InfoHint, RelativeDatePipe, RouterLink, TuiButton, TuiCell, TuiIcon, TuiLoader, TuiNotificationDirective, TuiTitle],
     selector: 'app-online',
     styleUrl: './online.css',
     templateUrl: './online.html',
@@ -25,6 +27,7 @@ export class Online implements OnInit, OnDestroy {
     protected readonly loading = signal(false);
     protected readonly error = signal<string | null>(null);
     protected readonly lastUpdated = signal<Date | null>(null);
+    protected readonly countryLabel = geoCountryLabel;
 
     async ngOnInit(): Promise<void> {
         await this.load();

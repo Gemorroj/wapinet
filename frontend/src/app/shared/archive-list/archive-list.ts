@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { TuiButton, TuiIcon, TuiNotificationDirective } from '@taiga-ui/core';
+import { TuiButton, TuiHintDirective, TuiIcon, TuiNotificationDirective } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit/components/badge';
 
 import { fileIcon } from '../../core/browser/file-icon';
@@ -22,7 +22,7 @@ interface ArchiveRow {
  * Tree-like archive contents, shared by the file card and the archiver.
  */
 @Component({
-    imports: [TuiBadge, TuiButton, TuiIcon, TuiNotificationDirective],
+    imports: [TuiBadge, TuiButton, TuiHintDirective, TuiIcon, TuiNotificationDirective],
     selector: 'app-archive-list',
     styleUrl: './archive-list.css',
     templateUrl: './archive-list.html',

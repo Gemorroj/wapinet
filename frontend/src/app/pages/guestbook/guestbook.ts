@@ -2,7 +2,7 @@ import { Component, DestroyRef, OnInit, ViewChild, inject, signal } from '@angul
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiIcon, TuiLink, TuiLoader, TuiNotificationDirective } from '@taiga-ui/core';
+import { TuiButton, TuiHintDirective, TuiIcon, TuiLink, TuiLoader, TuiNotificationDirective } from '@taiga-ui/core';
 import { TuiCardLarge } from '@taiga-ui/layout';
 
 import { GuestbookMessageResponse, IpInsightResponse } from '../../api/generated/models';
@@ -16,6 +16,7 @@ import { BbcodeEditor } from '../../shared/bbcode-editor/bbcode-editor';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
 import { Captcha } from '../../shared/captcha/captcha';
 import { CodeHighlightDirective } from '../../shared/code-highlight/code-highlight.directive';
+import { InfoHint } from '../../shared/info-hint/info-hint';
 import { IpBadges } from '../../shared/ip-badges/ip-badges';
 import { Pagination } from '../../shared/pagination/pagination';
 import { RelativeDatePipe } from '../../shared/relative-date/relative-date.pipe';
@@ -29,11 +30,13 @@ import { UserAvatar } from '../../shared/user-avatar/user-avatar';
         Captcha,
         CodeHighlightDirective,
         FormsModule,
+        InfoHint,
         IpBadges,
         RelativeDatePipe,
         RouterLink,
         TuiButton,
         TuiCardLarge,
+        TuiHintDirective,
         TuiIcon,
         TuiLink,
         TuiLoader,
@@ -69,7 +72,6 @@ export class Guestbook implements OnInit {
     protected readonly captchaActive = signal(false);
     protected readonly captchaToken = signal('');
     protected readonly bCheck = signal('');
-    protected readonly openAnonymous = signal<number | null>(null);
     protected readonly insights = signal<Record<number, IpInsightResponse | null>>({});
     protected readonly loadingInsight = signal<number | null>(null);
     protected readonly editingId = signal<number | null>(null);
@@ -214,12 +216,8 @@ export class Guestbook implements OnInit {
         await this.router.navigate([], { queryParams: { page }, queryParamsHandling: 'merge' });
     }
 
-    protected toggleAnonymous(id: number): void {
-        const opening = this.openAnonymous() !== id;
-
-        this.openAnonymous.set(opening ? id : null);
-
-        if (opening && !(id in this.insights())) {
+    protected onAnonymousHint(id: number, shown: boolean): void {
+        if (shown && !(id in this.insights()) && this.loadingInsight() !== id) {
             void this.loadInsight(id);
         }
     }
@@ -231,7 +229,6 @@ export class Guestbook implements OnInit {
     private async load(): Promise<void> {
         this.loading.set(true);
         this.error.set(null);
-        this.openAnonymous.set(null);
         this.editingId.set(null);
         this.pendingDelete.set(null);
 

@@ -119,6 +119,8 @@ export type { PatchApiFilesUpdate$Json$Params as PatchApiFilesUpdate$Json$Params
 export { patchApiFilesUpdate$Json as patchApiFilesUpdate$Json } from './fn/files/patch-api-files-update-json';
 export type { PatchApiFilesUpdate$FormData$Params as PatchApiFilesUpdate$FormData$Params } from './fn/files/patch-api-files-update-form-data';
 export { patchApiFilesUpdate$FormData as patchApiFilesUpdate$FormData } from './fn/files/patch-api-files-update-form-data';
+export type { GetApiFilesUploader$Params as GetApiFilesUploader$Params } from './fn/files/get-api-files-uploader';
+export { getApiFilesUploader as getApiFilesUploader } from './fn/files/get-api-files-uploader';
 export type { GetApiFilesDownload$Params as GetApiFilesDownload$Params } from './fn/files/get-api-files-download';
 export { getApiFilesDownload as getApiFilesDownload } from './fn/files/get-api-files-download';
 export type { GetApiFilesArchive$Params as GetApiFilesArchive$Params } from './fn/files/get-api-files-archive';

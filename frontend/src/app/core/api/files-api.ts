@@ -4,8 +4,8 @@ import { firstValueFrom } from 'rxjs';
 
 import { API_URL } from './api-url';
 import { Api } from '../../api/generated/api';
-import { deleteApiFilesDelete, getApiFilesList, getApiFilesShow, getApiFilesStatistics } from '../../api/generated/functions';
-import { ArchiveListResponse, FileFilterQuery, FileListResponse, FileResponse, FileStatisticsResponse } from '../../api/generated/models';
+import { deleteApiFilesDelete, getApiFilesList, getApiFilesShow, getApiFilesStatistics, getApiFilesUploader } from '../../api/generated/functions';
+import { ArchiveListResponse, FileFilterQuery, FileListResponse, FileResponse, FileStatisticsResponse, FileUploaderResponse } from '../../api/generated/models';
 
 export interface FileUpload {
     file?: File | null;
@@ -55,6 +55,10 @@ export class FilesApi {
         }
 
         return this.api.invoke(getApiFilesShow, { id: String(id) });
+    }
+
+    uploader(id: number): Promise<FileUploaderResponse> {
+        return this.api.invoke(getApiFilesUploader, { id: String(id) });
     }
 
     async delete(id: number): Promise<void> {

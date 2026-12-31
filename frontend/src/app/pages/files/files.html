@@ -155,7 +155,7 @@
                     </div>
 
                     <div class="app-row-actions__buttons">
-                        <button tuiButton type="button" size="s" appearance="flat" (click)="download(file)" aria-label="Скачать" title="Скачать">
+                        <button tuiButton type="button" size="s" appearance="flat" (click)="download(file)" aria-label="Скачать" tuiHint="Скачать">
                             <tui-icon icon="@tui.download" />
                         </button>
 
@@ -165,7 +165,7 @@
                                     <button tuiButton type="button" size="s" appearance="primary-destructive" (click)="confirmDelete(file)">Удалить</button>
                                     <button tuiButton type="button" size="s" appearance="flat" (click)="pendingDelete.set(null)">Отмена</button>
                                 } @else {
-                                    <a tuiButton size="s" appearance="flat" [routerLink]="['/files', file.id, 'edit']" aria-label="Изменить" title="Изменить">
+                                    <a tuiButton size="s" appearance="flat" [routerLink]="['/files', file.id, 'edit']" aria-label="Изменить" tuiHint="Изменить">
                                         <tui-icon icon="@tui.pencil" />
                                     </a>
 
@@ -177,7 +177,7 @@
                                             appearance="flat"
                                             (click)="publish(file)"
                                             aria-label="Опубликовать"
-                                            title="Опубликовать"
+                                            tuiHint="Опубликовать"
                                         >
                                             <tui-icon icon="@tui.eye" />
                                         </button>
@@ -190,7 +190,7 @@
                                         appearance="flat-destructive"
                                         (click)="pendingDelete.set(file.id)"
                                         aria-label="Удалить"
-                                        title="Удалить"
+                                        tuiHint="Удалить"
                                     >
                                         <tui-icon icon="@tui.trash" />
                                     </button>

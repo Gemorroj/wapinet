@@ -25,23 +25,42 @@
         @for (item of items(); track item.id) {
             <div tuiCell>
                 <div tuiTitle>
-                    {{ item.datetime | relativeDate }}
+                    <span class="online__heading">
+                        {{ item.datetime | relativeDate }}
+                        @if (flagUrl(item.geo); as flag) {
+                            <img class="online__flag" [src]="flag" [alt]="geoLabel(item.geo) ?? ''" [title]="geoLabel(item.geo) ?? ''" loading="lazy" />
+                        }
+                        @if (geoLabel(item.geo); as geo) {
+                            <span class="online__geo">{{ geo }}</span>
+                        }
+                        @if (item.ip || item.path) {
+                            <ng-template #sessionHint>
+                                <dl class="app-meta">
+                                    @if (item.ip) {
+                                        <dt>IP</dt>
+                                        <dd>
+                                            <a [routerLink]="['/whois']" [queryParams]="{ query: item.ip, protocol: 'auto' }">{{ item.ip }}</a>
+                                        </dd>
+                                    }
+                                    @if (countryLabel(item.geo); as country) {
+                                        <dt>Страна</dt>
+                                        <dd>{{ country }}</dd>
+                                    }
+                                    @if (item.geo?.city; as city) {
+                                        <dt>Город</dt>
+                                        <dd>{{ city }}</dd>
+                                    } @else if (item.geo?.region; as region) {
+                                        <dt>Регион</dt>
+                                        <dd>{{ region }}</dd>
+                                    }
+                                </dl>
+                            </ng-template>
+                            <app-info-hint [content]="sessionHint" label="Данные посетителя" />
+                        }
+                    </span>
                     <div tuiSubtitle>{{ item.browser }}</div>
-                    @if (item.ip || item.path) {
-                        <div tuiSubtitle>
-                            @if (item.ip) {
-                                <span>IP: {{ item.ip }}</span>
-                                @if (flagUrl(item.geo); as flag) {
-                                    <img class="online__flag" [src]="flag" [alt]="geoLabel(item.geo) ?? ''" [title]="geoLabel(item.geo) ?? ''" loading="lazy" />
-                                }
-                                @if (geoLabel(item.geo); as geo) {
-                                    <span class="online__geo">{{ geo }}</span>
-                                }
-                            }
-                            @if (item.path) {
-                                · {{ item.path }}
-                            }
-                        </div>
+                    @if (item.path) {
+                        <div tuiSubtitle class="online__path">{{ item.path }}</div>
                     }
                 </div>
             </div>

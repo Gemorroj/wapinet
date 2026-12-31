@@ -42,7 +42,7 @@
                                         appearance="flat"
                                         [routerLink]="['/gist/edit', item.id]"
                                         aria-label="Редактировать"
-                                        title="Редактировать"
+                                        tuiHint="Редактировать"
                                     >
                                         <tui-icon icon="@tui.pencil" />
                                     </a>
@@ -54,7 +54,7 @@
                                         size="xs"
                                         appearance="flat-destructive"
                                         aria-label="Удалить"
-                                        title="Удалить"
+                                        tuiHint="Удалить"
                                         (click)="confirmingDelete.set(true)"
                                     >
                                         <tui-icon icon="@tui.trash" />

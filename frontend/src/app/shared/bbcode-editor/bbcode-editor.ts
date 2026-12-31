@@ -1,6 +1,6 @@
 import { Component, ElementRef, ViewChild, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TuiButton, TuiDialog, TuiIcon, TuiLoader, TuiNotificationDirective, TuiTextfield } from '@taiga-ui/core';
+import { TuiButton, TuiDialog, TuiHintDirective, TuiIcon, TuiLoader, TuiNotificationDirective, TuiTextfield } from '@taiga-ui/core';
 import { TuiTextarea } from '@taiga-ui/kit/components/textarea';
 
 import { BbcodeApi } from '../../core/api/bbcode-api';
@@ -55,7 +55,18 @@ const HELP_GROUPS: readonly HelpGroup[] = [
 ];
 
 @Component({
-    imports: [CodeHighlightDirective, FormsModule, TuiButton, TuiDialog, TuiIcon, TuiLoader, TuiNotificationDirective, TuiTextarea, TuiTextfield],
+    imports: [
+        CodeHighlightDirective,
+        FormsModule,
+        TuiButton,
+        TuiDialog,
+        TuiHintDirective,
+        TuiIcon,
+        TuiLoader,
+        TuiNotificationDirective,
+        TuiTextarea,
+        TuiTextfield,
+    ],
     selector: 'app-bbcode-editor',
     styleUrl: './bbcode-editor.css',
     templateUrl: './bbcode-editor.html',

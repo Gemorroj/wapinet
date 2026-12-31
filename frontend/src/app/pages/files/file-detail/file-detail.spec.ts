@@ -1,12 +1,19 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, ParamMap, convertToParamMap, provideRouter } from '@angular/router';
-import { provideTaiga } from '@taiga-ui/core';
+import { TuiRoot, provideTaiga, tuiHintOptionsProvider } from '@taiga-ui/core';
 import { Subject, of } from 'rxjs';
 
 import { FileResponse } from '../../../api/generated/models';
 import { Auth } from '../../../core/auth/auth';
 import { FilesApi } from '../../../core/api/files-api';
 import { FileDetail } from './file-detail';
+
+@Component({
+    imports: [FileDetail, TuiRoot],
+    template: `<tui-root><app-file-detail /></tui-root>`,
+})
+class TestHost {}
 
 describe('FileDetail', () => {
     const file: FileResponse = {
@@ -52,18 +59,35 @@ describe('FileDetail', () => {
 
     const show = vi.fn().mockResolvedValue(file);
     const archive = vi.fn().mockResolvedValue({ items: [] });
+    const uploader = vi.fn().mockResolvedValue({
+        ip: '8.8.8.8',
+        browser: 'Firefox',
+        insight: {
+            ip: '8.8.8.8',
+            kind: 'hosting',
+            organization: 'Example Hosting',
+            asn: 64500,
+            ptr: 'host.example',
+            reputation: { appears: false, torExit: true },
+            geo: { country: 'Чехия', countryCode: 'CZ', city: 'Прага', inEuropeanUnion: true },
+        },
+    });
+    let admin = false;
 
     beforeEach(async () => {
         show.mockResolvedValue(file);
         archive.mockResolvedValue({ items: [] });
+        uploader.mockClear();
+        admin = false;
 
         await TestBed.configureTestingModule({
-            imports: [FileDetail],
+            imports: [FileDetail, TestHost],
             providers: [
                 provideRouter([]),
                 provideTaiga(),
-                { provide: FilesApi, useValue: { show, archive } },
-                { provide: Auth, useValue: { isAdmin: () => false, user: () => null } },
+                tuiHintOptionsProvider({ showDelay: 0, hideDelay: 0 }),
+                { provide: FilesApi, useValue: { show, archive, uploader } },
+                { provide: Auth, useValue: { isAdmin: () => admin, user: () => null } },
                 {
                     provide: ActivatedRoute,
                     useValue: {
@@ -90,7 +114,54 @@ describe('FileDetail', () => {
         expect(text).toContain('Производитель');
         expect(text).toContain('Canon');
         expect(text).toContain('MD5');
+        expect(text).toContain('Автор');
+        expect(text).toContain('Аноним');
         expect(fixture.nativeElement.querySelectorAll('app-info-hint').length).toBeGreaterThan(0);
+        expect(fixture.nativeElement.querySelector('app-info-hint button[aria-label="Данные о загрузившем"]')).toBeNull();
+    });
+
+    it('shows uploader details in a hint for administrators', async () => {
+        admin = true;
+
+        const fixture = TestBed.createComponent(TestHost);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const hintButton = fixture.nativeElement.querySelector(
+            '.file-detail__author app-info-hint button[aria-label="Данные о загрузившем"]',
+        ) as HTMLButtonElement | null;
+
+        expect(hintButton).not.toBeNull();
+
+        const hint = hintButton?.closest('app-info-hint') as HTMLElement;
+        const trigger = hint.querySelector('.info-hint__trigger') as HTMLElement;
+
+        trigger.dispatchEvent(new MouseEvent('mouseenter'));
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(document.querySelector('tui-hint')?.textContent).toContain('8.8.8.8');
+        });
+
+        expect(uploader).toHaveBeenCalledWith(1);
+
+        const info = document.querySelector('tui-hint') as HTMLElement;
+
+        expect(info.textContent).not.toContain('Автор');
+        expect(info.textContent).toContain('Firefox');
+        expect(info.textContent).toContain('Хостинг');
+        expect(info.textContent).toContain('Tor');
+        expect(info.textContent).toContain('Example Hosting');
+        expect(info.textContent).toContain('64500');
+        expect(info.textContent).toContain('Страна');
+        expect(info.textContent).toContain('Чехия (CZ)');
+        expect(info.textContent).toContain('Город');
+        expect(info.textContent).toContain('Прага');
+        expect((info.querySelector('.file-detail__uploader-flag') as HTMLImageElement).src).toContain('/flags/cz.svg');
+        expect(info.querySelector('a[href*="query=8.8.8.8"]')).toBeTruthy();
+        expect(info.querySelector('a[href*="query=host.example"]')).toBeTruthy();
+
+        fixture.destroy();
     });
 
     it('renders android permissions', async () => {

@@ -76,7 +76,7 @@
             @if (item.statuses.length) {
                 <div class="whois__statuses">
                     @for (status of item.statuses; track status) {
-                        <span [class]="'whois__status ' + statusTone(status)" [title]="statusTitle(status) ?? ''">{{ status }}</span>
+                        <span [class]="'whois__status ' + statusTone(status)" [tuiHint]="statusTitle(status) ?? ''">{{ status }}</span>
                     }
                 </div>
             }

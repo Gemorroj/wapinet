@@ -1,13 +1,19 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { WA_IS_MOBILE } from '@ng-web-apis/platform';
-import { TuiRoot, provideTaiga } from '@taiga-ui/core';
+import { TuiRoot, provideTaiga, tuiHintOptionsProvider } from '@taiga-ui/core';
 
 import { InfoHint } from './info-hint';
 
 @Component({
     imports: [InfoHint, TuiRoot],
-    template: `<tui-root><app-info-hint text="navigator.userAgent" label="Источник данных: User-Agent" /></tui-root>`,
+    template: `
+        <tui-root>
+            <app-info-hint text="navigator.userAgent" label="Источник данных: User-Agent" />
+            <ng-template #content>Подробности</ng-template>
+            <app-info-hint [content]="content" label="Подробности" />
+        </tui-root>
+    `,
 })
 class TestHost {}
 
@@ -19,7 +25,7 @@ describe('InfoHint', () => {
 
         await TestBed.configureTestingModule({
             imports: [InfoHint, TestHost],
-            providers: [provideTaiga(), { provide: WA_IS_MOBILE, useFactory: () => isMobile }],
+            providers: [provideTaiga(), tuiHintOptionsProvider({ showDelay: 0, hideDelay: 0 }), { provide: WA_IS_MOBILE, useFactory: () => isMobile }],
         }).compileComponents();
     });
 
@@ -50,6 +56,25 @@ describe('InfoHint', () => {
         await vi.waitFor(() => {
             fixture.detectChanges();
             expect(document.querySelector('tui-hint')?.textContent).toContain('navigator.userAgent');
+        });
+        fixture.destroy();
+    });
+
+    it('renders template content', async () => {
+        isMobile = true;
+
+        const fixture = TestBed.createComponent(TestHost);
+
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const triggers = fixture.nativeElement.querySelectorAll('app-info-hint .info-hint__trigger') as NodeListOf<HTMLElement>;
+
+        triggers[1].click();
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(document.querySelector('tui-hint')?.textContent).toContain('Подробности');
         });
         fixture.destroy();
     });

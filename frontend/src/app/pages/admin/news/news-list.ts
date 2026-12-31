@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiCell, TuiIcon, TuiLoader, TuiNotificationDirective, TuiTitle } from '@taiga-ui/core';
+import { TuiButton, TuiCell, TuiHintDirective, TuiIcon, TuiLoader, TuiNotificationDirective, TuiTitle } from '@taiga-ui/core';
 
 import { NewsListItemResponse } from '../../../api/generated/models';
 import { NewsApi } from '../../../core/api/news-api';
@@ -12,7 +12,7 @@ import { Breadcrumb, Breadcrumbs } from '../../../shared/breadcrumbs/breadcrumbs
 import { Pagination } from '../../../shared/pagination/pagination';
 
 @Component({
-    imports: [Breadcrumbs, DatePipe, Pagination, RouterLink, TuiButton, TuiCell, TuiIcon, TuiLoader, TuiNotificationDirective, TuiTitle],
+    imports: [Breadcrumbs, DatePipe, Pagination, RouterLink, TuiButton, TuiCell, TuiHintDirective, TuiIcon, TuiLoader, TuiNotificationDirective, TuiTitle],
     selector: 'app-admin-news-list',
     styleUrl: './news-list.css',
     templateUrl: './news-list.html',

@@ -1,13 +1,28 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideTaiga } from '@taiga-ui/core';
+import { WA_IS_MOBILE } from '@ng-web-apis/platform';
+import { TuiRoot, provideTaiga, tuiHintOptionsProvider } from '@taiga-ui/core';
 
 import { ArchiveEntryView, ArchiveList } from './archive-list';
 
+@Component({
+    imports: [ArchiveList, TuiRoot],
+    template: `<tui-root><app-archive-list [entries]="entries" (entryAction)="downloads.push($event)" /></tui-root>`,
+})
+class TestHost {
+    readonly entries: ArchiveEntryView[] = [{ path: 'file.txt', size: 10, isDirectory: false, isEncrypted: false }];
+    readonly downloads: ArchiveEntryView[] = [];
+}
+
 describe('ArchiveList', () => {
+    let isMobile = false;
+
     beforeEach(async () => {
+        isMobile = false;
+
         await TestBed.configureTestingModule({
-            imports: [ArchiveList],
-            providers: [provideTaiga()],
+            imports: [ArchiveList, TestHost],
+            providers: [provideTaiga(), tuiHintOptionsProvider({ showDelay: 0, hideDelay: 0 }), { provide: WA_IS_MOBILE, useFactory: () => isMobile }],
         }).compileComponents();
     });
 
@@ -54,5 +69,29 @@ describe('ArchiveList', () => {
         fixture.detectChanges();
 
         expect(fixture.nativeElement.querySelectorAll('button')).toHaveLength(0);
+    });
+
+    it('shows the action hint on longtap on mobile and keeps click working', async () => {
+        isMobile = true;
+
+        const fixture = TestBed.createComponent(TestHost);
+
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const button = fixture.nativeElement.querySelector('.archive-list__row button') as HTMLButtonElement;
+
+        expect(button.getAttribute('aria-label')).toBe('Скачать');
+
+        button.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 0, clientY: 0 }));
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(document.querySelector('tui-hint')?.textContent).toContain('Скачать');
+        });
+
+        button.click();
+        expect(fixture.componentInstance.downloads).toHaveLength(1);
+        fixture.destroy();
     });
 });

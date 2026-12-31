@@ -11,6 +11,7 @@ use App\Dto\Api\File\FileResponse;
 use App\Dto\Api\File\FileStatisticsResponse;
 use App\Dto\Api\File\FileStatisticsUser;
 use App\Dto\Api\File\FileUpdateRequest;
+use App\Dto\Api\File\FileUploaderResponse;
 use App\Entity\File;
 use App\Entity\User;
 use App\Enum\FileCategory;
@@ -148,6 +149,22 @@ final class FilesController extends AbstractController
         $viewTracker->track($file);
 
         return $this->json($presenter->toResponse($file));
+    }
+
+    #[Route('/{id}/uploader', name: 'uploader', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[IsGranted('ROLE_ADMIN')]
+    #[OA\Response(
+        response: 200,
+        description: 'Uploader details for a file (admin only)',
+        content: new Model(type: FileUploaderResponse::class),
+    )]
+    #[OA\Response(response: 404, description: 'File not found')]
+    public function uploader(
+        #[MapEntity(id: 'id', message: 'Файл не найден.')]
+        File $file,
+        FilePresenter $presenter,
+    ): JsonResponse {
+        return $this->json($presenter->uploader($file));
     }
 
     #[Route('', name: 'create', methods: ['POST'])]

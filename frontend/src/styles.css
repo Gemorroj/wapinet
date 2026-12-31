@@ -296,6 +296,7 @@ body [tuiCardLarge][data-appearance='floating'] {
     grid-template-columns: fit-content(min(9rem, 45%)) minmax(0, 1fr);
     gap: 0.375rem 1rem;
     margin: 0;
+    white-space: normal;
 }
 
 .app-meta dt {

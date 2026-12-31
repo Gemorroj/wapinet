@@ -1,11 +1,18 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { provideTaiga } from '@taiga-ui/core';
+import { TuiRoot, provideTaiga, tuiHintOptionsProvider } from '@taiga-ui/core';
 import { of } from 'rxjs';
 
 import { WhoisResponse } from '../../api/generated/models';
 import { WhoisApi } from '../../core/api/whois-api';
 import { Whois } from './whois';
+
+@Component({
+    imports: [TuiRoot, Whois],
+    template: `<tui-root><app-whois /></tui-root>`,
+})
+class TestHost {}
 
 describe('Whois', () => {
     const response = {
@@ -34,8 +41,14 @@ describe('Whois', () => {
         lookup.mockClear();
 
         await TestBed.configureTestingModule({
-            imports: [Whois],
-            providers: [provideRouter([]), provideTaiga(), { provide: WhoisApi, useValue: { lookup } }, { provide: ActivatedRoute, useValue: route }],
+            imports: [Whois, TestHost],
+            providers: [
+                provideRouter([]),
+                provideTaiga(),
+                tuiHintOptionsProvider({ showDelay: 0, hideDelay: 0 }),
+                { provide: WhoisApi, useValue: { lookup } },
+                { provide: ActivatedRoute, useValue: route },
+            ],
         }).compileComponents();
     });
 
@@ -77,7 +90,7 @@ describe('Whois', () => {
             ],
         });
 
-        const fixture = TestBed.createComponent(Whois);
+        const fixture = TestBed.createComponent(TestHost);
 
         fixture.detectChanges();
         await fixture.whenStable();
@@ -90,9 +103,21 @@ describe('Whois', () => {
         expect(expiry.className).toContain('whois__expiry_warn');
         expect(statuses[0].className).toContain('whois__status_ok');
         expect(statuses[1].className).toContain('whois__status_bad');
-        expect(statuses[1].title).toContain('приостановлен');
         expect(statuses[2].className).toContain('whois__status_ok');
-        expect(statuses[2].title).toContain('Запрет удаления');
+
+        statuses[1].dispatchEvent(new MouseEvent('mouseenter'));
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(document.querySelector('tui-hint')?.textContent).toContain('приостановлен');
+        });
+
+        statuses[1].dispatchEvent(new MouseEvent('mouseleave'));
+        statuses[2].dispatchEvent(new MouseEvent('mouseenter'));
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(document.querySelector('tui-hint')?.textContent).toContain('Запрет удаления');
+        });
+        fixture.destroy();
     });
 
     it('marks an expired domain', async () => {

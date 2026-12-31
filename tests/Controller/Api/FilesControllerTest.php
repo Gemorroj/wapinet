@@ -180,6 +180,41 @@ class FilesControllerTest extends WebTestCaseWapinet
         static::assertSame('Файл не найден.', $this->json($client)['detail'] ?? null);
     }
 
+    public function testUploaderDetailsAreAdminOnly(): void
+    {
+        $client = static::createClient();
+        $client->request('POST', '/api/files', ['description' => 'Uploader info'], [
+            'file' => $this->makeUploadedFile('uploader.txt', 'uploader content'),
+        ], [
+            'HTTP_USER_AGENT' => 'Uploader browser',
+            'REMOTE_ADDR' => '127.0.0.1',
+        ]);
+        static::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+
+        $file = $this->json($client);
+        $this->fileIds[] = (int) $file['id'];
+        $url = '/api/files/'.$file['id'].'/uploader';
+
+        $client->request('GET', $url);
+        static::assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
+
+        $user = $this->createUser();
+        $token = $this->login($client, $user['username']);
+        $client->request('GET', $url, server: ['HTTP_AUTHORIZATION' => 'Bearer '.$token]);
+        static::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+
+        $admin = $this->createUser('ROLE_ADMIN');
+        $adminToken = $this->login($client, $admin['username']);
+        $client->request('GET', $url, server: ['HTTP_AUTHORIZATION' => 'Bearer '.$adminToken]);
+        static::assertResponseIsSuccessful();
+
+        $uploader = $this->json($client);
+        static::assertSame('127.0.0.1', $uploader['ip']);
+        static::assertSame('Uploader browser', $uploader['browser']);
+        static::assertArrayHasKey('insight', $uploader);
+        static::assertNull($uploader['insight']);
+    }
+
     public function testUploadRequiresFileOrUrl(): void
     {
         $client = static::createClient();

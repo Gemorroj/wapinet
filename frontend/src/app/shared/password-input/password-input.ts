@@ -1,9 +1,9 @@
 import { Component, effect, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TuiButton, TuiIcon, TuiInput } from '@taiga-ui/core';
+import { TuiButton, TuiHintDirective, TuiIcon, TuiInput } from '@taiga-ui/core';
 
 @Component({
-    imports: [FormsModule, TuiButton, TuiIcon, TuiInput],
+    imports: [FormsModule, TuiButton, TuiHintDirective, TuiIcon, TuiInput],
     selector: 'app-password-input',
     styleUrl: './password-input.css',
     templateUrl: './password-input.html',

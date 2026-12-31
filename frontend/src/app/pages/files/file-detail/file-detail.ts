@@ -3,14 +3,15 @@ import { Component, DestroyRef, OnDestroy, OnInit, computed, inject, signal } fr
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiCell, TuiIcon, TuiLoader, TuiNotificationDirective, TuiTitle } from '@taiga-ui/core';
+import { TuiButton, TuiCell, TuiHintDirective, TuiIcon, TuiLoader, TuiNotificationDirective, TuiTitle } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit/components/badge';
 import { TuiChip } from '@taiga-ui/kit/components/chip';
 import { TuiCardLarge } from '@taiga-ui/layout';
 
-import { ArchiveEntryResponse, FileResponse } from '../../../api/generated/models';
+import { ArchiveEntryResponse, FileResponse, FileUploaderResponse } from '../../../api/generated/models';
 import { Auth } from '../../../core/auth/auth';
 import { copyText } from '../../../core/browser/clipboard';
+import { countryFlagUrl, geoCountryLabel } from '../../../core/browser/country-flag';
 import { saveBlob } from '../../../core/browser/download';
 import { fileIcon } from '../../../core/browser/file-icon';
 import { fileCategoryLabel } from '../../../core/browser/file-category';
@@ -22,6 +23,7 @@ import { ArchiveEntryView, ArchiveList } from '../../../shared/archive-list/arch
 import { Breadcrumb, Breadcrumbs } from '../../../shared/breadcrumbs/breadcrumbs';
 import { CodeHighlightDirective } from '../../../shared/code-highlight/code-highlight.directive';
 import { InfoHint } from '../../../shared/info-hint/info-hint';
+import { IpBadges } from '../../../shared/ip-badges/ip-badges';
 import { PasswordInput } from '../../../shared/password-input/password-input';
 import { RelativeDatePipe } from '../../../shared/relative-date/relative-date.pipe';
 import { VkComments } from '../../../shared/vk-comments/vk-comments';
@@ -59,6 +61,7 @@ const CONVERSION_POLL_ATTEMPTS = 60;
         CodeHighlightDirective,
         FilePermissions,
         InfoHint,
+        IpBadges,
         PasswordInput,
         RelativeDatePipe,
         FormsModule,
@@ -68,6 +71,7 @@ const CONVERSION_POLL_ATTEMPTS = 60;
         TuiCardLarge,
         TuiCell,
         TuiChip,
+        TuiHintDirective,
         TuiIcon,
         TuiLoader,
         TuiNotificationDirective,
@@ -101,6 +105,8 @@ export class FileDetail implements OnInit, OnDestroy {
     protected readonly archivePassword = signal('');
     protected readonly archiveDownloading = signal<string | null>(null);
     protected readonly copyStatus = signal<'success' | 'error' | null>(null);
+    protected readonly uploader = signal<FileUploaderResponse | null | undefined>(undefined);
+    protected readonly uploaderLoading = signal(false);
     protected readonly pendingDelete = signal(false);
     protected readonly deleting = signal(false);
     protected readonly publishing = signal(false);
@@ -110,6 +116,8 @@ export class FileDetail implements OnInit, OnDestroy {
     protected readonly conversionPollingStalled = signal(false);
 
     protected readonly isAdmin = this.auth.isAdmin;
+    protected readonly countryLabel = geoCountryLabel;
+    protected readonly flagUrl = countryFlagUrl;
     protected readonly breadcrumbs = computed<Breadcrumb[]>(() => [
         { label: 'Главная', link: '/' },
         { label: 'Файлообменник', link: '/files' },
@@ -216,6 +224,8 @@ export class FileDetail implements OnInit, OnDestroy {
         this.deleting.set(false);
         this.publishing.set(false);
         this.conversionPollingStalled.set(false);
+        this.uploader.set(undefined);
+        this.uploaderLoading.set(false);
     }
 
     protected async unlock(): Promise<void> {
@@ -327,6 +337,34 @@ export class FileDetail implements OnInit, OnDestroy {
 
     protected shortHash(hash: string): string {
         return hash.slice(0, 7);
+    }
+
+    protected onUploaderHint(shown: boolean): void {
+        if (shown && undefined === this.uploader() && !this.uploaderLoading()) {
+            void this.loadUploader();
+        }
+    }
+
+    private async loadUploader(): Promise<void> {
+        const id = this.fileId;
+
+        this.uploaderLoading.set(true);
+
+        try {
+            const uploader = await this.filesApi.uploader(id);
+
+            if (id === this.fileId) {
+                this.uploader.set(uploader);
+            }
+        } catch {
+            if (id === this.fileId) {
+                this.uploader.set(null);
+            }
+        } finally {
+            if (id === this.fileId) {
+                this.uploaderLoading.set(false);
+            }
+        }
     }
 
     protected async copyHash(hash: string): Promise<void> {

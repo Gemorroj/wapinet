@@ -43,6 +43,7 @@ export type { FileResponse } from './models/file-response';
 export type { FileStatisticsResponse } from './models/file-statistics-response';
 export type { FileStatisticsUser } from './models/file-statistics-user';
 export type { FileUpdateRequest } from './models/file-update-request';
+export type { FileUploaderResponse } from './models/file-uploader-response';
 export type { GistCreateRequest } from './models/gist-create-request';
 export type { GistFilterQuery } from './models/gist-filter-query';
 export type { GistListItem } from './models/gist-list-item';

@@ -56,14 +56,46 @@
                             @if (item.user; as user) {
                                 <a class="app-comment__author" [routerLink]="['/user/profile', user.username]">{{ user.username }}</a>
                             } @else {
-                                <button
-                                    tuiLink
-                                    type="button"
-                                    class="guestbook__anonymous"
-                                    [attr.aria-expanded]="openAnonymous() === item.id"
-                                    (click)="toggleAnonymous(item.id)"
-                                >
-                                    <span>Анонимно</span>
+                                <ng-template #anonymousHint>
+                                    <dl class="app-meta">
+                                        @if (item.ip) {
+                                            <dt>IP</dt>
+                                            <dd>
+                                                <a [routerLink]="['/whois']" [queryParams]="{ query: item.ip, protocol: 'auto' }">{{ item.ip }}</a>
+                                            </dd>
+                                        }
+                                        @if (item.browser) {
+                                            <dt>Браузер</dt>
+                                            <dd>{{ item.browser }}</dd>
+                                        }
+                                        @if (loadingInsight() === item.id) {
+                                            <dt>Сеть</dt>
+                                            <dd>Определяем…</dd>
+                                        } @else if (insights()[item.id]; as insight) {
+                                            @if (insight.kind || insight.reputation?.torExit || insight.reputation?.appears) {
+                                                <dt>Сеть</dt>
+                                                <dd><app-ip-badges [insight]="insight" [colored]="true" /></dd>
+                                            }
+                                            @if (insight.organization) {
+                                                <dt>Оператор</dt>
+                                                <dd>{{ insight.organization }}</dd>
+                                            }
+                                            @if (insight.asn) {
+                                                <dt>ASN</dt>
+                                                <dd>{{ insight.asn }}</dd>
+                                            }
+                                            @if (insight.ptr) {
+                                                <dt>PTR</dt>
+                                                <dd>
+                                                    <a [routerLink]="['/whois']" [queryParams]="{ query: insight.ptr, protocol: 'auto' }">{{ insight.ptr }}</a>
+                                                </dd>
+                                            }
+                                        }
+                                    </dl>
+                                </ng-template>
+
+                                <span class="guestbook__anonymous">
+                                    <span class="guestbook__anonymous-name">Анонимно</span>
                                     @if (item.countryCode) {
                                         <img
                                             class="guestbook__flag"
@@ -73,7 +105,8 @@
                                             loading="lazy"
                                         />
                                     }
-                                </button>
+                                    <app-info-hint [content]="anonymousHint" label="Данные анонимного автора" (shown)="onAnonymousHint(item.id, $event)" />
+                                </span>
                             }
 
                             <span class="app-comment__meta">{{ item.createdAt | relativeDate }}</span>
@@ -96,7 +129,7 @@
                                             size="xs"
                                             appearance="flat"
                                             aria-label="Изменить"
-                                            title="Изменить"
+                                            tuiHint="Изменить"
                                             (click)="startEdit(item)"
                                         >
                                             <tui-icon icon="@tui.pencil" />
@@ -107,7 +140,7 @@
                                             size="xs"
                                             appearance="flat-destructive"
                                             aria-label="Удалить"
-                                            title="Удалить"
+                                            tuiHint="Удалить"
                                             (click)="pendingDelete.set(item.id)"
                                         >
                                             <tui-icon icon="@tui.trash" />
@@ -119,44 +152,6 @@
                     </header>
 
                     <div class="app-comment__body">
-                        @if (!item.user && openAnonymous() === item.id) {
-                            <dl class="app-meta guestbook__anonymous-info">
-                                @if (item.ip) {
-                                    <dt>IP</dt>
-                                    <dd>
-                                        <a [routerLink]="['/whois']" [queryParams]="{ query: item.ip, protocol: 'auto' }">{{ item.ip }}</a>
-                                    </dd>
-                                }
-                                @if (item.browser) {
-                                    <dt>Браузер</dt>
-                                    <dd>{{ item.browser }}</dd>
-                                }
-                                @if (loadingInsight() === item.id) {
-                                    <dt>Сеть</dt>
-                                    <dd>Определяем…</dd>
-                                } @else if (insights()[item.id]; as insight) {
-                                    @if (insight.kind || insight.reputation?.torExit || insight.reputation?.appears) {
-                                        <dt>Сеть</dt>
-                                        <dd><app-ip-badges [insight]="insight" [colored]="true" /></dd>
-                                    }
-                                    @if (insight.organization) {
-                                        <dt>Оператор</dt>
-                                        <dd>{{ insight.organization }}</dd>
-                                    }
-                                    @if (insight.asn) {
-                                        <dt>ASN</dt>
-                                        <dd>{{ insight.asn }}</dd>
-                                    }
-                                    @if (insight.ptr) {
-                                        <dt>PTR</dt>
-                                        <dd>
-                                            <a [routerLink]="['/whois']" [queryParams]="{ query: insight.ptr, protocol: 'auto' }">{{ insight.ptr }}</a>
-                                        </dd>
-                                    }
-                                }
-                            </dl>
-                        }
-
                         @if (auth.isAdmin() && editingId() === item.id) {
                             <div class="guestbook__edit">
                                 <app-bbcode-editor
