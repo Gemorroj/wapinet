@@ -31,7 +31,7 @@ describe('Home', () => {
         const text = fixture.nativeElement.textContent as string;
 
         expect(fixture.nativeElement.querySelectorAll('h2')).toHaveLength(5);
-        expect((fixture.nativeElement.querySelectorAll('.home__icon') as NodeListOf<HTMLElement>).length).toBeGreaterThanOrEqual(20);
+        expect((fixture.nativeElement.querySelectorAll('.home__icon') as NodeListOf<HTMLElement>).length).toBeGreaterThanOrEqual(19);
         expect(fixture.nativeElement.querySelector('audio')?.getAttribute('src')).toContain('Aleksandr_Sklyar');
         expect(fixture.nativeElement.querySelector('audio')?.getAttribute('title')).toContain('Ты забыл, брат');
         expect(text).toContain('Файлообменник');
@@ -42,10 +42,12 @@ describe('Home', () => {
         expect(text).toContain('HTTP-клиент');
         expect(text).toContain('PHP-валидатор');
         expect(text).toContain('Материалы');
+        expect(text).toContain('Учебники, курсы и ссылки');
+        expect(text).toContain('Open source разработки');
         expect(text).toContain('Политика');
         expect(text).toContain('12');
         expect(text).toContain('34');
         expect(text).toContain('7538');
-        expect(fixture.nativeElement.querySelectorAll('a').length).toBeGreaterThanOrEqual(20);
+        expect(fixture.nativeElement.querySelectorAll('a').length).toBeGreaterThanOrEqual(19);
     });
 });

@@ -1,0 +1,19 @@
+<section class="materials app-page">
+    <h1 class="app-sr-only">Учебники, курсы и ссылки</h1>
+    <app-breadcrumbs [items]="breadcrumbs" />
+
+    <section class="materials__section">
+        <h2 tuiTitle="m">Учебники и справочники</h2>
+        <app-link-grid [items]="books" />
+    </section>
+
+    <section class="materials__section">
+        <h2 tuiTitle="m">Видео-курсы</h2>
+        <app-link-grid [items]="videoCourses" />
+    </section>
+
+    <section class="materials__section">
+        <h2 tuiTitle="m">Полезные ссылки</h2>
+        <app-link-grid [items]="usefulLinks" imageFit="contain" />
+    </section>
+</section>

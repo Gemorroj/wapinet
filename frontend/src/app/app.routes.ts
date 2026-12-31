@@ -293,14 +293,19 @@ export const routes: Routes = [
         title: 'Open source - Wapinet',
     },
     {
+        path: 'materials',
+        loadComponent: () => import('./pages/materials/materials').then((module) => module.Materials),
+        title: 'Учебники, курсы и ссылки - Wapinet',
+    },
+    {
         path: 'textbook',
-        loadComponent: () => import('./pages/textbook/textbook').then((module) => module.Textbook),
-        title: 'Учебники - Wapinet',
+        redirectTo: 'materials',
+        pathMatch: 'full',
     },
     {
         path: 'video-courses',
-        loadComponent: () => import('./pages/video-courses/video-courses').then((module) => module.VideoCourses),
-        title: 'Видео-курсы - Wapinet',
+        redirectTo: 'materials',
+        pathMatch: 'full',
     },
     {
         path: 'politics',
