@@ -157,7 +157,10 @@ describe('FileDetail', () => {
         expect(info.textContent).toContain('Чехия (CZ)');
         expect(info.textContent).toContain('Город');
         expect(info.textContent).toContain('Прага');
-        expect((info.querySelector('.file-detail__uploader-flag') as HTMLImageElement).src).toContain('/flags/cz.svg');
+        const uploaderFlag = info.querySelector('.file-detail__uploader-flag') as HTMLImageElement;
+
+        expect(uploaderFlag.src).toContain('/flags/cz.svg');
+        expect(getComputedStyle(uploaderFlag).display).toBe('inline-block');
         expect(info.querySelector('a[href*="query=8.8.8.8"]')).toBeTruthy();
         expect(info.querySelector('a[href*="query=host.example"]')).toBeTruthy();
 

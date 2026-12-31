@@ -1,0 +1,1 @@
+import{Er as O,Qr as V,Ui as h,fn as pe,tn as et}from"./main-RT2HDVRJ.js";var c=class e{api=h(pe);state=V(null);config=this.state.asReadonly();async load(){let o=this.state();if(o!==null)return o;let t=await this.api.invoke(et);return this.state.set(t),t}static ɵfac=function(t){return new(t||e)};static ɵprov=O({token:e,factory:e.ɵfac,providedIn:`root`})};export{c as t};

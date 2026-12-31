@@ -194,6 +194,7 @@
 }
 
 .file-detail__uploader-flag {
+    display: inline-block;
     inline-size: 1rem;
     block-size: 0.75rem;
     margin-inline-end: 0.375rem;
