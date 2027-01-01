@@ -25,13 +25,6 @@ class Forum
     #[ORM\Column(type: 'integer', nullable: false, options: ['default' => 0])]
     private int $position = 0;
 
-    /**
-     * PunBB identifier, used only by app:forum:migrate for idempotent re-runs.
-     * Can be dropped after the legacy forum is decommissioned.
-     */
-    #[ORM\Column(type: 'integer', nullable: true, unique: true)]
-    private ?int $legacyId = null;
-
     public function getId(): ?int
     {
         return $this->id;
@@ -69,18 +62,6 @@ class Forum
     public function setPosition(int $position): self
     {
         $this->position = $position;
-
-        return $this;
-    }
-
-    public function getLegacyId(): ?int
-    {
-        return $this->legacyId;
-    }
-
-    public function setLegacyId(?int $legacyId): self
-    {
-        $this->legacyId = $legacyId;
 
         return $this;
     }

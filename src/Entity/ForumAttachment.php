@@ -46,13 +46,6 @@ class ForumAttachment
     #[ORM\Column(type: 'datetime_immutable', nullable: false)]
     private \DateTimeImmutable $createdAt;
 
-    /**
-     * PunBB identifier, used only by app:forum:migrate for idempotent re-runs.
-     * Can be dropped after the legacy forum is decommissioned.
-     */
-    #[ORM\Column(type: 'integer', nullable: true, unique: true)]
-    private ?int $legacyId = null;
-
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
@@ -167,18 +160,6 @@ class ForumAttachment
     public function setCreatedAt(\DateTimeImmutable $createdAt): self
     {
         $this->createdAt = $createdAt;
-
-        return $this;
-    }
-
-    public function getLegacyId(): ?int
-    {
-        return $this->legacyId;
-    }
-
-    public function setLegacyId(?int $legacyId): self
-    {
-        $this->legacyId = $legacyId;
 
         return $this;
     }

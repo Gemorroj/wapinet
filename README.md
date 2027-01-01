@@ -70,7 +70,7 @@ docker compose exec frontend npm run build # собирает public/app
 
 Приложение работает с Manticore только через HTTP JSON (`MANTICORE_HOST:MANTICORE_HTTP_PORT`) — fallback на Doctrine LIKE нет: при недоступном Manticore API файлов отдаёт `503`, поиск gists/users показывает ошибку. Таблицы `files`, `users`, `gist`, `forum_post` создаются при старте dev-контейнера, индексы обновляются вручную: `docker compose exec manticore indexer --rotate --all`.
 
-Установка и настройка сервера (Ubuntu 26.04, MySQL, FrankenPHP, Manticore, systemd) — в [`INSTALL.md`](INSTALL.md). Перенос старого форума PunBB — в [`FORUM_MIGRATION.md`](FORUM_MIGRATION.md).
+Установка и настройка сервера (Ubuntu 26.04, MySQL, FrankenPHP, Manticore, systemd) — в [`INSTALL.md`](INSTALL.md).
 
 ### Лимиты и фоновые задачи
 

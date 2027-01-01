@@ -37,13 +37,6 @@ class ForumPost
     #[ORM\Column(type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $updatedAt = null;
 
-    /**
-     * PunBB identifier, used only by app:forum:migrate for idempotent re-runs.
-     * Can be dropped after the legacy forum is decommissioned.
-     */
-    #[ORM\Column(type: 'integer', nullable: true, unique: true)]
-    private ?int $legacyId = null;
-
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
@@ -129,18 +122,6 @@ class ForumPost
     public function touchUpdatedAt(): self
     {
         $this->updatedAt = new \DateTimeImmutable();
-
-        return $this;
-    }
-
-    public function getLegacyId(): ?int
-    {
-        return $this->legacyId;
-    }
-
-    public function setLegacyId(?int $legacyId): self
-    {
-        $this->legacyId = $legacyId;
 
         return $this;
     }

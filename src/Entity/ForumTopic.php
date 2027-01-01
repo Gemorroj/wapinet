@@ -44,13 +44,6 @@ class ForumTopic
     #[ORM\Column(type: 'integer', nullable: false, options: ['default' => 0])]
     private int $views = 0;
 
-    /**
-     * PunBB identifier, used only by app:forum:migrate for idempotent re-runs.
-     * Can be dropped after the legacy forum is decommissioned.
-     */
-    #[ORM\Column(type: 'integer', nullable: true, unique: true)]
-    private ?int $legacyId = null;
-
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
@@ -154,18 +147,6 @@ class ForumTopic
     public function setViews(int $views): self
     {
         $this->views = $views;
-
-        return $this;
-    }
-
-    public function getLegacyId(): ?int
-    {
-        return $this->legacyId;
-    }
-
-    public function setLegacyId(?int $legacyId): self
-    {
-        $this->legacyId = $legacyId;
 
         return $this;
     }

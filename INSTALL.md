@@ -528,8 +528,6 @@ GRANT ALL ON wapinet.* TO 'wapinet'@'127.0.0.1';
 QUIT;
 ```
 
-Перенос старого форума PunBB описан отдельно в [`FORUM_MIGRATION.md`](FORUM_MIGRATION.md).
-
 ```bash
 rsync -aH --info=progress2 --partial --chown=frankenphp:frankenphp -e 'ssh -p 2200' root@oldip:/var/www/wapinet/public/static/file/ /var/www/wapinet/public/static/file/
 mysql -h 127.0.0.1 -u wapinet -p wapinet < wapinet.sql
@@ -594,10 +592,10 @@ systemctl enable --now messenger scheduler
 
 ## Обновление
 
-Перед обновлением сделайте резервную копию баз данных:
+Перед обновлением сделайте резервную копию базы данных:
 
 ```bash
-sudo /var/www/wapinet/bin/dump-databases.sh /var/backups/wapinet
+sudo /var/www/wapinet/bin/dump-db.sh /var/backups/wapinet
 ```
 
 ```bash
