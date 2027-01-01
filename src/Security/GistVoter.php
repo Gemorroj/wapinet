@@ -45,7 +45,9 @@ final class GistVoter extends Voter
             return false;
         }
 
-        if ($user->isEqualTo($subject->getUser())) {
+        $owner = $subject->getUser();
+
+        if (null !== $owner && null !== $user->getId() && $user->getId() === $owner->getId()) {
             return true;
         }
 

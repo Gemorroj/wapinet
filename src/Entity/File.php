@@ -20,7 +20,7 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
 #[ORM\Index(name: 'views_idx', columns: ['count_views'])]
 #[ORM\Entity(repositoryClass: FileRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-class File implements PasswordAuthenticatedUserInterface, \JsonSerializable
+class File implements PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'IDENTITY')]
@@ -47,7 +47,6 @@ class File implements PasswordAuthenticatedUserInterface, \JsonSerializable
 
     #[ORM\Column(type: 'string', nullable: true)]
     private ?string $password = null;
-    private ?string $plainPassword = null;
 
     #[ORM\Column(type: 'string', nullable: false)]
     private string $mimeType = '';
@@ -98,30 +97,6 @@ class File implements PasswordAuthenticatedUserInterface, \JsonSerializable
         $this->createdAt = new \DateTimeImmutable();
         $this->fileTags = new ArrayCollection();
         $this->tags = new ArrayCollection();
-    }
-
-    public function __serialize(): array
-    {
-        $vars = \get_object_vars($this);
-        $vars['file'] = $this->getFile()->getPathname();
-
-        return $vars;
-    }
-
-    public function __unserialize(array $data): void
-    {
-        $this->file = new BaseFile($data['file'], false); // fix события (файлы могут быть удалены)
-        unset($data['file']);
-
-        foreach ($data as $key => $value) {
-            if (\property_exists($this, $key)) {
-                if (null === $value && \in_array($key, ['fileTags', 'tags'], true)) {
-                    $value = new ArrayCollection();
-                }
-
-                $this->{$key} = $value;
-            }
-        }
     }
 
     public function isHidden(): bool
@@ -278,18 +253,6 @@ class File implements PasswordAuthenticatedUserInterface, \JsonSerializable
     public function setCountViews(int $countViews): self
     {
         $this->countViews = $countViews;
-
-        return $this;
-    }
-
-    public function getPlainPassword(): ?string
-    {
-        return $this->plainPassword;
-    }
-
-    public function setPlainPassword(?string $plainPassword = null): self
-    {
-        $this->plainPassword = $plainPassword;
 
         return $this;
     }
@@ -684,13 +647,5 @@ class File implements PasswordAuthenticatedUserInterface, \JsonSerializable
     public function __toString(): string
     {
         return $this->getOriginalFileName();
-    }
-
-    public function jsonSerialize(): array
-    {
-        $data = \get_object_vars($this);
-        $data['plainPassword'] = null;
-
-        return $data;
     }
 }

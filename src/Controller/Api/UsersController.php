@@ -7,6 +7,7 @@ namespace App\Controller\Api;
 use App\Dto\Api\User\ProfileUpdateRequest;
 use App\Dto\Api\User\SubscriberResponse;
 use App\Dto\Api\User\SubscriberUpdateRequest;
+use App\Dto\Api\User\UserFriendsQuery;
 use App\Dto\Api\User\UserListQuery;
 use App\Dto\Api\User\UserListResponse;
 use App\Dto\Api\User\UserProfileResponse;
@@ -23,7 +24,6 @@ use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
@@ -137,7 +137,6 @@ final class UsersController extends AbstractController
     }
 
     #[Route('/{username}/friends', name: 'friends', methods: ['GET'], requirements: ['username' => '[^/]+'])]
-    #[OA\Parameter(name: 'page', in: 'query', required: false, schema: new OA\Schema(type: 'integer', minimum: 1))]
     #[OA\Response(
         response: 200,
         description: 'Friends of the user',
@@ -145,7 +144,8 @@ final class UsersController extends AbstractController
     )]
     #[OA\Response(response: 404, description: 'User not found')]
     public function friends(
-        Request $request,
+        #[MapQueryString]
+        UserFriendsQuery $query,
         string $username,
         UserRepository $userRepository,
         \App\Repository\UserFriendRepository $friendRepository,
@@ -153,8 +153,7 @@ final class UsersController extends AbstractController
         UserPresenter $presenter,
     ): JsonResponse {
         $user = $this->findUser($userRepository, $username);
-        $page = \max(1, (int) $request->query->get('page', 1));
-        $pager = $paginate->paginate($friendRepository->getFriendsQuery($user), $page);
+        $pager = $paginate->paginate($friendRepository->getFriendsQuery($user), $query->page);
 
         $items = [];
 

@@ -11,7 +11,7 @@ import { GuestbookListResponse } from '../../models/guestbook-list-response';
 
 export interface GetApiGuestbookList$Params {
     page?: number;
-    post?: number;
+    post?: number | null;
 }
 
 export function getApiGuestbookList(

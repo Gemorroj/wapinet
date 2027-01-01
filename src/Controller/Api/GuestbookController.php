@@ -7,6 +7,7 @@ namespace App\Controller\Api;
 use App\Attribute\RateLimitByIp;
 use App\Attribute\RateLimitByVisitor;
 use App\Dto\Api\Guestbook\GuestbookCreateRequest;
+use App\Dto\Api\Guestbook\GuestbookListQuery;
 use App\Dto\Api\Guestbook\GuestbookListResponse;
 use App\Dto\Api\Guestbook\GuestbookMessageResponse;
 use App\Dto\Api\Guestbook\GuestbookUpdateRequest;
@@ -25,6 +26,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -35,24 +37,22 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class GuestbookController extends AbstractController
 {
     #[Route('', name: 'list', methods: ['GET'])]
-    #[OA\Parameter(name: 'page', in: 'query', required: false, schema: new OA\Schema(type: 'integer', minimum: 1))]
-    #[OA\Parameter(name: 'post', in: 'query', required: false, schema: new OA\Schema(type: 'integer', minimum: 1))]
     #[OA\Response(
         response: 200,
         description: 'Paginated guestbook messages',
         content: new Model(type: GuestbookListResponse::class),
     )]
     public function list(
-        Request $request,
+        #[MapQueryString]
+        GuestbookListQuery $query,
         GuestbookRepository $guestbookRepository,
         Paginate $paginate,
         GuestbookPresenter $presenter,
     ): JsonResponse {
-        $page = \max(1, (int) $request->query->get('page', 1));
-        $postId = (int) $request->query->get('post', 0);
+        $page = $query->page;
 
-        if ($postId > 0) {
-            $message = $guestbookRepository->find($postId);
+        if (null !== $query->post) {
+            $message = $guestbookRepository->find($query->post);
 
             if (null !== $message) {
                 $page = (int) \ceil($guestbookRepository->countFromId((int) $message->getId()) / $paginate->getMaxPerPage());

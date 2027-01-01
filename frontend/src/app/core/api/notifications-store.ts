@@ -36,7 +36,7 @@ export class NotificationsStore {
 
     async markRead(id: number): Promise<void> {
         await this.notificationsApi.markRead(id);
-        await this.refresh();
+        this.unread.update((unread) => Math.max(0, unread - 1));
     }
 
     async markAllRead(): Promise<void> {

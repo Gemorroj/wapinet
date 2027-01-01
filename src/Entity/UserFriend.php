@@ -9,7 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\UniqueConstraint(name: 'UNIQ_USER_FRIEND', columns: ['user_id', 'friend_id'])]
 #[ORM\Entity(repositoryClass: UserFriendRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-class UserFriend implements \Stringable, \JsonSerializable
+class UserFriend implements \Stringable
 {
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'IDENTITY')]
@@ -85,10 +85,5 @@ class UserFriend implements \Stringable, \JsonSerializable
     public function __toString(): string
     {
         return (string) $this->getFriend();
-    }
-
-    public function jsonSerialize(): array
-    {
-        return \get_object_vars($this);
     }
 }

@@ -9,7 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\UniqueConstraint(name: 'UNIQ_FILE_TAGS', columns: ['file_id', 'tag_id'])]
 #[ORM\Entity(repositoryClass: FileTagsRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-class FileTags implements \JsonSerializable
+class FileTags
 {
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'IDENTITY')]
@@ -90,10 +90,5 @@ class FileTags implements \JsonSerializable
         $tag->setCount($tag->getCount() - 1);
 
         return $this;
-    }
-
-    public function jsonSerialize(): array
-    {
-        return \get_object_vars($this);
     }
 }

@@ -135,6 +135,33 @@ final class UsersControllerTest extends AdminApiTestCase
         }
     }
 
+    public function testDeletingUserRemovesOnlyItsSubscriber(): void
+    {
+        [$client, $token, $admin] = $this->createAdminClient();
+        $headers = ['HTTP_AUTHORIZATION' => 'Bearer '.$token];
+        $connection = static::getContainer()->get(Connection::class);
+
+        $client->jsonRequest('PUT', '/api/users/subscriber', ['emailNews' => true], $headers);
+        static::assertResponseIsSuccessful();
+        $adminSubscriberId = (int) $connection->fetchOne('SELECT subscriber_id FROM `user` WHERE id = ?', [$admin['id']]);
+        static::assertGreaterThan(0, $adminSubscriberId);
+
+        $target = $this->createUser();
+        $client->jsonRequest('PUT', '/api/users/subscriber', ['emailNews' => true], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$this->login($client, $target['username']),
+        ]);
+        static::assertResponseIsSuccessful();
+        $targetSubscriberId = (int) $connection->fetchOne('SELECT subscriber_id FROM `user` WHERE id = ?', [$target['id']]);
+        static::assertGreaterThan(0, $targetSubscriberId);
+        static::assertNotSame($adminSubscriberId, $targetSubscriberId);
+
+        $client->request('DELETE', '/api/admin/users/'.$target['id'], server: $headers);
+        static::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
+
+        static::assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM user_subscriber WHERE id = ?', [$targetSubscriberId]));
+        static::assertSame(1, (int) $connection->fetchOne('SELECT COUNT(*) FROM user_subscriber WHERE id = ?', [$adminSubscriberId]));
+    }
+
     public function testAdminCanChangeUserPassword(): void
     {
         [$client, $token] = $this->createAdminClient();

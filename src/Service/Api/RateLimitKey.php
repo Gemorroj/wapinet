@@ -13,6 +13,9 @@ use Symfony\Component\Security\Core\User\UserInterface;
  */
 final class RateLimitKey
 {
+    public const string USER_ATTRIBUTE = '_rate_limit_user_key';
+    public const string VISITOR_ATTRIBUTE = '_rate_limit_visitor_key';
+
     private function __construct()
     {
     }

@@ -23,17 +23,12 @@ final readonly class NotificationService
         ?string $url = null,
         ?NotificationSource $sourceType = null,
         ?int $sourceId = null,
-        ?string $dedupeKey = null,
         ?string $actor = null,
     ): Notification {
         $notification = new Notification($user, $type, $subject, $url, $actor);
 
         if (null !== $sourceType) {
             $notification->setSource($sourceType, $sourceId);
-        }
-
-        if (null !== $dedupeKey) {
-            $notification->setDedupeKey($dedupeKey);
         }
 
         $this->entityManager->persist($notification);

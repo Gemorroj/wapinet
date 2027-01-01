@@ -10,8 +10,8 @@ import { RequestBuilder } from '../../request-builder';
 import { UserListResponse } from '../../models/user-list-response';
 
 export interface GetApiUsersFriends$Params {
-    page?: number;
     username: string;
+    page?: number;
 }
 
 export function getApiUsersFriends(
@@ -22,8 +22,8 @@ export function getApiUsersFriends(
 ): Observable<StrictHttpResponse<UserListResponse>> {
     const rb = new RequestBuilder(rootUrl, getApiUsersFriends.PATH, 'get');
     if (params) {
-        rb.query('page', params.page, {});
         rb.path('username', params.username, {});
+        rb.query('page', params.page, {});
     }
 
     return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(

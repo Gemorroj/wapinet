@@ -11,7 +11,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 #[AsCommand(
     name: 'app:user-create',
@@ -21,7 +21,7 @@ class UserCreateCommand extends Command
 {
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-        private readonly PasswordHasherFactoryInterface $passwordHasherFactory,
+        private readonly UserPasswordHasherInterface $passwordHasher,
         private readonly LoggerInterface $logger,
     ) {
         parent::__construct();
@@ -50,8 +50,7 @@ class UserCreateCommand extends Command
         $user->setEmail($email);
         $user->setUsername($username);
         $user->setRoles([$role]);
-        $user->setPlainPassword($plainPassword);
-        $user->makeEncodedPassword($this->passwordHasherFactory);
+        $user->setPassword($this->passwordHasher->hashPassword($user, $plainPassword));
 
         $this->entityManager->persist($user);
         $this->entityManager->flush();

@@ -89,9 +89,8 @@ export class NotificationsPage implements OnInit {
         try {
             await this.notificationsStore.markRead(item.id);
 
-            const unread = Math.max(0, this.unread() - 1);
-            this.unread.set(unread);
-            this.notificationsStore.sync(unread);
+            this.unread.update((unread) => Math.max(0, unread - 1));
+            this.notificationsStore.sync(this.unread());
 
             if ('unread' === this.filter()) {
                 this.items.update((items) => items.filter((current) => current.id !== item.id));

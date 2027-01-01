@@ -412,8 +412,6 @@ final class ForumController extends AbstractController
         ForumPost $post,
         #[MapRequestPayload(mapWhenEmpty: true)]
         ForumAttachmentUploadRequest $payload,
-        #[CurrentUser]
-        User $user,
         ForumService $service,
         ForumPresenter $presenter,
     ): JsonResponse {

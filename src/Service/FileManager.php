@@ -79,6 +79,5 @@ final readonly class FileManager
     public function removePassword(DataFile $file): void
     {
         $file->setPassword(null);
-        $file->setPlainPassword(null);
     }
 }

@@ -7,8 +7,6 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Intl\Countries;
-use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
-use Symfony\Component\Security\Core\User\EquatableInterface;
 use Symfony\Component\Security\Core\User\LegacyPasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -16,7 +14,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table]
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-class User implements UserInterface, EquatableInterface, LegacyPasswordAuthenticatedUserInterface, \Stringable, \JsonSerializable
+class User implements UserInterface, LegacyPasswordAuthenticatedUserInterface, \Stringable
 {
     public const string LIFETIME = '5 minute';
     public const string SEX_MALE = 'm';
@@ -50,10 +48,6 @@ class User implements UserInterface, EquatableInterface, LegacyPasswordAuthentic
 
     #[ORM\Column(type: 'string', length: 255, nullable: false)]
     private ?string $password = null;
-    /**
-     * Plain password. Used for model validation. Must not be persisted.
-     */
-    private ?string $plainPassword = null;
 
     /**
      * @var string[]|null
@@ -86,7 +80,7 @@ class User implements UserInterface, EquatableInterface, LegacyPasswordAuthentic
     #[ORM\Column(type: 'string', nullable: true)]
     private ?string $vk = null;
 
-    #[ORM\OneToOne(targetEntity: UserSubscriber::class, cascade: ['persist'], orphanRemoval: true)]
+    #[ORM\OneToOne(targetEntity: UserSubscriber::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     #[ORM\JoinColumn(name: 'subscriber_id', referencedColumnName: 'id', unique: true, nullable: true)]
     private ?UserSubscriber $subscriber = null;
 
@@ -338,18 +332,6 @@ class User implements UserInterface, EquatableInterface, LegacyPasswordAuthentic
         return $this;
     }
 
-    public function getPlainPassword(): ?string
-    {
-        return $this->plainPassword;
-    }
-
-    public function setPlainPassword(?string $plainPassword): self
-    {
-        $this->plainPassword = $plainPassword;
-
-        return $this;
-    }
-
     public function setSalt(?string $salt): self
     {
         $this->salt = $salt;
@@ -401,94 +383,5 @@ class User implements UserInterface, EquatableInterface, LegacyPasswordAuthentic
         $this->enabled = $enabled;
 
         return $this;
-    }
-
-    #[\Deprecated]
-    public function eraseCredentials(): void
-    {
-        $this->plainPassword = null;
-    }
-
-    public function isEqualTo(?UserInterface $user): bool
-    {
-        if (!$user instanceof self) {
-            return false;
-        }
-
-        if ($this->username !== $user->getUsername()) {
-            return false;
-        }
-
-        if ($this->email !== $user->getEmail()) {
-            return false;
-        }
-
-        if ($this->password !== $user->getPassword()) {
-            return false;
-        }
-
-        if ($this->salt !== $user->getSalt()) {
-            return false;
-        }
-
-        return true;
-    }
-
-    public function __serialize(): array
-    {
-        $data = \get_object_vars($this);
-        $data['friends'] = new ArrayCollection();
-        $data['friended'] = new ArrayCollection();
-        $data['subscriber'] = null;
-        $data['panel'] = null;
-
-        return $data;
-    }
-
-    public function __unserialize(array $data): void
-    {
-        if (8 === \count($data)) {
-            // Original FOSUser
-            $this->password = $data[0];
-            $this->salt = $data[1];
-            $this->username = $data[3];
-            $this->enabled = $data[4];
-            $this->id = $data[5];
-            $this->email = $data[6];
-
-            return;
-        }
-
-        foreach ($data as $key => $value) {
-            if (\property_exists($this, $key)) {
-                if (null === $value && \in_array($key, ['friends', 'friended'], true)) {
-                    $value = new ArrayCollection();
-                }
-                $this->{$key} = $value;
-            }
-        }
-    }
-
-    public function makeEncodedPassword(PasswordHasherFactoryInterface $passwordHasherFactory): void
-    {
-        $plainPassword = $this->getPlainPassword();
-        if (null === $plainPassword || '' === $plainPassword) {
-            return;
-        }
-
-        $passwordHasher = $passwordHasherFactory->getPasswordHasher($this);
-        $hashedPassword = $passwordHasher->hash($plainPassword);
-
-        $this->plainPassword = null;
-        $this->salt = null;
-        $this->password = $hashedPassword;
-    }
-
-    public function jsonSerialize(): array
-    {
-        $data = \get_object_vars($this);
-        $data['plainPassword'] = null;
-
-        return $data;
     }
 }

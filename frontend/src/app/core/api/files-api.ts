@@ -5,26 +5,16 @@ import { firstValueFrom } from 'rxjs';
 import { API_URL } from './api-url';
 import { Api } from '../../api/generated/api';
 import { deleteApiFilesDelete, getApiFilesList, getApiFilesShow, getApiFilesStatistics, getApiFilesUploader } from '../../api/generated/functions';
-import { ArchiveListResponse, FileFilterQuery, FileListResponse, FileResponse, FileStatisticsResponse, FileUploaderResponse } from '../../api/generated/models';
-
-export interface FileUpload {
-    file?: File | null;
-    url?: string | null;
-    description: string;
-    tags: string[];
-    password?: string | null;
-    captchaToken?: string | null;
-}
-
-export interface FileChanges {
-    description?: string | null;
-    tags?: string[] | null;
-    password?: string | null;
-    file?: File | null;
-    url?: string | null;
-    hidden?: boolean | null;
-    captchaToken?: string | null;
-}
+import {
+    ArchiveListResponse,
+    FileCreateRequest,
+    FileFilterQuery,
+    FileListResponse,
+    FileResponse,
+    FileStatisticsResponse,
+    FileUpdateRequest,
+    FileUploaderResponse,
+} from '../../api/generated/models';
 
 @Injectable({ providedIn: 'root' })
 export class FilesApi {
@@ -65,11 +55,11 @@ export class FilesApi {
         await this.api.invoke(deleteApiFilesDelete, { id: String(id) });
     }
 
-    create(input: FileUpload): Promise<FileResponse> {
+    create(input: FileCreateRequest): Promise<FileResponse> {
         return firstValueFrom(this.http.post<FileResponse>(`${this.apiUrl}/files`, this.formData(input)));
     }
 
-    update(id: number, changes: FileChanges): Promise<FileResponse> {
+    update(id: number, changes: FileUpdateRequest): Promise<FileResponse> {
         if (changes.file || changes.url) {
             return firstValueFrom(this.http.patch<FileResponse>(`${this.apiUrl}/files/${id}`, this.formData(changes)));
         }
@@ -115,11 +105,15 @@ export class FilesApi {
         return password ? { [name]: encodeURIComponent(password) } : {};
     }
 
-    private formData(input: FileUpload | FileChanges): FormData {
+    private formData(input: FileCreateRequest | FileUpdateRequest): FormData {
         const data = new FormData();
 
         if (input.file) {
-            data.append('file', input.file, input.file.name);
+            if (input.file instanceof File) {
+                data.append('file', input.file, input.file.name);
+            } else {
+                data.append('file', input.file);
+            }
         }
 
         if (input.url !== null && input.url !== undefined && input.url !== '') {
@@ -145,7 +139,7 @@ export class FilesApi {
             data.append('password', input.password);
         }
 
-        if (input.captchaToken !== null && input.captchaToken !== undefined && input.captchaToken !== '') {
+        if ('captchaToken' in input && input.captchaToken) {
             data.append('captchaToken', input.captchaToken);
         }
 

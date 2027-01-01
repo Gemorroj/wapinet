@@ -321,6 +321,33 @@ final class ForumControllerTest extends WebTestCaseWapinet
         static::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 
+    public function testAttachmentLimitIsEnforced(): void
+    {
+        $client = static::createClient();
+        $user = $this->createUser();
+        $headers = $this->auth($client, $user['username']);
+        $forumId = $this->createForum('SQL');
+        $this->forumIds[] = $forumId;
+        $postId = $this->firstPostId($this->createTopic($forumId, $user['id'], 'Лимит вложений', 'Текст'));
+
+        for ($i = 1; $i <= 5; ++$i) {
+            $client->request('POST', '/api/forum/posts/'.$postId.'/attachments', [], [
+                'file' => $this->uploadedFile('file-'.$i.'.txt', 'content '.$i, 'text/plain'),
+            ], $headers);
+            static::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+            $this->attachmentIds[] = (int) $this->json($client)['id'];
+        }
+
+        $client->request('POST', '/api/forum/posts/'.$postId.'/attachments', [], [
+            'file' => $this->uploadedFile('over-limit.txt', 'content 6', 'text/plain'),
+        ], $headers);
+        static::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        static::assertSame(5, (int) static::getContainer()->get(Connection::class)->fetchOne(
+            'SELECT COUNT(*) FROM forum_attachment WHERE post_id = ?',
+            [$postId],
+        ));
+    }
+
     public function testAdminModerationAndForumManagement(): void
     {
         $client = static::createClient();

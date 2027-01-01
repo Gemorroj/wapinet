@@ -25,6 +25,7 @@ use App\Repository\NotificationRepository;
 use App\Service\Api\File\RemoteFileFetcher;
 use App\Service\FileManager;
 use App\Service\MimeGuesser;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -34,6 +35,7 @@ final readonly class ForumService
 {
     private const int MAX_ATTACHMENTS = 5;
     private const int MAX_ATTACHMENT_SIZE = 20 * 1024 * 1024;
+    private const string MAX_ATTACHMENTS_ERROR = 'К сообщению можно прикрепить не более '.self::MAX_ATTACHMENTS.' файлов.';
 
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -50,27 +52,31 @@ final readonly class ForumService
 
     public function createForum(ForumSaveRequest $payload): Forum
     {
-        $forum = new Forum();
-        $this->applyForum($forum, $payload);
+        return $this->entityManager->wrapInTransaction(function () use ($payload): Forum {
+            $forum = new Forum();
+            $this->applyForum($forum, $payload);
 
-        if (null === $payload->position) {
-            $forum->setPosition($this->forumRepository->getNextPosition());
-        }
+            if (null === $payload->position) {
+                $forum->setPosition($this->forumRepository->getNextPosition());
+            }
 
-        $this->entityManager->persist($forum);
-        $this->entityManager->flush();
+            $this->entityManager->persist($forum);
+            $this->entityManager->flush();
 
-        return $forum;
+            return $forum;
+        });
     }
 
     public function updateForum(Forum $forum, ForumSaveRequest $payload): Forum
     {
-        $this->applyForum($forum, $payload);
+        return $this->entityManager->wrapInTransaction(function () use ($forum, $payload): Forum {
+            $this->applyForum($forum, $payload);
 
-        $this->entityManager->persist($forum);
-        $this->entityManager->flush();
+            $this->entityManager->persist($forum);
+            $this->entityManager->flush();
 
-        return $forum;
+            return $forum;
+        });
     }
 
     /**
@@ -109,19 +115,23 @@ final readonly class ForumService
             $ordered[$slot] = $ids[$index];
         }
 
-        foreach ($ordered as $position => $id) {
-            $byId[$id]->setPosition($position);
-        }
+        $this->entityManager->wrapInTransaction(function () use ($byId, $ordered): void {
+            foreach ($ordered as $position => $id) {
+                $byId[$id]->setPosition($position);
+            }
 
-        $this->entityManager->flush();
+            $this->entityManager->flush();
+        });
     }
 
     public function deleteForum(Forum $forum): void
     {
-        $this->removeAttachments($this->attachmentRepository->findByForum($forum));
-        $this->notificationRepository->deleteForumTopicNotificationsByForum((int) $forum->getId());
-        $this->entityManager->remove($forum);
-        $this->entityManager->flush();
+        $this->entityManager->wrapInTransaction(function () use ($forum): void {
+            $this->removeAttachments($this->attachmentRepository->findByForum($forum));
+            $this->notificationRepository->deleteForumTopicNotificationsByForum((int) $forum->getId());
+            $this->entityManager->remove($forum);
+            $this->entityManager->flush();
+        });
     }
 
     public function createTopic(ForumTopicCreateRequest $payload, User $user, Request $request): ForumTopic
@@ -132,24 +142,26 @@ final readonly class ForumService
             throw new PublicHttpException(404, 'Раздел не найден.');
         }
 
-        $topic = new ForumTopic();
-        $topic->setForum($forum);
-        $topic->setUser($user);
-        $topic->setSubject(\trim($payload->subject));
+        return $this->entityManager->wrapInTransaction(function () use ($forum, $payload, $user, $request): ForumTopic {
+            $topic = new ForumTopic();
+            $topic->setForum($forum);
+            $topic->setUser($user);
+            $topic->setSubject(\trim($payload->subject));
 
-        $post = new ForumPost();
-        $post->setTopic($topic);
-        $post->setUser($user);
-        $post->setMessage(\trim($payload->message));
-        $post->setIp($request->getClientIp());
-        $topic->setLastPostAt($post->getCreatedAt());
+            $post = new ForumPost();
+            $post->setTopic($topic);
+            $post->setUser($user);
+            $post->setMessage(\trim($payload->message));
+            $post->setIp($request->getClientIp());
+            $topic->setLastPostAt($post->getCreatedAt());
 
-        $this->entityManager->persist($topic);
-        $this->entityManager->persist($post);
-        $this->entityManager->flush();
-        $this->subscriptionRepository->subscribe($user, $topic);
+            $this->entityManager->persist($topic);
+            $this->entityManager->persist($post);
+            $this->entityManager->flush();
+            $this->subscriptionRepository->subscribe($user, $topic);
 
-        return $topic;
+            return $topic;
+        });
     }
 
     public function createPost(ForumTopic $topic, ForumPostCreateRequest $payload, User $user, Request $request): ForumPost
@@ -158,16 +170,21 @@ final readonly class ForumService
             throw new PublicHttpException(422, 'Тема закрыта.');
         }
 
-        $post = new ForumPost();
-        $post->setTopic($topic);
-        $post->setUser($user);
-        $post->setMessage(\trim($payload->message));
-        $post->setIp($request->getClientIp());
-        $topic->setLastPostAt($post->getCreatedAt());
+        $post = $this->entityManager->wrapInTransaction(function () use ($topic, $payload, $user, $request): ForumPost {
+            $post = new ForumPost();
+            $post->setTopic($topic);
+            $post->setUser($user);
+            $post->setMessage(\trim($payload->message));
+            $post->setIp($request->getClientIp());
+            $topic->setLastPostAt($post->getCreatedAt());
 
-        $this->entityManager->persist($post);
-        $this->entityManager->flush();
-        $this->subscriptionRepository->subscribe($user, $topic);
+            $this->entityManager->persist($post);
+            $this->entityManager->flush();
+            $this->subscriptionRepository->subscribe($user, $topic);
+
+            return $post;
+        });
+
         $this->messageBus->dispatch(new ForumPostCreatedMessage((int) $post->getId()));
 
         return $post;
@@ -175,11 +192,13 @@ final readonly class ForumService
 
     public function updatePost(ForumPost $post, ForumPostUpdateRequest $payload): void
     {
-        $post->setMessage(\trim($payload->message));
-        $post->touchUpdatedAt();
+        $this->entityManager->wrapInTransaction(function () use ($post, $payload): void {
+            $post->setMessage(\trim($payload->message));
+            $post->touchUpdatedAt();
 
-        $this->entityManager->persist($post);
-        $this->entityManager->flush();
+            $this->entityManager->persist($post);
+            $this->entityManager->flush();
+        });
     }
 
     public function deletePost(ForumPost $post): void
@@ -196,36 +215,34 @@ final readonly class ForumService
             return;
         }
 
-        $this->removeAttachments($this->attachmentRepository->findByPost($post));
-        $this->entityManager->remove($post);
-        $this->entityManager->flush();
-
-        $latest = $this->postRepository->getLatestPostAt($topic);
-
-        if (null !== $latest) {
-            $topic->setLastPostAt($latest);
-            $this->entityManager->persist($topic);
+        $this->entityManager->wrapInTransaction(function () use ($post, $topic): void {
+            $this->removeAttachments($this->attachmentRepository->findByPost($post));
+            $this->entityManager->remove($post);
             $this->entityManager->flush();
-        }
+
+            $latest = $this->postRepository->getLatestPostAt($topic);
+
+            if (null !== $latest) {
+                $topic->setLastPostAt($latest);
+                $this->entityManager->persist($topic);
+                $this->entityManager->flush();
+            }
+        });
     }
 
     public function deleteTopic(ForumTopic $topic): void
     {
-        $this->removeAttachments($this->attachmentRepository->findByTopic($topic));
-        $this->notificationRepository->deleteBySource(NotificationSource::ForumTopic, (int) $topic->getId());
-        $this->entityManager->remove($topic);
-        $this->entityManager->flush();
+        $this->entityManager->wrapInTransaction(function () use ($topic): void {
+            $this->removeAttachments($this->attachmentRepository->findByTopic($topic));
+            $this->notificationRepository->deleteBySource(NotificationSource::ForumTopic, (int) $topic->getId());
+            $this->entityManager->remove($topic);
+            $this->entityManager->flush();
+        });
     }
 
     public function moderateTopic(ForumTopic $topic, ForumTopicModerateRequest $payload): void
     {
-        if (null !== $payload->closed) {
-            $topic->setClosed($payload->closed);
-        }
-
-        if (null !== $payload->sticky) {
-            $topic->setSticky($payload->sticky);
-        }
+        $forum = null;
 
         if (null !== $payload->forumId) {
             $forum = $this->forumRepository->find($payload->forumId);
@@ -233,25 +250,39 @@ final readonly class ForumService
             if (null === $forum) {
                 throw new PublicHttpException(404, 'Раздел не найден.');
             }
-
-            $topic->setForum($forum);
         }
 
-        $this->entityManager->persist($topic);
-        $this->entityManager->flush();
+        $this->entityManager->wrapInTransaction(function () use ($topic, $payload, $forum): void {
+            if (null !== $payload->closed) {
+                $topic->setClosed($payload->closed);
+            }
+
+            if (null !== $payload->sticky) {
+                $topic->setSticky($payload->sticky);
+            }
+
+            if (null !== $forum) {
+                $topic->setForum($forum);
+            }
+
+            $this->entityManager->persist($topic);
+            $this->entityManager->flush();
+        });
     }
 
     public function incrementAttachmentDownloads(ForumAttachment $attachment): void
     {
-        $attachment->incrementDownloads();
-        $this->entityManager->persist($attachment);
-        $this->entityManager->flush();
+        $this->entityManager->wrapInTransaction(function () use ($attachment): void {
+            $attachment->incrementDownloads();
+            $this->entityManager->persist($attachment);
+            $this->entityManager->flush();
+        });
     }
 
     public function addAttachment(ForumPost $post, ?UploadedFile $file, ?string $url): ForumAttachment
     {
         if ($this->attachmentRepository->countByPost($post) >= self::MAX_ATTACHMENTS) {
-            throw new PublicHttpException(422, 'К сообщению можно прикрепить не более '.self::MAX_ATTACHMENTS.' файлов.');
+            throw new PublicHttpException(422, self::MAX_ATTACHMENTS_ERROR);
         }
 
         if (null === $file) {
@@ -265,15 +296,31 @@ final readonly class ForumService
         }
 
         $originalName = FileManager::sanitizeFileName($file->getClientOriginalName(), 'file');
+        $mimeType = $this->mimeGuesser->getMimeType($file);
 
-        $attachment = new ForumAttachment();
-        $attachment->setPost($post);
-        $attachment->setOriginalName($originalName);
-        $attachment->setMimeType($this->mimeGuesser->getMimeType($file));
-        $attachment->setFile($file);
+        $attachment = $this->entityManager->wrapInTransaction(function () use ($post, $file, $originalName, $mimeType): ?ForumAttachment {
+            // Serialize uploads for the same post so concurrent requests cannot exceed the limit.
+            $this->entityManager->lock($post, LockMode::PESSIMISTIC_WRITE);
 
-        $this->entityManager->persist($attachment);
-        $this->entityManager->flush();
+            if ($this->attachmentRepository->countByPost($post) >= self::MAX_ATTACHMENTS) {
+                return null;
+            }
+
+            $attachment = new ForumAttachment();
+            $attachment->setPost($post);
+            $attachment->setOriginalName($originalName);
+            $attachment->setMimeType($mimeType);
+            $attachment->setFile($file);
+
+            $this->entityManager->persist($attachment);
+            $this->entityManager->flush();
+
+            return $attachment;
+        });
+
+        if (null === $attachment) {
+            throw new PublicHttpException(422, self::MAX_ATTACHMENTS_ERROR);
+        }
 
         return $attachment;
     }

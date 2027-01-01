@@ -27,7 +27,7 @@ use App\Service\FileManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final readonly class UserService
 {
@@ -37,7 +37,7 @@ final readonly class UserService
         private ApiTokenRepository $apiTokenRepository,
         private UserFriendRepository $friendRepository,
         private NotificationRepository $notificationRepository,
-        private PasswordHasherFactoryInterface $passwordHasherFactory,
+        private UserPasswordHasherInterface $passwordHasher,
         private CaptchaVerifierInterface $captchaVerifier,
         private MessageBusInterface $messageBus,
         private FileManager $fileManager,
@@ -69,8 +69,7 @@ final readonly class UserService
         $user = new User();
         $user->setUsername($username);
         $user->setEmail($payload->email);
-        $user->setPlainPassword($payload->password);
-        $user->makeEncodedPassword($this->passwordHasherFactory);
+        $user->setPassword($this->passwordHasher->hashPassword($user, $payload->password));
 
         $this->entityManager->persist($user);
         $this->entityManager->flush();
@@ -109,8 +108,8 @@ final readonly class UserService
         $user->setAdmin($payload->admin);
 
         if (null !== $payload->password && '' !== $payload->password) {
-            $user->setPlainPassword($payload->password);
-            $user->makeEncodedPassword($this->passwordHasherFactory);
+            $user->setSalt(null);
+            $user->setPassword($this->passwordHasher->hashPassword($user, $payload->password));
 
             foreach ($this->apiTokenRepository->findBy(['user' => $user]) as $apiToken) {
                 $this->entityManager->remove($apiToken);

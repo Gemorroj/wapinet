@@ -9,7 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\UniqueConstraint(name: 'name_idx', columns: ['name'])]
 #[ORM\Entity(repositoryClass: TagRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-class Tag implements \Stringable, \JsonSerializable
+class Tag implements \Stringable
 {
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'IDENTITY')]
@@ -90,10 +90,5 @@ class Tag implements \Stringable, \JsonSerializable
     public function __toString(): string
     {
         return $this->getName();
-    }
-
-    public function jsonSerialize(): array
-    {
-        return \get_object_vars($this);
     }
 }

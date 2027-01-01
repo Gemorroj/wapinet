@@ -14,6 +14,8 @@ use App\Service\FileContent\MetadataExtractor;
 use App\Service\FileContent\PreviewGenerator;
 use App\Service\FileContent\Torrent;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\Persistence\ManagerRegistry;
 use Imagine\Image\AbstractImagine;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -40,8 +42,12 @@ class FilePrepareHandlerTest extends TestCase
 
     private function handler(?File $file, PreviewGenerator $previewGenerator): FilePrepareHandler
     {
-        $repository = $this->createStub(FileRepository::class);
-        $repository->method('find')->willReturn($file);
+        $entityManager = $this->createStub(EntityManagerInterface::class);
+        $entityManager->method('getClassMetadata')->willReturn(new ClassMetadata(File::class));
+        $entityManager->method('find')->willReturn($file);
+        $registry = $this->createStub(ManagerRegistry::class);
+        $registry->method('getManagerForClass')->willReturn($entityManager);
+        $repository = new FileRepository($registry);
 
         $storage = $this->createStub(StorageInterface::class);
         $storage->method('resolveUri')->willReturn('/static/file/video.avi');

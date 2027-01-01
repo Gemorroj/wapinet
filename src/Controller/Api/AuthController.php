@@ -105,7 +105,9 @@ final class AuthController extends AbstractController
             throw new PublicHttpException(404, 'Token not found.');
         }
 
-        if (!$token->getUser()->isEqualTo($user) && !$this->isGranted('ROLE_ADMIN')) {
+        $owner = $token->getUser();
+
+        if ((null === $owner->getId() || $owner->getId() !== $user->getId()) && !$this->isGranted('ROLE_ADMIN')) {
             throw new PublicHttpException(403, 'Access denied.');
         }
 

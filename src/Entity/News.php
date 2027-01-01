@@ -8,7 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table]
 #[ORM\Entity(repositoryClass: NewsRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-class News implements \JsonSerializable
+class News
 {
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'IDENTITY')]
@@ -77,10 +77,5 @@ class News implements \JsonSerializable
         $this->updatedAt = new \DateTimeImmutable();
 
         return $this;
-    }
-
-    public function jsonSerialize(): array
-    {
-        return \get_object_vars($this);
     }
 }

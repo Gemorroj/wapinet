@@ -18,6 +18,11 @@ abstract class AdminApiTestCase extends WebTestCaseWapinet
     {
         if ([] !== $this->userIds) {
             $connection = static::getContainer()->get(Connection::class);
+            $subscriberIds = $connection->fetchFirstColumn(
+                'SELECT subscriber_id FROM `user` WHERE id IN (?) AND subscriber_id IS NOT NULL',
+                [$this->userIds],
+                [ArrayParameterType::INTEGER],
+            );
             $connection->executeStatement(
                 'DELETE FROM api_token WHERE user_id IN (?)',
                 [$this->userIds],
@@ -28,6 +33,14 @@ abstract class AdminApiTestCase extends WebTestCaseWapinet
                 [$this->userIds],
                 [ArrayParameterType::INTEGER],
             );
+
+            if ([] !== $subscriberIds) {
+                $connection->executeStatement(
+                    'DELETE FROM user_subscriber WHERE id IN (?)',
+                    [$subscriberIds],
+                    [ArrayParameterType::INTEGER],
+                );
+            }
         }
 
         parent::tearDown();
