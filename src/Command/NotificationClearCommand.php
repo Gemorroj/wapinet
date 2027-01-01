@@ -15,8 +15,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Scheduler\Attribute\AsPeriodicTask;
 
 #[AsCommand(
-    name: 'app:notifications-clear',
-    description: 'Clean old read notifications',
+    name: 'app:notifications:clear',
+    description: 'Delete read notifications older than the given lifetime (scheduled daily)',
 )]
 #[AsPeriodicTask('1 day')]
 class NotificationClearCommand extends Command
@@ -34,9 +34,11 @@ class NotificationClearCommand extends Command
             ])
             ->setHelp(
                 <<<EOT
-                    The <info>app:notifications-clear</info> command removes old read notifications:
+                    The <info>app:notifications:clear</info> command removes read notifications older than the given lifetime:
 
-                      <info>php bin/console app:notifications-clear "90 days"</info>
+                      <info>php bin/console app:notifications:clear "90 days"</info>
+
+                    Runs once a day via the Symfony Scheduler.
                     EOT
             );
     }

@@ -13,11 +13,11 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Scheduler\Attribute\AsPeriodicTask;
 
 #[AsCommand(
-    name: 'app:tags-count',
-    description: 'Fix tags counts',
+    name: 'app:tags:recount',
+    description: 'Recalculate the file count for every tag (scheduled daily)',
 )]
 #[AsPeriodicTask('1 day')]
-class TagsCountCommand extends Command
+class TagsRecountCommand extends Command
 {
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
@@ -32,9 +32,11 @@ class TagsCountCommand extends Command
         $this
             ->setHelp(
                 <<<EOT
-                    The <info>app:tags-count</info> command fix tags counts:
+                    The <info>app:tags:recount</info> command recalculates the file count for every tag:
 
-                      <info>php bin/console app:tags-count</info>
+                      <info>php bin/console app:tags:recount</info>
+
+                    Runs once a day via the Symfony Scheduler.
                     EOT
             );
     }

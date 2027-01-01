@@ -14,8 +14,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 #[AsCommand(
-    name: 'app:forum-migrate',
-    description: 'Migrates PunBB forum users, topics, posts and attachments into the main database',
+    name: 'app:forum:migrate',
+    description: 'Import PunBB forum users, topics, posts and attachments into the main database',
 )]
 final class ForumMigrateCommand extends Command
 {
@@ -35,7 +35,18 @@ final class ForumMigrateCommand extends Command
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Only analyze legacy data without writing anything')
             ->addOption('legacy-database', null, InputOption::VALUE_REQUIRED, 'Legacy PunBB database name', $this->legacyDatabase)
             ->addOption('uploads-dir', null, InputOption::VALUE_REQUIRED, 'Legacy attachments directory', $this->projectDir.'/../forum/app/uploads')
-            ->addOption('admin-username', null, InputOption::VALUE_REQUIRED, 'Main account that receives legacy administrators', 'Gemorroj');
+            ->addOption('admin-username', null, InputOption::VALUE_REQUIRED, 'Main account that receives legacy administrators', 'Gemorroj')
+            ->setHelp(
+                <<<EOT
+                    The <info>app:forum:migrate</info> command imports PunBB forum data into the main database.
+
+                    Use <info>--dry-run</info> to analyze legacy data without writing anything:
+
+                      <info>php bin/console app:forum:migrate --dry-run</info>
+
+                    Re-runs are idempotent: records are matched by their legacy_id.
+                    EOT
+            );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int

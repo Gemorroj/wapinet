@@ -47,7 +47,7 @@ class ForumAttachment
     private \DateTimeImmutable $createdAt;
 
     /**
-     * PunBB identifier, used only by app:forum-migrate for idempotent re-runs.
+     * PunBB identifier, used only by app:forum:migrate for idempotent re-runs.
      * Can be dropped after the legacy forum is decommissioned.
      */
     #[ORM\Column(type: 'integer', nullable: true, unique: true)]

@@ -20,8 +20,8 @@ use Symfony\Component\Filesystem\Filesystem;
 use Vich\UploaderBundle\Command\CleanupCommand;
 
 #[AsCommand(
-    name: 'app:files-clear',
-    description: 'Clean old files',
+    name: 'app:files:clear',
+    description: 'Delete files older than the given lifetime and clean up orphaned uploads',
 )]
 class FilesClearCommand extends Command
 {
@@ -45,9 +45,9 @@ class FilesClearCommand extends Command
             ->addOption('cleanup-min-age', null, InputOption::VALUE_REQUIRED, 'Minimum age in minutes for orphaned files removed by vich:cleanup', CleanupCommand::DEFAULT_MIN_AGE_MINUTES)
             ->setHelp(
                 <<<EOT
-                    The <info>app:files-clear</info> command removes old files:
+                    The <info>app:files:clear</info> command deletes files older than the given lifetime:
 
-                      <info>php bin/console app:files-clear "1 year"</info>
+                      <info>php bin/console app:files:clear "1 year"</info>
 
                     Orphaned files (present on disk, but not referenced in DB) are
                     removed via the <info>vich:cleanup</info> command.

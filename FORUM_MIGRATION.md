@@ -129,14 +129,14 @@ sudo /var/www/wapinet/bin/update-app.sh
 GRANT SELECT ON forum.* TO 'wapinet'@'127.0.0.1';
 ```
 
-Нужен только для `app:forum-migrate`; `doctrine:migrations:migrate` в апдейтере работает с основной БД.
+Нужен только для `app:forum:migrate`; `doctrine:migrations:migrate` в апдейтере работает с основной БД.
 
 ## 7. Миграция
 
 ```bash
 cd /var/www/wapinet
-sudo -u frankenphp php-zts bin/console app:forum-migrate --dry-run
-sudo -u frankenphp php-zts bin/console app:forum-migrate
+sudo -u frankenphp php-zts bin/console app:forum:migrate --dry-run
+sudo -u frankenphp php-zts bin/console app:forum:migrate
 ```
 
 Опции: `--legacy-database` (по умолчанию `FORUM_DATABASE_NAME`, `forum`), `--uploads-dir` (по умолчанию `../forum/app/uploads`), `--admin-username` (по умолчанию `Gemorroj`).
@@ -148,6 +148,6 @@ sudo -u manticore env MYSQL_LIB=libmysqlclient.so.24 /usr/bin/indexer --rotate -
 sudo systemctl restart manticore
 ```
 
-`indexer` внутри апдейтера выполняется до `app:forum-migrate`, поэтому после переноса данных нужен повторный запуск.
+`indexer` внутри апдейтера выполняется до `app:forum:migrate`, поэтому после переноса данных нужен повторный запуск.
 
 Проверить `/forum`, поиск и вложения. Старую БД, вложения и `GRANT SELECT` не удалять.

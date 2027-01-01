@@ -24,7 +24,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 /**
  * A temporary archive identified by an unguessable token: an anonymous visitor
  * uploads or extracts files, then downloads the resulting ZIP. The token is
- * the only secret; storage is cleaned by app:tmp-clear together with var/tmp.
+ * the only secret; storage is cleaned by app:tmp:clear together with var/tmp.
  */
 final readonly class Archiver
 {

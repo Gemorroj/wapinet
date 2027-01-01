@@ -15,8 +15,8 @@ use Symfony\Component\Finder\Finder;
 use Symfony\Component\Scheduler\Attribute\AsPeriodicTask;
 
 #[AsCommand(
-    name: 'app:tmp-clear',
-    description: 'Clean tmp files',
+    name: 'app:tmp:clear',
+    description: 'Delete temporary files older than the given lifetime (scheduled daily)',
 )]
 #[AsPeriodicTask('1 day')]
 class TmpClearCommand extends Command
@@ -38,9 +38,11 @@ class TmpClearCommand extends Command
             ])
             ->setHelp(
                 <<<EOT
-                    The <info>app:tmp-clear</info> command removes old tmp files:
+                    The <info>app:tmp:clear</info> command removes files older than the given lifetime from var/tmp:
 
-                      <info>php bin/console app:tmp-clear "1 day"</info>
+                      <info>php bin/console app:tmp:clear "1 day"</info>
+
+                    Runs once a day via the Symfony Scheduler.
                     EOT
             );
     }

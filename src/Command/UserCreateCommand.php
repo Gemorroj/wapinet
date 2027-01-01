@@ -14,8 +14,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 #[AsCommand(
-    name: 'app:user-create',
-    description: 'Creates new user',
+    name: 'app:user:create',
+    description: 'Create a user account with the given email, username, password and role',
 )]
 class UserCreateCommand extends Command
 {
@@ -34,6 +34,13 @@ class UserCreateCommand extends Command
             ->addArgument('username', InputArgument::REQUIRED, 'Username')
             ->addArgument('password', InputArgument::REQUIRED, 'Password')
             ->addArgument('role', InputArgument::OPTIONAL, 'Role', 'ROLE_USER')
+            ->setHelp(
+                <<<EOT
+                    The <info>app:user:create</info> command creates a user account:
+
+                      <info>php bin/console app:user:create user@example.com username password ROLE_USER</info>
+                    EOT
+            )
         ;
     }
 

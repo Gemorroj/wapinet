@@ -13,11 +13,11 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Scheduler\Attribute\AsPeriodicTask;
 
 #[AsCommand(
-    name: 'app:tags-clear',
-    description: 'Clean tags',
+    name: 'app:tags:delete-empty',
+    description: 'Delete tags that have no files (scheduled daily)',
 )]
 #[AsPeriodicTask('1 day')]
-class TagsClearCommand extends Command
+class TagsDeleteEmptyCommand extends Command
 {
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
@@ -32,9 +32,11 @@ class TagsClearCommand extends Command
         $this
             ->setHelp(
                 <<<EOT
-                    The <info>app:tags-clear</info> command removes old tags:
+                    The <info>app:tags:delete-empty</info> command deletes tags that are no longer attached to any file:
 
-                      <info>php bin/console app:tags-clear</info>
+                      <info>php bin/console app:tags:delete-empty</info>
+
+                    Runs once a day via the Symfony Scheduler.
                     EOT
             );
     }

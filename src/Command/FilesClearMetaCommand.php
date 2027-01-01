@@ -12,8 +12,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
-    name: 'app:files-clear-meta',
-    description: 'Clean meta for all files',
+    name: 'app:files:clear-meta',
+    description: 'Reset metadata of all files and regenerate it in the background',
 )]
 class FilesClearMetaCommand extends Command
 {
@@ -27,9 +27,11 @@ class FilesClearMetaCommand extends Command
         $this
             ->setHelp(
                 <<<EOT
-                    The <info>app:files-clear-meta</info> command removes meta for all files:
+                    The <info>app:files:clear-meta</info> command removes metadata from all files and regenerates it in the background:
 
-                      <info>php bin/console app:files-clear-meta</info>
+                      <info>php bin/console app:files:clear-meta</info>
+
+                    The <info>messenger:consume async</info> worker must be running to process the queued files.
                     EOT
             );
     }
@@ -52,6 +54,6 @@ class FilesClearMetaCommand extends Command
             throw new \LogicException('Command application is not set.');
         }
 
-        return $application->find('app:files:prepare-pending')->run(new ArrayInput([]), $output);
+        return $application->find('app:files:generate-missing-meta')->run(new ArrayInput([]), $output);
     }
 }

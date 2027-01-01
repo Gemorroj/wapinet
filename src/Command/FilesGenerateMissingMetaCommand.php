@@ -17,10 +17,14 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Vich\UploaderBundle\Storage\StorageInterface;
 
 /**
- * Queues preparation and conversion for files uploaded before the background processing existed.
+ * Generates missing metadata, previews and conversions for existing files
+ * (for example, files uploaded before background processing existed).
  */
-#[AsCommand(name: 'app:files:prepare-pending', description: 'Dispatch preparation and conversion messages for files without derivatives')]
-final class FilesPreparePendingCommand extends Command
+#[AsCommand(
+    name: 'app:files:generate-missing-meta',
+    description: 'Generate missing metadata, previews and conversions for existing files',
+)]
+final class FilesGenerateMissingMetaCommand extends Command
 {
     public function __construct(
         private readonly FileRepository $fileRepository,
@@ -30,6 +34,21 @@ final class FilesPreparePendingCommand extends Command
         private readonly MessageBusInterface $messageBus,
     ) {
         parent::__construct();
+    }
+
+    protected function configure(): void
+    {
+        $this
+            ->setHelp(
+                <<<EOT
+                    The <info>app:files:generate-missing-meta</info> command scans existing files and generates missing metadata, previews and conversions:
+
+                      <info>php bin/console app:files:generate-missing-meta</info>
+
+                    Use it after upgrading existing data or after resetting metadata.
+                    The <info>messenger:consume async</info> worker must be running to process the files.
+                    EOT
+            );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int

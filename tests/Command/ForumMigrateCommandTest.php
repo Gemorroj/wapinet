@@ -88,7 +88,7 @@ final class ForumMigrateCommandTest extends KernelTestCase
     public function testDryRunAndMigrationAndIdempotency(): void
     {
         $application = new Application(static::$kernel);
-        $command = $application->find('app:forum-migrate');
+        $command = $application->find('app:forum:migrate');
         $tester = new CommandTester($command);
         $options = [
             '--legacy-database' => $this->legacyDatabase,
