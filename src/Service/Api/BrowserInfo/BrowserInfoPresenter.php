@@ -96,12 +96,11 @@ final readonly class BrowserInfoPresenter
 
         $hosts = [];
 
-        foreach (\explode(',', $proxy) as $address) {
-            $address = \trim($address);
+        foreach ($this->ipList($proxy) as $address) {
             $hosts[] = $this->dnsLookup->ptr($address) ?? $address;
         }
 
-        return \implode(', ', $hosts);
+        return [] === $hosts ? $proxy : \implode(', ', $hosts);
     }
 
     private function host(?string $ip): ?string

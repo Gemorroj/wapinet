@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -5,6 +6,7 @@ import { TuiButton, TuiInput, TuiNotificationDirective } from '@taiga-ui/core';
 import { TuiCardLarge } from '@taiga-ui/layout';
 
 import { Auth } from '../../core/auth/auth';
+import { describeError } from '../../core/api/problem-details';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
 import { PasswordInput } from '../../shared/password-input/password-input';
 
@@ -45,14 +47,24 @@ export class Login implements OnInit {
     }
 
     protected async submit(): Promise<void> {
+        if ('' === this.username().trim() || '' === this.password()) {
+            this.error.set('Введите логин и пароль.');
+
+            return;
+        }
+
         this.error.set(null);
         this.loading.set(true);
 
         try {
             await this.auth.login(this.username(), this.password());
             await this.router.navigateByUrl(this.returnUrl);
-        } catch {
-            this.error.set('Неверный логин или пароль.');
+        } catch (error) {
+            if (error instanceof HttpErrorResponse && (400 === error.status || 401 === error.status)) {
+                this.error.set('Неверный логин или пароль.');
+            } else {
+                this.error.set(describeError(error));
+            }
         } finally {
             this.loading.set(false);
         }

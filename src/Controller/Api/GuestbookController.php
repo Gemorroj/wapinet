@@ -36,6 +36,7 @@ final class GuestbookController extends AbstractController
 {
     #[Route('', name: 'list', methods: ['GET'])]
     #[OA\Parameter(name: 'page', in: 'query', required: false, schema: new OA\Schema(type: 'integer', minimum: 1))]
+    #[OA\Parameter(name: 'post', in: 'query', required: false, schema: new OA\Schema(type: 'integer', minimum: 1))]
     #[OA\Response(
         response: 200,
         description: 'Paginated guestbook messages',
@@ -47,7 +48,18 @@ final class GuestbookController extends AbstractController
         Paginate $paginate,
         GuestbookPresenter $presenter,
     ): JsonResponse {
-        $pager = $paginate->paginate($guestbookRepository->getListQuery(), \max(1, (int) $request->query->get('page', 1)));
+        $page = \max(1, (int) $request->query->get('page', 1));
+        $postId = (int) $request->query->get('post', 0);
+
+        if ($postId > 0) {
+            $message = $guestbookRepository->find($postId);
+
+            if (null !== $message) {
+                $page = (int) \ceil($guestbookRepository->countFromId((int) $message->getId()) / $paginate->getMaxPerPage());
+            }
+        }
+
+        $pager = $paginate->paginate($guestbookRepository->getListQuery(), $page);
 
         $items = [];
 

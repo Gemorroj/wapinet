@@ -20,7 +20,6 @@ import { TuiBadge } from '@taiga-ui/kit/components/badge';
 import { TuiChip } from '@taiga-ui/kit/components/chip';
 import { TuiComboBox } from '@taiga-ui/kit/components/combo-box';
 import { TuiDataListWrapper } from '@taiga-ui/kit/components/data-list-wrapper';
-import { TuiNativeSelect } from '@taiga-ui/kit/components/select';
 import { TuiChevron } from '@taiga-ui/kit/directives/chevron';
 
 import { Auth } from '../../core/auth/auth';
@@ -34,7 +33,9 @@ import { readPage } from '../../core/router/page-query';
 import { TagsApi } from '../../core/api/tags-api';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
 import { FilterDrawer } from '../../shared/filter-drawer/filter-drawer';
+import { FormatNumberPipe } from '../../shared/format-number/format-number.pipe';
 import { Pagination } from '../../shared/pagination/pagination';
+import { Select } from '../../shared/select/select';
 import { SortMenu, SortOption } from '../../shared/sort-menu/sort-menu';
 import { FilesNav } from './files-nav/files-nav';
 
@@ -95,8 +96,10 @@ const SORTS: SortOption<Sort>[] = [
         Pagination,
         Breadcrumbs,
         DatePipe,
+        FormatNumberPipe,
         FormsModule,
         RouterLink,
+        Select,
         TuiAvatar,
         TuiBadge,
         TuiButton,
@@ -110,7 +113,6 @@ const SORTS: SortOption<Sort>[] = [
         TuiInput,
         TuiLink,
         TuiLoader,
-        TuiNativeSelect,
         TuiNotificationDirective,
         TuiTitle,
     ],
@@ -166,6 +168,8 @@ export class Files implements OnInit {
 
     private tagTimer: ReturnType<typeof setTimeout> | null = null;
     private tagRequest = 0;
+    private loadSequence = 0;
+    private hiddenCountSequence = 0;
 
     ngOnInit(): void {
         this.destroyRef.onDestroy(() => this.clearTagTimer());
@@ -238,13 +242,13 @@ export class Files implements OnInit {
         await this.search();
     }
 
-    protected async setCategoryOption(option: FilterOption): Promise<void> {
-        this.category.set(option.value as Category | null);
+    protected async setCategory(value: Category | null): Promise<void> {
+        this.category.set(value);
         await this.navigateWithFilters();
     }
 
-    protected async setDateOption(option: FilterOption): Promise<void> {
-        this.date.set(option.value as DateFilter);
+    protected async setDate(value: DateFilter): Promise<void> {
+        this.date.set(value);
         await this.navigateWithFilters();
     }
 
@@ -359,11 +363,18 @@ export class Files implements OnInit {
             return;
         }
 
+        const sequence = ++this.hiddenCountSequence;
+
         try {
             const result = await this.filesApi.list({ page: 1, perPage: 1, filter: { hidden: true } });
-            this.hiddenCount.set(result.total);
+
+            if (sequence === this.hiddenCountSequence) {
+                this.hiddenCount.set(result.total);
+            }
         } catch {
-            this.hiddenCount.set(null);
+            if (sequence === this.hiddenCountSequence) {
+                this.hiddenCount.set(null);
+            }
         }
     }
 
@@ -438,6 +449,8 @@ export class Files implements OnInit {
     }
 
     private async load(): Promise<void> {
+        const sequence = ++this.loadSequence;
+
         this.loading.set(true);
         this.error.set(null);
 
@@ -457,6 +470,10 @@ export class Files implements OnInit {
                 },
             });
 
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
             this.items.set(result.items);
             this.total.set(result.total);
 
@@ -464,9 +481,17 @@ export class Files implements OnInit {
                 void this.loadHiddenCount();
             }
         } catch (error) {
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
+            this.items.set([]);
+            this.total.set(0);
             this.error.set(describeError(error));
         } finally {
-            this.loading.set(false);
+            if (sequence === this.loadSequence) {
+                this.loading.set(false);
+            }
         }
     }
 }

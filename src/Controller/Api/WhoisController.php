@@ -9,6 +9,7 @@ use App\Dto\Api\Whois\WhoisRequest;
 use App\Dto\Api\Whois\WhoisResponse;
 use App\Exception\PublicHttpException;
 use App\Service\Api\Whois\WhoisException;
+use App\Service\Api\Whois\WhoisInvalidQueryException;
 use App\Service\Api\Whois\WhoisLookup;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
@@ -53,8 +54,10 @@ final class WhoisController extends AbstractController
 
         try {
             return $this->json($lookup->lookup($query, $payload->protocol));
+        } catch (WhoisInvalidQueryException $exception) {
+            throw new PublicHttpException(422, $exception->getMessage(), $exception);
         } catch (WhoisException $exception) {
-            throw new PublicHttpException(502, $exception->getMessage(), $exception);
+            throw new PublicHttpException(502, 'Не удалось получить данные WHOIS/RDAP.', $exception);
         }
     }
 }

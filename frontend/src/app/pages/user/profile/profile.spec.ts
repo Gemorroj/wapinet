@@ -12,9 +12,10 @@ describe('UserProfile', () => {
     const profileData: UserProfileResponse = {
         id: 1,
         username: 'alice',
+        email: 'alice@example.com',
         avatarUrl: 'https://gravatar.com/avatar/1',
         canEdit: true,
-        counters: { files: 3, friends: 2, gists: 1 },
+        counters: { files: 3, friends: 2, gists: 1, forumTopics: 4, forumPosts: 5 },
         createdAt: '2026-01-01T12:00:00+00:00',
         isFriend: false,
         isOnline: true,
@@ -66,14 +67,22 @@ describe('UserProfile', () => {
         expect(text).toContain('Мужской');
         expect(text).toContain('06.05.1990');
         expect(text).toContain('Россия');
+        expect(text).toContain('alice@example.com');
+        expect(fixture.nativeElement.querySelector('a[href^="mailto:"]')).toBeNull();
         expect(text).toContain('Файлы');
         expect(text).toContain('Блоги');
+        expect(text).toContain('Форум');
         expect(text).toContain('Друзья');
         expect(text).toContain('Файлов: 3');
         expect(text).toContain('Записей: 1');
+        expect(text).toContain('Тем: 4 · Сообщений: 5');
         expect(text).toContain('Друзей: 2');
+        expect(fixture.nativeElement.querySelector('a[href="/forum?user=alice"]')).not.toBeNull();
+        expect(fixture.nativeElement.querySelector('a[href="/gist?user=alice"]')).not.toBeNull();
         expect(text).toContain('На сайте с 01.01.2026');
         expect(text).toContain('Онлайн');
+        expect(text).toContain('Аватар: Gravatar');
+        expect(fixture.nativeElement.querySelector('a[href="https://gravatar.com/"]')).not.toBeNull();
         expect(text).toContain('ВКонтакте');
         expect(text).toContain('Павел');
         expect((fixture.nativeElement.querySelector('.profile__vk img') as HTMLImageElement).src).toContain('https://vk.example/photo.jpg');
@@ -90,6 +99,7 @@ describe('UserProfile', () => {
             birthday: null,
             country: null,
             countryName: null,
+            email: null,
             infoHtml: null,
             lastActivity: null,
             sex: null,
@@ -105,6 +115,7 @@ describe('UserProfile', () => {
         const text = fixture.nativeElement.textContent as string;
 
         expect(text).not.toContain('Не указан');
+        expect(text).not.toContain('alice@example.com');
         expect(fixture.nativeElement.querySelector('.profile__vk')).toBeNull();
 
         fixture.destroy();

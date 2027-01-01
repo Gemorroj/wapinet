@@ -1,0 +1,35 @@
+:host {
+    display: contents;
+}
+
+.forum-topics__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.forum-topics__subject {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    align-items: center;
+}
+
+.forum-topics__icon {
+    flex: 0 0 auto;
+    font-size: 0.75rem;
+    color: var(--tui-text-secondary);
+}
+
+.forum-topics__replies {
+    display: inline-flex;
+    gap: 0.25rem;
+    align-items: center;
+}
+
+.forum-topics__replies tui-icon {
+    font-size: 0.75rem;
+    color: var(--tui-text-tertiary);
+}

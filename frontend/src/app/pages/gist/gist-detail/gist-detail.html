@@ -14,11 +14,13 @@
 
         <article class="app-comment">
             <header class="app-comment__head">
-                <app-user-avatar size="xs" [avatarUrl]="item.avatarUrl" [alt]="item.user?.username ?? 'Автор'" [isOnline]="item.isOnline" />
+                <app-user-avatar size="xs" [avatarUrl]="item.avatarUrl" [alt]="item.user?.username ?? 'Аноним'" [isOnline]="item.isOnline" />
 
                 <div class="app-comment__identity">
                     @if (item.user; as user) {
                         <a class="app-comment__author" [routerLink]="['/user/profile', user.username]">{{ user.username }}</a>
+                    } @else {
+                        <span class="app-comment__author">Аноним</span>
                     }
                     <span class="app-comment__meta">{{ item.createdAt | relativeDate }}</span>
                     @if (item.updatedAt) {
@@ -28,40 +30,7 @@
 
                 @if (item.canEdit || item.canDelete) {
                     <div class="app-comment__actions">
-                        <span class="app-action-group">
-                            @if (confirmingDelete()) {
-                                <button tuiButton type="button" size="xs" appearance="primary-destructive" [disabled]="deleting()" (click)="delete()">
-                                    Удалить
-                                </button>
-                                <button tuiButton type="button" size="xs" appearance="flat" (click)="confirmingDelete.set(false)">Отмена</button>
-                            } @else {
-                                @if (item.canEdit) {
-                                    <a
-                                        tuiButton
-                                        size="xs"
-                                        appearance="flat"
-                                        [routerLink]="['/gist/edit', item.id]"
-                                        aria-label="Редактировать"
-                                        tuiHint="Редактировать"
-                                    >
-                                        <tui-icon icon="@tui.pencil" />
-                                    </a>
-                                }
-                                @if (item.canDelete) {
-                                    <button
-                                        tuiButton
-                                        type="button"
-                                        size="xs"
-                                        appearance="flat-destructive"
-                                        aria-label="Удалить"
-                                        tuiHint="Удалить"
-                                        (click)="confirmingDelete.set(true)"
-                                    >
-                                        <tui-icon icon="@tui.trash" />
-                                    </button>
-                                }
-                            }
-                        </span>
+                        <app-action-menu size="xs" label="Действия с записью" [items]="actions()" (action)="onAction($event)" />
                     </div>
                 }
             </header>
@@ -73,4 +42,13 @@
 
         <app-vk-comments [xid]="'gist-' + item.id" />
     }
+
+    <app-confirm-dialog
+        [open]="pendingDelete()"
+        (openChange)="pendingDelete.set($event)"
+        label="Удалить запись?"
+        message="Запись будет удалена."
+        [busy]="deleting()"
+        (confirmed)="delete()"
+    />
 </section>

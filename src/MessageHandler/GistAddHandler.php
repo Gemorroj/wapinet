@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\MessageHandler;
 
-use App\Entity\Event as EntityEvent;
 use App\Entity\Gist;
+use App\Enum\NotificationSource;
+use App\Enum\NotificationType;
 use App\Message\GistAddMessage;
 use App\Repository\GistRepository;
+use App\Repository\UserFriendRepository;
+use App\Service\Notification\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
@@ -17,6 +20,8 @@ readonly class GistAddHandler
     public function __construct(
         private EntityManagerInterface $entityManager,
         private GistRepository $gistRepository,
+        private UserFriendRepository $friendRepository,
+        private NotificationService $notificationService,
     ) {
     }
 
@@ -28,22 +33,18 @@ readonly class GistAddHandler
             return;
         }
 
-        foreach ($gist->getUser()->getFriended() as $friend) {
-            $entityEvent = new EntityEvent();
-            if ($gist->getUser()->isFemale()) {
-                $entityEvent->setSubject('Ваша подруга '.$gist->getUser()->getUsername().' добавила в блог сообщение с темой '.$gist->getSubject().'.');
-            } else {
-                $entityEvent->setSubject('Ваш друг '.$gist->getUser()->getUsername().' добавил в блог сообщение с темой '.$gist->getSubject().'.');
-            }
-            $entityEvent->setTemplate('friend_gist_add');
-            $entityEvent->setVariables([
-                'gist' => $gist,
-            ]);
-            $entityEvent->setNeedEmail($friend->getUser()->getSubscriber()?->isEmailFriends() ?? true);
+        $actor = $gist->getUser();
 
-            $entityEvent->setUser($friend->getUser());
-
-            $this->entityManager->persist($entityEvent);
+        foreach ($this->friendRepository->getFriendedUsers($actor) as $friend) {
+            $this->notificationService->notify(
+                $friend,
+                NotificationType::FriendGistAdd,
+                'Запись в блоге: «'.$gist->getSubject().'»',
+                '/gist/view/'.(int) $gist->getId(),
+                NotificationSource::Gist,
+                (int) $gist->getId(),
+                actor: $actor->getUsername(),
+            );
         }
 
         $this->entityManager->flush();

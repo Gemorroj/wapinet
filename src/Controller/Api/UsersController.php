@@ -4,18 +4,15 @@ declare(strict_types=1);
 
 namespace App\Controller\Api;
 
-use App\Dto\Api\User\EventListResponse;
 use App\Dto\Api\User\ProfileUpdateRequest;
 use App\Dto\Api\User\SubscriberResponse;
 use App\Dto\Api\User\SubscriberUpdateRequest;
 use App\Dto\Api\User\UserListQuery;
 use App\Dto\Api\User\UserListResponse;
 use App\Dto\Api\User\UserProfileResponse;
-use App\Entity\Event;
 use App\Entity\User;
 use App\Entity\UserFriend;
 use App\Exception\PublicHttpException;
-use App\Repository\EventRepository;
 use App\Repository\UserRepository;
 use App\Service\Api\User\UserPresenter;
 use App\Service\Api\User\UserSearch;
@@ -78,39 +75,6 @@ final class UsersController extends AbstractController
         ));
     }
 
-    #[Route('/events', name: 'events', methods: ['GET'])]
-    #[OA\Parameter(name: 'page', in: 'query', required: false, schema: new OA\Schema(type: 'integer', minimum: 1))]
-    #[OA\Response(
-        response: 200,
-        description: 'Events of the current user',
-        content: new Model(type: EventListResponse::class),
-    )]
-    public function events(
-        Request $request,
-        EventRepository $eventRepository,
-        Paginate $paginate,
-        UserPresenter $presenter,
-        #[CurrentUser]
-        User $user,
-    ): JsonResponse {
-        $page = \max(1, (int) $request->query->get('page', 1));
-        $pager = $paginate->paginate($eventRepository->findEventsQuery($user), $page);
-
-        $items = [];
-
-        foreach ($pager as $event) {
-            \assert($event instanceof Event);
-            $items[] = $presenter->event($event);
-        }
-
-        return $this->json(new EventListResponse(
-            $items,
-            $pager->getNbResults(),
-            $pager->getCurrentPage(),
-            $pager->getMaxPerPage(),
-        ));
-    }
-
     #[Route('/subscriber', name: 'subscriber', methods: ['GET'])]
     #[OA\Response(
         response: 200,
@@ -123,7 +87,6 @@ final class UsersController extends AbstractController
 
         return $this->json(new SubscriberResponse(
             $subscriber?->isEmailNews() ?? false,
-            $subscriber?->isEmailFriends() ?? false,
         ));
     }
 

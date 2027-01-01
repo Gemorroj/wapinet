@@ -72,7 +72,7 @@ export class MonitoringApi {
         return this.api.invoke(postApiAdminMonitoringMessengerFailedRetry, {});
     }
 
-    sendTestMail(): Promise<MonitoringTestMailResponse> {
-        return this.api.invoke(postApiAdminMonitoringMailerTest, {});
+    sendTestMail(email: string): Promise<MonitoringTestMailResponse> {
+        return this.api.invoke(postApiAdminMonitoringMailerTest, { body: { email } });
     }
 }

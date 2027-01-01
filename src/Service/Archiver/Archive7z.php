@@ -42,7 +42,7 @@ final class Archive7z extends Archive
         return true;
     }
 
-    public function extract(string $directory, File $file): void
+    protected function doExtract(string $directory, File $file): void
     {
         $this->archive($file)->extract($directory);
     }
@@ -71,7 +71,16 @@ final class Archive7z extends Archive
 
     public function extractEntry(File $file, string $entry, string $directory, ?string $password = null): void
     {
-        $this->archive($file, $password)->extractEntry($entry, $directory);
+        $this->validateArchivePath($entry);
+        $archive = $this->archive($file, $password);
+        $archiveEntry = $archive->getEntry($entry);
+
+        if (null === $archiveEntry) {
+            throw new ArchiverException('Файл не найден в архиве');
+        }
+
+        $this->validateArchiveEntry($archiveEntry->getPath() ?? $entry, (int) $archiveEntry->getSize(), $this->entryType($archiveEntry));
+        $archive->extractEntry($entry, $directory);
     }
 
     private function archive(File $file, ?string $password = null): Base7zArchive
@@ -94,17 +103,16 @@ final class Archive7z extends Archive
         $totalSize = 0;
 
         foreach ($entries as $entry) {
-            $path = $entry->getPath();
-
-            if (null !== $path) {
-                $this->validateArchivePath($path);
-            }
-
             $size = (int) $entry->getSize();
-            $this->validateFileSize($size);
+            $this->validateArchiveEntry($entry->getPath(), $size, $this->entryType($entry));
             $totalSize += $size;
         }
 
         $this->validateTotalSize($totalSize);
+    }
+
+    private function entryType(Entry $entry): ArchiveEntryType
+    {
+        return ArchiveEntryType::fromEntry($entry);
     }
 }

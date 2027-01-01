@@ -2,7 +2,7 @@
     <div class="file-permissions">
         <div class="app-section-head">
             <h2 tuiTitle="s">Права доступа</h2>
-            <span tuiBadge appearance="neutral">{{ permissions().length }}</span>
+            <span tuiBadge appearance="neutral">{{ permissions().length | formatNumber }}</span>
         </div>
 
         @if (risky().length) {
@@ -31,7 +31,7 @@
 
         @if (other().length) {
             <details class="file-permissions__details">
-                <summary>Остальные разрешения ({{ other().length }})</summary>
+                <summary>Остальные разрешения ({{ other().length | formatNumber }})</summary>
 
                 <ul class="file-permissions__compact">
                     @for (permission of other(); track permission.name) {

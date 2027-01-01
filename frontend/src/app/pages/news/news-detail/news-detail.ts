@@ -25,6 +25,7 @@ export class NewsDetail implements OnInit {
     protected readonly news = signal<NewsResponse | null>(null);
     protected readonly loading = signal(false);
     protected readonly error = signal<string | null>(null);
+    private loadSequence = 0;
     protected readonly breadcrumbs = computed<Breadcrumb[]>(() => [
         { label: 'Главная', link: '/' },
         { label: 'Новости', link: '/news' },
@@ -38,8 +39,11 @@ export class NewsDetail implements OnInit {
     }
 
     private async load(id: number): Promise<void> {
+        const sequence = ++this.loadSequence;
+
         this.news.set(null);
         this.error.set(null);
+        this.loading.set(false);
 
         if (!Number.isInteger(id) || id <= 0) {
             this.error.set('Новость не найдена.');
@@ -52,11 +56,21 @@ export class NewsDetail implements OnInit {
         try {
             const news = await this.newsApi.show(id);
 
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
             this.news.set(news);
         } catch (error) {
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
             this.error.set(describeError(error));
         } finally {
-            this.loading.set(false);
+            if (sequence === this.loadSequence) {
+                this.loading.set(false);
+            }
         }
     }
 }

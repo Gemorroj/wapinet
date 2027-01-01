@@ -13,6 +13,7 @@ use App\Service\Archiver\ArchiveLimits;
 use App\Service\Archiver\ArchiverException;
 use App\Service\Archiver\ArchiveZip;
 use App\Service\ByteSize;
+use App\Service\FileManager;
 use App\Service\FileSystem\ArchivePath;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
@@ -79,11 +80,7 @@ final readonly class Archiver
             // 7-Zip decodes legacy ZIP/TAR names and handles self-extracting
             // archives; PHP's ZipArchive remains the fallback when 7-Zip is
             // unavailable on the host.
-            if ($this->sevenZip->isValid($source)) {
-                $this->sevenZip->extract($directory, $source);
-            } elseif ($this->zip->isValid($source)) {
-                $this->zip->extract($directory, $source);
-            } else {
+            if (!$this->sevenZip->extractIfValid($directory, $source) && !$this->zip->extractIfValid($directory, $source)) {
                 throw new PublicHttpException(422, 'Неподдерживаемый тип архива.');
             }
         } catch (ArchiverException $exception) {
@@ -293,9 +290,9 @@ final readonly class Archiver
 
     private function name(UploadedFile $source): string
     {
-        $name = \basename(\str_replace('\\', '/', $source->getClientOriginalName()));
+        $name = FileManager::sanitizeFileName($source->getClientOriginalName());
 
-        if ('' === $name || '.' === $name || '..' === $name) {
+        if ('' === $name) {
             throw new PublicHttpException(422, 'Недопустимое имя файла.');
         }
 

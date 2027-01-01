@@ -9,7 +9,7 @@
         <div tuiNotification appearance="info">{{ notice() }}</div>
     }
     @if (isAdmin() && !hiddenFilter() && (hiddenCount() ?? 0) > 0) {
-        <div tuiNotification appearance="warning">Файлов на модерации: {{ hiddenCount() }}.</div>
+        <div tuiNotification appearance="warning">Файлов на модерации: {{ hiddenCount() | formatNumber }}.</div>
     }
     @if (hiddenFilter()) {
         <div tuiNotification appearance="info">Скрытые файлы. Опубликуйте те, которые прошли проверку.</div>
@@ -37,7 +37,7 @@
             <tui-icon icon="@tui.sliders-horizontal" />
             <span class="files__toolbar-label">Фильтры</span>
             @if (activeFilterCount() > 0) {
-                <span tuiBadge size="s">{{ activeFilterCount() }}</span>
+                <span tuiBadge size="s">{{ activeFilterCount() | formatNumber }}</span>
             }
         </button>
 
@@ -49,15 +49,9 @@
 
     <app-filter-drawer [open]="filtersOpen()" (closed)="filtersOpen.set(false)" (applied)="applyFilters()" (clear)="resetFilters()">
         <div class="files__filter-grid">
-            <tui-textfield>
-                <label tuiLabel>Категория</label>
-                <select tuiSelect [items]="categories" [ngModel]="categoryOption()" (ngModelChange)="setCategoryOption($event)"></select>
-            </tui-textfield>
+            <app-select label="Категория" [options]="categories" [value]="category()" (valueChange)="setCategory($event)" />
 
-            <tui-textfield>
-                <label tuiLabel>Дата</label>
-                <select tuiSelect [items]="dates" [ngModel]="dateOption()" (ngModelChange)="setDateOption($event)"></select>
-            </tui-textfield>
+            <app-select label="Дата" [options]="dates" [value]="date()" (valueChange)="setDate($event)" />
         </div>
 
         <tui-textfield tuiChevron>
@@ -131,8 +125,8 @@
                         @if (metaNumber(file, 'duration') !== null) {
                             · {{ duration(metaNumber(file, 'duration')) }}
                         }
-                        @if (file.user) {
-                            · {{ file.user.username }}
+                        @if (file.user; as user) {
+                            · <a [routerLink]="['/user/profile', user.username]">{{ user.username }}</a>
                         }
                     </div>
                 </div>

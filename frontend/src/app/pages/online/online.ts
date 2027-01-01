@@ -8,11 +8,25 @@ import { OnlineApi } from '../../core/api/online-api';
 import { describeError } from '../../core/api/problem-details';
 import { countryFlagUrl, geoCountryLabel } from '../../core/browser/country-flag';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
+import { FormatNumberPipe } from '../../shared/format-number/format-number.pipe';
 import { InfoHint } from '../../shared/info-hint/info-hint';
 import { RelativeDatePipe } from '../../shared/relative-date/relative-date.pipe';
 
 @Component({
-    imports: [Breadcrumbs, DatePipe, InfoHint, RelativeDatePipe, RouterLink, TuiButton, TuiCell, TuiIcon, TuiLoader, TuiNotificationDirective, TuiTitle],
+    imports: [
+        Breadcrumbs,
+        DatePipe,
+        FormatNumberPipe,
+        InfoHint,
+        RelativeDatePipe,
+        RouterLink,
+        TuiButton,
+        TuiCell,
+        TuiIcon,
+        TuiLoader,
+        TuiNotificationDirective,
+        TuiTitle,
+    ],
     selector: 'app-online',
     styleUrl: './online.css',
     templateUrl: './online.html',
@@ -20,6 +34,7 @@ import { RelativeDatePipe } from '../../shared/relative-date/relative-date.pipe'
 export class Online implements OnInit, OnDestroy {
     private readonly onlineApi = inject(OnlineApi);
     private timer: ReturnType<typeof setInterval> | null = null;
+    private destroyed = false;
 
     protected readonly breadcrumbs: Breadcrumb[] = [{ label: 'Главная', link: '/' }, { label: 'Онлайн' }];
     protected readonly items = signal<OnlineItemResponse[]>([]);
@@ -31,10 +46,17 @@ export class Online implements OnInit, OnDestroy {
 
     async ngOnInit(): Promise<void> {
         await this.load();
+
+        if (this.destroyed) {
+            return;
+        }
+
         this.timer = setInterval(() => void this.load(), 30_000);
     }
 
     ngOnDestroy(): void {
+        this.destroyed = true;
+
         if (null !== this.timer) {
             clearInterval(this.timer);
         }

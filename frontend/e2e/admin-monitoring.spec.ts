@@ -189,7 +189,51 @@ test('monitoring surfaces problems and lets the administrator retry failed messa
     await expect(page.locator('.admin-monitoring__failed')).toContainText('SMTP timeout');
 
     await page.getByRole('button', { name: 'Повторить', exact: true }).click();
-    await page.getByRole('button', { name: 'Да, повторить', exact: true }).click();
+    await page.locator('tui-dialog').getByRole('button', { name: 'Повторить', exact: true }).click();
 
     await expect(page.getByText('Повторно отправлено: 2.')).toBeVisible();
+});
+
+test('monitoring sends a test email to the entered recipient', async ({ page }) => {
+    let requestBody: unknown = null;
+
+    await page.addInitScript(() => localStorage.setItem('wapinet.api.token', 'e2e-token'));
+    await page.route('**/api/me', (route) => route.fulfill({ json: admin }));
+    await page.route('**/api/online/count', (route) => route.fulfill({ json: { count: 1 } }));
+    await page.route('**/api/admin/monitoring/**', async (route) => {
+        const path = new URL(route.request().url()).pathname;
+
+        if ('/api/admin/monitoring/mailer/test' === path) {
+            requestBody = route.request().postDataJSON();
+            const email = (requestBody as { email: string }).email;
+
+            await route.fulfill({ json: { email } });
+
+            return;
+        }
+
+        const response = healthy[path] ?? { body: {} };
+
+        await route.fulfill({
+            status: response.status ?? 200,
+            contentType: response.contentType ?? 'application/json',
+            body: JSON.stringify(response.body),
+        });
+    });
+    await page.goto('/admin/monitoring');
+
+    const mailer = page.locator('.admin-card[aria-labelledby="monitoring-mailer"]');
+    const dialog = page.locator('tui-dialog');
+
+    await mailer.getByRole('button', { name: 'Проверить отправку' }).click();
+    await dialog.locator('input[name="testMailRecipient"]').fill('not-an-email');
+    await dialog.getByRole('button', { name: 'Отправить', exact: true }).click();
+    await expect(dialog.locator('[tuiNotification]')).toContainText('Укажите корректный email получателя.');
+
+    await dialog.locator('input[name="testMailRecipient"]').fill('recipient@example.com');
+    await dialog.getByRole('button', { name: 'Отправить', exact: true }).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText('Письмо отправлено на recipient@example.com.')).toBeVisible();
+    expect(requestBody).toEqual({ email: 'recipient@example.com' });
 });

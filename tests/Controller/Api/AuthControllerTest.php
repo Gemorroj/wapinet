@@ -77,6 +77,30 @@ class AuthControllerTest extends WebTestCaseWapinet
         static::assertSame('Требуется авторизация.', $this->json($client)['detail']);
     }
 
+    public function testLoginVerifiesLegacyPunbbPasswordAndRehashesIt(): void
+    {
+        $client = static::createClient();
+        $connection = static::getContainer()->get(Connection::class);
+        $username = 'legacy_'.\bin2hex(\random_bytes(4));
+
+        $connection->executeStatement(
+            'INSERT INTO `user` (username, email, password, enabled, created_at, salt, roles) VALUES (?, ?, ?, 1, NOW(), NULL, NULL)',
+            [$username, $username.'@example.com', \sha1('old-secret')],
+        );
+        $this->userIds[] = (int) $connection->fetchOne('SELECT id FROM `user` WHERE username = ?', [$username]);
+
+        $client->jsonRequest('POST', '/api/auth/login', [
+            'username' => $username,
+            'password' => 'old-secret',
+        ]);
+        static::assertResponseIsSuccessful();
+
+        $hash = (string) $connection->fetchOne('SELECT password FROM `user` WHERE username = ?', [$username]);
+
+        static::assertNotSame(\sha1('old-secret'), $hash);
+        static::assertTrue(\password_verify('old-secret', $hash));
+    }
+
     public function testLoginRejectsInvalidPassword(): void
     {
         $client = static::createClient();
@@ -164,10 +188,12 @@ class AuthControllerTest extends WebTestCaseWapinet
 
             if (true === ($item['current'] ?? false)) {
                 $currentIds[] = (int) $item['id'];
+                static::assertNotNull($item['lastUsedAt']);
             }
 
             if ('phone' === ($item['name'] ?? null)) {
                 $phoneIds[] = (int) $item['id'];
+                static::assertNull($item['lastUsedAt']);
             }
         }
 

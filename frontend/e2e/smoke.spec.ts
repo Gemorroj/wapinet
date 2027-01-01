@@ -17,6 +17,81 @@ test('home page renders', async ({ page }) => {
 });
 
 test('file list loads and opens a file', async ({ page }) => {
+    const file = {
+        id: 5,
+        name: 'cover-demo.mp3',
+        description: 'Демо: аудио с обложкой',
+        descriptionHtml: '<p>Демо: аудио с обложкой</p>',
+        size: 11059243,
+        mimeType: 'audio/mpeg',
+        category: 'audio',
+        createdAt: '2026-01-01T00:00:00+00:00',
+        updatedAt: null,
+        lastViewAt: null,
+        countViews: 1,
+        user: null,
+        hasPassword: false,
+        hidden: false,
+        tags: ['audio', 'demo'],
+        meta: null,
+        canEdit: false,
+        canDelete: false,
+        hash: 'hash',
+        links: {
+            url: '/static/file/cover-demo.mp3',
+            downloadUrl: '/api/files/5/download',
+            thumbnailUrl: null,
+            convertedUrl: null,
+            convertedFormat: null,
+        },
+        navigation: { prevId: null, nextId: null },
+        content: {
+            playableAudio: true,
+            playableVideo: false,
+            conversionPending: false,
+            playlist: [],
+            torrent: [],
+            permissions: [],
+        },
+    };
+
+    await page.route('**/api/files**', async (route) => {
+        const path = new URL(route.request().url()).pathname;
+
+        if (path.endsWith('/api/files/5')) {
+            return route.fulfill({ json: file });
+        }
+
+        if (path.endsWith('/api/files')) {
+            return route.fulfill({
+                json: {
+                    items: [
+                        {
+                            id: file.id,
+                            name: file.name,
+                            description: file.description,
+                            size: file.size,
+                            mimeType: file.mimeType,
+                            category: file.category,
+                            createdAt: file.createdAt,
+                            user: file.user,
+                            hasPassword: file.hasPassword,
+                            hidden: file.hidden,
+                            url: file.links.url,
+                            thumbnailUrl: file.links.thumbnailUrl,
+                            meta: file.meta,
+                        },
+                    ],
+                    page: 1,
+                    perPage: 20,
+                    total: 1,
+                },
+            });
+        }
+
+        return route.fulfill({ status: 204, body: '' });
+    });
+
     await page.goto('/files');
 
     const firstRow = page.locator('.app-list > [tuiCell]').first();
@@ -374,8 +449,10 @@ test('css validator sends the selected profile', async ({ page }) => {
 
     await page.goto('/css_validator');
 
-    await page.locator('select[name="profile"]').selectOption({ label: 'CSS 2.1' });
-    await page.locator('select[name="warnings"]').selectOption({ label: 'Все' });
+    await page.locator('app-select input[name="profile"]').click();
+    await page.locator('tui-data-list button', { hasText: 'CSS 2.1' }).click();
+    await page.locator('app-select input[name="warnings"]').click();
+    await page.locator('tui-data-list button', { hasText: 'Все' }).click();
     await page.locator('textarea[name="code"]').fill('body { color: red; }');
     await page.getByRole('button', { name: 'Проверить' }).click();
 
@@ -533,7 +610,7 @@ test('news list opens an article', async ({ page }) => {
 
         if (path.endsWith('/api/news/5')) {
             return route.fulfill({
-                json: { id: 5, subject: 'Запуск сайта', body: 'Текст', bodyHtml: '<p>Полный текст новости</p>', createdAt, createdBy: null, updatedAt: null },
+                json: { id: 5, subject: 'Запуск сайта', body: 'Текст', bodyHtml: '<p>Полный текст новости</p>', createdAt, updatedAt: null },
             });
         }
 

@@ -25,13 +25,38 @@
 
             <nav class="app-user" aria-label="Учётная запись">
                 @if (auth.authenticated()) {
+                    <a
+                        tuiButton
+                        size="s"
+                        appearance="flat"
+                        class="app-notifications"
+                        routerLink="/notifications"
+                        [attr.aria-label]="notifications.unread() > 0 ? 'Уведомления, непрочитанных: ' + notifications.unread() : 'Уведомления'"
+                    >
+                        <tui-icon icon="@tui.bell" />
+                        @if (notifications.unread() > 0) {
+                            <span tuiBadge size="s" appearance="info" class="app-notifications__badge" aria-hidden="true">{{
+                                notifications.unread() > 99 ? '99+' : notifications.unread()
+                            }}</span>
+                        }
+                    </a>
                     @if (auth.user(); as user) {
-                        <a tuiLink [routerLink]="['/user/profile', user.username]">{{ user.username }}</a>
+                        <button
+                            tuiButton
+                            size="s"
+                            appearance="flat"
+                            type="button"
+                            class="app-user__menu"
+                            aria-label="Меню пользователя"
+                            [tuiDropdown]="userMenu"
+                            tuiDropdownAlign="end"
+                            [tuiDropdownOpen]="userMenuOpen()"
+                            (tuiDropdownOpenChange)="userMenuOpen.set($event)"
+                        >
+                            <span class="app-user__name">{{ user.username }}</span>
+                            <tui-icon icon="@tui.chevron-down" />
+                        </button>
                     }
-                    @if (auth.isAdmin()) {
-                        <a tuiLink routerLink="/admin">Админка</a>
-                    }
-                    <button tuiButton size="s" appearance="secondary" type="button" (click)="logout()">Выйти</button>
                 } @else {
                     <a tuiLink routerLink="/login">Войти</a>
                     <a tuiLink routerLink="/registration">Регистрация</a>
@@ -81,6 +106,12 @@
                 @if (auth.user(); as user) {
                     <a tuiOption [routerLink]="['/user/profile', user.username]" (click)="closeMenu()">{{ user.username }}</a>
                 }
+                <a tuiOption routerLink="/notifications" (click)="closeMenu()">
+                    Уведомления
+                    @if (notifications.unread() > 0) {
+                        ({{ notifications.unread() }})
+                    }
+                </a>
                 @if (auth.isAdmin()) {
                     <a tuiOption routerLink="/admin" (click)="closeMenu()">Админка</a>
                 }
@@ -89,6 +120,18 @@
                 <a tuiOption routerLink="/login" (click)="closeMenu()">Войти</a>
                 <a tuiOption routerLink="/registration" (click)="closeMenu()">Регистрация</a>
             }
+        </tui-data-list>
+    </ng-template>
+
+    <ng-template #userMenu>
+        <tui-data-list>
+            @if (auth.user(); as user) {
+                <a tuiOption [routerLink]="['/user/profile', user.username]" (click)="closeUserMenu()">Профиль</a>
+            }
+            @if (auth.isAdmin()) {
+                <a tuiOption routerLink="/admin" (click)="closeUserMenu()">Админка</a>
+            }
+            <button tuiOption type="button" (click)="logout()">Выйти</button>
         </tui-data-list>
     </ng-template>
 

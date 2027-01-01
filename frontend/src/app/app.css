@@ -50,6 +50,10 @@
     color: var(--tui-text-primary);
 }
 
+.app-logo:hover {
+    text-decoration: none;
+}
+
 .app-logo span {
     color: var(--tui-text-secondary);
 }
@@ -66,11 +70,12 @@
     padding: 0.375rem 0.625rem;
     border-radius: var(--tui-radius-s);
     color: var(--tui-text-secondary);
+    text-decoration: none;
 }
 
 .app-nav a:hover {
-    color: var(--tui-text-primary);
     background: var(--tui-background-neutral-1-hover);
+    text-decoration: none;
 }
 
 .app-nav a.app-link_active {
@@ -91,6 +96,28 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.app-user a.app-notifications {
+    max-inline-size: none;
+    overflow: visible;
+}
+
+.app-user__menu {
+    display: inline-flex;
+    gap: 0.25rem;
+    align-items: center;
+}
+
+.app-user__name {
+    max-inline-size: 10rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.app-notifications__badge {
+    margin-inline-start: 0.125rem;
 }
 
 .app-menu-button {
@@ -146,6 +173,11 @@
 
 .app-footer a {
     color: var(--tui-text-secondary);
+}
+
+.app-footer a:hover {
+    color: var(--app-link-color);
+    text-decoration: underline;
 }
 
 @media (max-width: 50rem) {

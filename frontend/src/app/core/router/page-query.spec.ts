@@ -1,6 +1,6 @@
 import { convertToParamMap } from '@angular/router';
 
-import { readAdminReturnUrl, readBooleanQuery, readNonNegativeIntQuery, readOptionQuery, readPage, readQueryString } from './page-query';
+import { readAdminReturnUrl, readBooleanQuery, readNonNegativeIntQuery, readOptionQuery, readPage, readPositiveIntQuery, readQueryString } from './page-query';
 
 describe('page-query', () => {
     it('returns the first page for missing or invalid values', () => {
@@ -24,6 +24,9 @@ describe('page-query', () => {
         expect(readNonNegativeIntQuery(convertToParamMap({ minSize: '10' }), 'minSize')).toBe(10);
         expect(readNonNegativeIntQuery(convertToParamMap({ minSize: '-1' }), 'minSize')).toBeNull();
         expect(readNonNegativeIntQuery(convertToParamMap({ minSize: '1.5' }), 'minSize')).toBeNull();
+        expect(readPositiveIntQuery(convertToParamMap({ post: '10' }), 'post')).toBe(10);
+        expect(readPositiveIntQuery(convertToParamMap({ post: '0' }), 'post')).toBeNull();
+        expect(readPositiveIntQuery(convertToParamMap({}), 'post')).toBeNull();
         expect(readOptionQuery(convertToParamMap({ sort: 'views' }), 'sort', ['newest', 'views'] as const, 'newest')).toBe('views');
         expect(readOptionQuery(convertToParamMap({ sort: 'bad' }), 'sort', ['newest', 'views'] as const, 'newest')).toBe('newest');
     });

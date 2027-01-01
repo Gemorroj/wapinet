@@ -16,10 +16,16 @@ export class SiteStats {
     readonly value = this.state.asReadonly();
 
     load(): Promise<void> {
-        this.pending ??= this.homeApi
-            .stats()
-            .then((stats) => this.state.set(stats))
-            .catch(() => undefined);
+        if (null === this.pending) {
+            this.pending = this.homeApi
+                .stats()
+                .then((stats) => {
+                    this.state.set(stats);
+                })
+                .catch(() => {
+                    this.pending = null;
+                });
+        }
 
         return this.pending;
     }

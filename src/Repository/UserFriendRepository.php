@@ -24,6 +24,26 @@ final class UserFriendRepository extends ServiceEntityRepository
         parent::__construct($registry, UserFriend::class);
     }
 
+    /**
+     * Пользователи, которые добавили $user в друзья (получатели уведомлений о его контенте).
+     *
+     * @return list<User>
+     */
+    public function getFriendedUsers(User $user): array
+    {
+        /** @var list<User> $users */
+        $users = $this->getEntityManager()->createQueryBuilder()
+            ->select('u')
+            ->from(User::class, 'u')
+            ->innerJoin(UserFriend::class, 'f', 'WITH', 'f.user = u')
+            ->where('f.friend = :user')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getResult();
+
+        return $users;
+    }
+
     public function getFriendsQuery(User $user): Query
     {
         return $this->createQueryBuilder('f')

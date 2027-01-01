@@ -9,6 +9,7 @@ import { UsersApi } from '../../../core/api/users-api';
 import { describeError } from '../../../core/api/problem-details';
 import { readAdminReturnUrl } from '../../../core/router/page-query';
 import { Breadcrumb, Breadcrumbs } from '../../../shared/breadcrumbs/breadcrumbs';
+import { PasswordInput } from '../../../shared/password-input/password-input';
 import { RelativeDatePipe } from '../../../shared/relative-date/relative-date.pipe';
 import { EMPTY_USER_PROFILE_FIELDS, UserProfileFields, UserProfileFieldsValue } from '../../../shared/user-profile-fields/user-profile-fields';
 
@@ -18,6 +19,7 @@ import { EMPTY_USER_PROFILE_FIELDS, UserProfileFields, UserProfileFieldsValue } 
         DatePipe,
         FormsModule,
         LowerCasePipe,
+        PasswordInput,
         RelativeDatePipe,
         RouterLink,
         TuiButton,
@@ -47,6 +49,7 @@ export class AdminUserForm implements OnInit {
     protected readonly userId = signal<number | null>(null);
     protected readonly username = signal('');
     protected readonly email = signal('');
+    protected readonly newPassword = signal('');
     protected readonly enabled = signal(true);
     protected readonly admin = signal(false);
     protected readonly profile = signal<UserProfileFieldsValue>(EMPTY_USER_PROFILE_FIELDS);
@@ -99,6 +102,7 @@ export class AdminUserForm implements OnInit {
         const id = this.userId();
         const username = this.username().trim();
         const email = this.email().trim();
+        const password = this.newPassword();
         const profile = this.profile();
 
         if (!this.loaded() || null === id) {
@@ -122,6 +126,7 @@ export class AdminUserForm implements OnInit {
             await this.usersApi.adminUpdate(id, {
                 username,
                 email,
+                password: '' === password ? null : password,
                 enabled: this.enabled(),
                 admin: this.admin(),
                 sex: profile.sex || null,

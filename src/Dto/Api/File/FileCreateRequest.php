@@ -51,4 +51,18 @@ final readonly class FileCreateRequest
             $context->buildViolation('Укажите только файл или только ссылку.')->addViolation();
         }
     }
+
+    #[Assert\Callback]
+    public function validatePassword(ExecutionContextInterface $context): void
+    {
+        if (null === $this->password || '' === $this->password) {
+            return;
+        }
+
+        if (\mb_strlen($this->password) < 6) {
+            $context->buildViolation('Пароль должен быть не короче 6 символов.')
+                ->atPath('password')
+                ->addViolation();
+        }
+    }
 }

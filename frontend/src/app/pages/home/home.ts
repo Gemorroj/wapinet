@@ -4,9 +4,10 @@ import { TuiCell, TuiIcon, TuiTitle } from '@taiga-ui/core';
 import { TuiCardLarge } from '@taiga-ui/layout';
 
 import { SiteStats } from '../../core/api/site-stats';
+import { FormatNumberPipe } from '../../shared/format-number/format-number.pipe';
 
 @Component({
-    imports: [RouterLink, TuiCardLarge, TuiCell, TuiIcon, TuiTitle],
+    imports: [FormatNumberPipe, RouterLink, TuiCardLarge, TuiCell, TuiIcon, TuiTitle],
     selector: 'app-home',
     styleUrl: './home.css',
     templateUrl: './home.html',

@@ -10,12 +10,24 @@
 	root * /var/www/wapinet/public
 	encode zstd gzip
 
-	request_body {
-		max_size 55MiB
-	}
-
 	log {
 		format console
+	}
+
+	# Let Symfony authorize and label files, then serve their bytes directly from Caddy.
+	request_header X-Sendfile-Type x-accel-redirect
+	request_header X-Accel-Mapping /var/www/wapinet/public/=/public/,/var/www/wapinet/var/tmp/=/var/tmp/
+
+	intercept {
+		@accel header X-Accel-Redirect *
+		handle_response @accel {
+			root /var/www/wapinet
+			rewrite * {resp.header.X-Accel-Redirect}
+			method * GET
+			header -X-Accel-Redirect
+			header X-Content-Type-Options "nosniff"
+			file_server
+		}
 	}
 
 	@hidden {

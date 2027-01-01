@@ -54,6 +54,17 @@ final class WhoisControllerTest extends WebTestCaseWapinet
         static::assertSame('ipv4', $data['kind']);
     }
 
+    public function testRejectsInvalidQueryWithValidationError(): void
+    {
+        $client = static::createClient();
+
+        $client->jsonRequest('POST', '/api/whois', ['query' => 'bad domain', 'protocol' => 'auto']);
+
+        static::assertResponseStatusCodeSame(422);
+        $data = \json_decode((string) $client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        static::assertStringContainsString('Некорректный запрос', (string) ($data['detail'] ?? ''));
+    }
+
     public function testRejectsInvalidProtocol(): void
     {
         $client = static::createClient();

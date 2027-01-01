@@ -6,6 +6,7 @@
 
 # Assets
 /public/static/file/*
+/public/static/forum/*
 /public/media/cache/resolve/thumbnail/static/*
 !public/media/cache/resolve/thumbnail/static/index.html
 /public/media/cache/thumbnail/static/*

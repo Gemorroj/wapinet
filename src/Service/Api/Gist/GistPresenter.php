@@ -8,17 +8,16 @@ use App\Dto\Api\Gist\GistListItem;
 use App\Dto\Api\Gist\GistResponse;
 use App\Dto\Api\User\UserSummary;
 use App\Entity\Gist;
-use App\Entity\User;
 use App\Security\GistVoter;
+use App\Service\Api\User\UserAvatar;
 use App\Service\Bbcode;
-use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 final readonly class GistPresenter
 {
     public function __construct(
         private Bbcode $bbcode,
-        private ClockInterface $clock,
+        private UserAvatar $userAvatar,
         private AuthorizationCheckerInterface $authorizationChecker,
     ) {
     }
@@ -33,8 +32,8 @@ final readonly class GistPresenter
             $gist->getCreatedAt(),
             $gist->getUpdatedAt(),
             UserSummary::fromUser($user),
-            $this->avatarUrl($user),
-            $user->isOnline($this->clock->now()),
+            $this->userAvatar->url($user),
+            $this->userAvatar->isOnline($user),
             $this->authorizationChecker->isGranted(GistVoter::EDIT, $gist),
             $this->authorizationChecker->isGranted(GistVoter::DELETE, $gist),
         );
@@ -52,15 +51,10 @@ final readonly class GistPresenter
             $gist->getCreatedAt(),
             $gist->getUpdatedAt(),
             UserSummary::fromUser($user),
-            $this->avatarUrl($user),
-            $user->isOnline($this->clock->now()),
+            $this->userAvatar->url($user),
+            $this->userAvatar->isOnline($user),
             $this->authorizationChecker->isGranted(GistVoter::EDIT, $gist),
             $this->authorizationChecker->isGranted(GistVoter::DELETE, $gist),
         );
-    }
-
-    private function avatarUrl(User $user): string
-    {
-        return '//gravatar.com/avatar/'.\md5($user->getEmail()).'?d=mm&s=80';
     }
 }

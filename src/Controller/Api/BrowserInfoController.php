@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Api;
 
+use App\Attribute\RateLimitByIp;
 use App\Dto\Api\BrowserInfo\BrowserInfoResponse;
 use App\Service\Api\BrowserInfo\BrowserInfoPresenter;
 use App\Service\Network\IpAddress;
@@ -20,6 +21,7 @@ final class BrowserInfoController extends AbstractController
     private const int MAX_WEBRTC_IPS = 5;
 
     #[Route('', name: 'show', methods: ['GET'])]
+    #[RateLimitByIp('api_browser_info')]
     #[OA\Parameter(
         name: 'webrtc',
         description: 'Comma-separated IP addresses discovered through WebRTC',

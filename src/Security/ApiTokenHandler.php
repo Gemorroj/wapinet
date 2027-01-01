@@ -28,6 +28,8 @@ final readonly class ApiTokenHandler implements AccessTokenHandlerInterface
             throw new BadCredentialsException('User is disabled.');
         }
 
+        $this->apiTokens->markUsed($token);
+
         return new UserBadge($user->getUserIdentifier(), static fn (): \App\Entity\User => $user);
     }
 }

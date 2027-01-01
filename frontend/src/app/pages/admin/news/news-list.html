@@ -22,7 +22,9 @@
     <div class="app-list">
         @for (item of items(); track item.id) {
             <div tuiCell class="app-list__row">
-                <div tuiTitle>{{ item.subject }}</div>
+                <div tuiTitle>
+                    <a [routerLink]="['/news', item.id]" target="_blank" rel="noopener">{{ item.subject }}</a>
+                </div>
 
                 <div tuiAccessories class="app-row-actions">
                     <div class="app-row-actions__meta">
@@ -47,35 +49,7 @@
                             <span class="app-row-actions__label">На сайте</span>
                         </a>
 
-                        <span class="app-action-group">
-                            @if (pendingDelete() === item.id) {
-                                <button tuiButton type="button" size="s" appearance="primary-destructive" (click)="remove(item.id)">Удалить</button>
-                                <button tuiButton type="button" size="s" appearance="flat" (click)="pendingDelete.set(null)">Отмена</button>
-                            } @else {
-                                <a
-                                    tuiButton
-                                    size="s"
-                                    appearance="flat"
-                                    [routerLink]="['/admin/news', item.id, 'edit']"
-                                    [queryParams]="{ returnUrl: router.url }"
-                                    aria-label="Изменить"
-                                    tuiHint="Изменить"
-                                >
-                                    <tui-icon icon="@tui.pencil" />
-                                </a>
-                                <button
-                                    tuiButton
-                                    type="button"
-                                    size="s"
-                                    appearance="flat-destructive"
-                                    aria-label="Удалить"
-                                    tuiHint="Удалить"
-                                    (click)="pendingDelete.set(item.id)"
-                                >
-                                    <tui-icon icon="@tui.trash" />
-                                </button>
-                            }
-                        </span>
+                        <app-action-menu label="Действия с новостью" [items]="rowActions(item)" (action)="onRowAction(item, $event)" />
                     </div>
                 </div>
             </div>
@@ -87,4 +61,13 @@
     </div>
 
     <app-pagination [total]="total()" [perPage]="perPage()" [page]="page()" (pageChange)="goToPage($event)" />
+
+    <app-confirm-dialog
+        [open]="null !== pendingDelete()"
+        (openChange)="onDeleteOpenChange($event)"
+        label="Удалить новость?"
+        message="Новость будет удалена."
+        [busy]="deleting()"
+        (confirmed)="confirmPendingDelete()"
+    />
 </section>

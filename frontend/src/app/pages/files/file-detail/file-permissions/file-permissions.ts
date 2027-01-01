@@ -3,9 +3,10 @@ import { TuiTitle } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit/components/badge';
 
 import { FilePermission } from '../../../../api/generated/models';
+import { FormatNumberPipe } from '../../../../shared/format-number/format-number.pipe';
 
 @Component({
-    imports: [TuiBadge, TuiTitle],
+    imports: [FormatNumberPipe, TuiBadge, TuiTitle],
     selector: 'app-file-permissions',
     styleUrl: './file-permissions.css',
     templateUrl: './file-permissions.html',

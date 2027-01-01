@@ -5,6 +5,7 @@ namespace App\Dto\Api\File;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 final readonly class FileUpdateRequest
 {
@@ -30,5 +31,19 @@ final readonly class FileUpdateRequest
         public ?string $url = null,
         public ?bool $hidden = null,
     ) {
+    }
+
+    #[Assert\Callback]
+    public function validatePassword(ExecutionContextInterface $context): void
+    {
+        if (null === $this->password || '' === $this->password) {
+            return;
+        }
+
+        if (\mb_strlen($this->password) < 6) {
+            $context->buildViolation('Пароль должен быть не короче 6 символов.')
+                ->atPath('password')
+                ->addViolation();
+        }
     }
 }

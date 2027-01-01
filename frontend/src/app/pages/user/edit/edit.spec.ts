@@ -17,7 +17,7 @@ describe('UserEdit', () => {
         username: 'alice',
         avatarUrl: 'https://gravatar.com/avatar/1',
         canEdit: true,
-        counters: { files: 0, friends: 0, gists: 0 },
+        counters: { files: 0, friends: 0, gists: 0, forumTopics: 0, forumPosts: 0 },
         createdAt: '2026-01-01T12:00:00+00:00',
         isFriend: false,
         isOnline: false,
@@ -85,6 +85,25 @@ describe('UserEdit', () => {
         expect((fixture.nativeElement.querySelector('input[name="vk"]') as HTMLInputElement).value).toBe('id1');
         expect((fixture.nativeElement.querySelector('textarea[name="info"]') as HTMLTextAreaElement).value).toBe('О себе');
 
+        fixture.destroy();
+    });
+
+    it('does not show or submit the form when the profile fails to load', async () => {
+        profile.mockRejectedValueOnce(new Error('fail'));
+
+        const fixture = TestBed.createComponent(UserEdit);
+
+        fixture.detectChanges();
+        await new Promise((resolve) => setTimeout(resolve));
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelector('form')).toBeNull();
+
+        const component = fixture.componentInstance as unknown as { submit(): Promise<void> };
+        await component.submit();
+
+        expect(updateProfile).not.toHaveBeenCalled();
         fixture.destroy();
     });
 

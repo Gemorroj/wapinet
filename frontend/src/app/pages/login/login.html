@@ -9,7 +9,7 @@
         <div tuiNotification appearance="negative">{{ error() }}</div>
     }
 
-    <form tuiCardLarge="compact" appearance="floating" (ngSubmit)="submit()">
+    <form tuiCardLarge="compact" appearance="floating" ngNativeValidate (ngSubmit)="submit()">
         <h1 class="app-form-title">Вход</h1>
 
         <tui-textfield>

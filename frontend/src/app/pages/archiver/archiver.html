@@ -94,22 +94,10 @@
                     <div class="app-actions">
                         <button tuiButton type="button" size="s" (click)="downloadAll()" [disabled]="downloading()">
                             <tui-icon icon="@tui.download" />
-                            Скачать ZIP
+                            Скачать
                         </button>
 
-                        @if (confirmingArchive()) {
-                            <button tuiButton type="button" size="s" appearance="primary-destructive" (click)="deleteArchive()" [disabled]="deleting()">
-                                {{ deleting() ? 'Удаляем…' : 'Удалить навсегда' }}
-                            </button>
-                            <button tuiButton type="button" size="s" appearance="flat" (click)="confirmingArchive.set(false)" [disabled]="deleting()">
-                                Отмена
-                            </button>
-                        } @else {
-                            <button tuiButton type="button" size="s" appearance="flat-destructive" (click)="confirmingArchive.set(true)">
-                                <tui-icon icon="@tui.trash" />
-                                Удалить
-                            </button>
-                        }
+                        <app-action-menu label="Действия с архивом" [items]="archiveActions" (action)="onArchiveAction($event)" />
                     </div>
                 </div>
 
@@ -121,16 +109,6 @@
                     (entryAction)="downloadEntry($event)"
                     (deleteEntry)="askDelete($event.path)"
                 />
-
-                @if (pendingDelete(); as path) {
-                    <div class="archiver__confirm">
-                        <span>Удалить «{{ path }}»?</span>
-                        <button tuiButton size="s" appearance="primary-destructive" (click)="confirmDelete(path)" [disabled]="busyPath() === path">
-                            Удалить
-                        </button>
-                        <button tuiButton size="s" appearance="flat" (click)="pendingDelete.set(null)">Отмена</button>
-                    </div>
-                }
             </div>
 
             <form tuiCardLarge="compact" appearance="floating" (ngSubmit)="add()">
@@ -163,4 +141,23 @@
             </div>
         }
     }
+
+    <app-confirm-dialog
+        [open]="confirmingArchive()"
+        (openChange)="confirmingArchive.set($event)"
+        label="Удалить архив?"
+        message="Архив и все его файлы будут удалены без возможности восстановления."
+        confirmLabel="Удалить навсегда"
+        [busy]="deleting()"
+        (confirmed)="deleteArchive()"
+    />
+
+    <app-confirm-dialog
+        [open]="null !== pendingDelete()"
+        (openChange)="onDeleteOpenChange($event)"
+        label="Удалить файл из архива?"
+        [message]="deleteEntryMessage()"
+        [busy]="null !== pendingDelete() && busyPath() === pendingDelete()"
+        (confirmed)="confirmPendingDelete()"
+    />
 </section>

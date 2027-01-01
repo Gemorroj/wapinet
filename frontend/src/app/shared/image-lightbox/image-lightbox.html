@@ -1,0 +1,75 @@
+@if (current(); as image) {
+    <div
+        class="lightbox"
+        cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="image.alt || image.downloadName || 'Просмотр изображения'"
+        (click)="onBackdrop($event)"
+    >
+        <button
+            tuiButton
+            type="button"
+            size="s"
+            appearance="secondary"
+            class="lightbox__close"
+            aria-label="Закрыть просмотр"
+            tuiHint="Закрыть"
+            (click)="close()"
+        >
+            <tui-icon icon="@tui.x" />
+        </button>
+
+        <div class="lightbox__stage">
+            <img class="lightbox__image" [src]="image.src" [alt]="image.alt" />
+        </div>
+
+        <div class="lightbox__bar">
+            <button
+                tuiButton
+                type="button"
+                size="s"
+                appearance="secondary"
+                (click)="indexChange.emit(index() - 1)"
+                [disabled]="!hasPrevious()"
+                aria-label="Предыдущее изображение"
+                tuiHint="Предыдущее изображение"
+            >
+                <tui-icon icon="@tui.chevron-left" />
+            </button>
+
+            <a class="lightbox__title" [href]="image.src" target="_blank" rel="noopener" [attr.title]="image.alt || image.downloadName || null">
+                {{ image.alt || image.downloadName || 'Изображение' }}
+            </a>
+
+            <div class="lightbox__actions">
+                <a
+                    tuiButton
+                    size="s"
+                    appearance="secondary"
+                    [href]="image.downloadUrl"
+                    [attr.download]="image.downloadName"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="Скачать"
+                    tuiHint="Скачать"
+                >
+                    <tui-icon icon="@tui.download" />
+                </a>
+                <button
+                    tuiButton
+                    type="button"
+                    size="s"
+                    appearance="secondary"
+                    (click)="indexChange.emit(index() + 1)"
+                    [disabled]="!hasNext()"
+                    aria-label="Следующее изображение"
+                    tuiHint="Следующее изображение"
+                >
+                    <tui-icon icon="@tui.chevron-right" />
+                </button>
+            </div>
+        </div>
+    </div>
+}

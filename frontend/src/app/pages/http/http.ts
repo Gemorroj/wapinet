@@ -1,9 +1,17 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TuiButton, TuiCheckbox, TuiDataList, TuiDropdown, TuiInput, TuiLoader, TuiNotificationDirective, TuiTextfield, TuiTitle } from '@taiga-ui/core';
-import { TuiDataListWrapper } from '@taiga-ui/kit/components/data-list-wrapper';
-import { TuiSelect } from '@taiga-ui/kit/components/select';
-import { TuiChevron } from '@taiga-ui/kit/directives/chevron';
+import {
+    TuiButton,
+    TuiCheckbox,
+    TuiDataList,
+    TuiDropdown,
+    TuiIcon,
+    TuiInput,
+    TuiLoader,
+    TuiNotificationDirective,
+    TuiTextfield,
+    TuiTitle,
+} from '@taiga-ui/core';
 import { TuiCardLarge } from '@taiga-ui/layout';
 
 import { HttpCallResponse as HttpToolResponse } from '../../api/generated/models';
@@ -16,6 +24,7 @@ import { describeError } from '../../core/api/problem-details';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
 import { CodeBlock } from '../../shared/code-block/code-block';
 import { CodeField } from '../../shared/code-field/code-field';
+import { Select, SelectOption } from '../../shared/select/select';
 import { ToolResult } from '../../shared/tool-result/tool-result';
 
 @Component({
@@ -24,17 +33,16 @@ import { ToolResult } from '../../shared/tool-result/tool-result';
         CodeBlock,
         CodeField,
         FormsModule,
+        Select,
         TuiButton,
         TuiCardLarge,
         TuiCheckbox,
-        TuiChevron,
         TuiDataList,
-        TuiDataListWrapper,
         TuiDropdown,
+        TuiIcon,
         TuiInput,
         TuiLoader,
         TuiNotificationDirective,
-        TuiSelect,
         TuiTextfield,
         TuiTitle,
         ToolResult,
@@ -49,7 +57,10 @@ export class HttpTool {
 
     protected readonly breadcrumbs: Breadcrumb[] = [{ label: 'Главная', link: '/' }, { label: 'HTTP-клиент' }];
     protected readonly methods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS', 'TRACE'];
-    protected readonly methodOptions = [...this.methods, 'Другой'];
+    protected readonly methodSelectOptions: readonly SelectOption<string>[] = [...this.methods, 'Другой'].map((value) => ({
+        value,
+        label: value,
+    }));
     protected readonly method = signal('GET');
     protected readonly customMethod = signal(false);
     protected readonly methodOption = computed(() => (this.customMethod() ? 'Другой' : this.method()));
@@ -72,7 +83,10 @@ export class HttpTool {
     protected readonly body = signal('');
     protected readonly base64Body = signal(false);
     protected readonly timeout = signal(10);
-    protected readonly httpVersions = ['Авто', '1.1', '2', '3'];
+    protected readonly httpVersionOptions: readonly SelectOption<string>[] = ['Авто', '1.1', '2', '3'].map((value) => ({
+        value,
+        label: value,
+    }));
     protected readonly httpVersion = signal('Авто');
     protected readonly verifyTls = signal(true);
     protected readonly loading = signal(false);

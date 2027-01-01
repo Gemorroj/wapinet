@@ -5,6 +5,16 @@ rate_limiter:
         policy: sliding_window
         limit: 100
         interval: '1 hour'
+    # GET /api/files/{id}* — подбор пароля к файлу; ключ: IP + файл
+    api_file_password:
+        policy: sliding_window
+        limit: 10
+        interval: '1 minute'
+    # GET /api/browser-info — сбор сведений о запросе; ключ: IP
+    api_browser_info:
+        policy: sliding_window
+        limit: 60
+        interval: '1 hour'
     # POST /api/auth/register — регистрация; ключ: IP
     api_auth_register:
         policy: sliding_window
@@ -15,6 +25,11 @@ rate_limiter:
         policy: sliding_window
         limit: 600
         interval: '1 minute'
+    # POST /api/forum/topics, /posts, /attachments — создание контента; ключ: пользователь
+    api_forum_write:
+        policy: sliding_window
+        limit: 120
+        interval: '1 hour'
     # POST /api/guestbook — добавление сообщения; ключ: пользователь или IP
     api_guestbook_create:
         policy: sliding_window

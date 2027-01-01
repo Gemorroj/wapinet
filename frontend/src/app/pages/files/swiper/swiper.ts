@@ -1,4 +1,5 @@
-import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, HostListener, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TuiButton, TuiHintDirective, TuiIcon, TuiLoader } from '@taiga-ui/core';
 import { TuiCardLarge } from '@taiga-ui/layout';
@@ -17,6 +18,7 @@ export class FileSwiper implements OnInit {
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly filesApi = inject(FilesApi);
+    private readonly destroyRef = inject(DestroyRef);
 
     protected readonly file = signal<FileResponse | null>(null);
     protected readonly loading = signal(false);
@@ -25,7 +27,7 @@ export class FileSwiper implements OnInit {
     private loadToken = 0;
 
     ngOnInit(): void {
-        this.route.paramMap.subscribe((params) => {
+        this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
             this.fileId = Number(params.get('id'));
             void this.load();
         });

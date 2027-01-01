@@ -4,6 +4,8 @@ import { TuiBadge } from '@taiga-ui/kit/components/badge';
 
 import { fileIcon } from '../../core/browser/file-icon';
 import { formatBytes } from '../../core/format/format-bytes';
+import { ActionMenu, ActionMenuItem } from '../action-menu/action-menu';
+import { FormatNumberPipe } from '../format-number/format-number.pipe';
 
 export interface ArchiveEntryView {
     path: string;
@@ -22,7 +24,7 @@ interface ArchiveRow {
  * Tree-like archive contents, shared by the file card and the archiver.
  */
 @Component({
-    imports: [TuiBadge, TuiButton, TuiHintDirective, TuiIcon, TuiNotificationDirective],
+    imports: [ActionMenu, FormatNumberPipe, TuiBadge, TuiButton, TuiHintDirective, TuiIcon, TuiNotificationDirective],
     selector: 'app-archive-list',
     styleUrl: './archive-list.css',
     templateUrl: './archive-list.html',
@@ -38,6 +40,7 @@ export class ArchiveList {
     readonly emptyText = input('Архив пуст.');
     readonly entryAction = output<ArchiveEntryView>();
     readonly deleteEntry = output<ArchiveEntryView>();
+    protected readonly rowActions: readonly ActionMenuItem[] = [{ id: 'delete', label: 'Удалить', destructive: true }];
 
     protected readonly rows = computed<ArchiveRow[]>(() => {
         const byPath = new Map<string, ArchiveEntryView>();
@@ -116,6 +119,12 @@ export class ArchiveList {
     protected action(entry: ArchiveEntryView): void {
         if (!entry.isDirectory) {
             this.entryAction.emit(entry);
+        }
+    }
+
+    protected onRowAction(entry: ArchiveEntryView, action: string): void {
+        if ('delete' === action) {
+            this.remove(entry);
         }
     }
 

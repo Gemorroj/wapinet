@@ -255,21 +255,46 @@ final readonly class FilePresenter
 
         try {
             $data = $this->torrent->decodeFile($source);
+            $info = $data['info'] ?? null;
+
+            if (!\is_array($info)) {
+                return [];
+            }
+
+            $entries = [];
+
+            if (isset($info['files'])) {
+                if (!\is_array($info['files'])) {
+                    return [];
+                }
+
+                foreach ($info['files'] as $item) {
+                    if (!\is_array($item) || !isset($item['path']) || !\is_array($item['path'])) {
+                        continue;
+                    }
+
+                    $segments = [];
+
+                    foreach ($item['path'] as $segment) {
+                        if (\is_scalar($segment) && '' !== (string) $segment) {
+                            $segments[] = (string) $segment;
+                        }
+                    }
+
+                    if ([] === $segments) {
+                        continue;
+                    }
+
+                    $entries[] = new TorrentEntry(\implode('/', $segments), (int) ($item['length'] ?? 0));
+                }
+            } elseif (isset($info['name'], $info['length'])) {
+                $entries[] = new TorrentEntry((string) $info['name'], (int) $info['length']);
+            }
+
+            return $entries;
         } catch (\Throwable) {
             return [];
         }
-
-        $entries = [];
-
-        if (isset($data['info']['files'])) {
-            foreach ($data['info']['files'] as $item) {
-                $entries[] = new TorrentEntry(\implode('/', $item['path']), (int) $item['length']);
-            }
-        } elseif (isset($data['info']['name'], $data['info']['length'])) {
-            $entries[] = new TorrentEntry((string) $data['info']['name'], (int) $data['info']['length']);
-        }
-
-        return $entries;
     }
 
     private function url(File $file): string

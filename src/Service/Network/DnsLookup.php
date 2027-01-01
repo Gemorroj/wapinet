@@ -128,7 +128,19 @@ final readonly class DnsLookup
             $values = [];
 
             try {
+                if (200 !== $response->getStatusCode()) {
+                    $results[$key] = [];
+
+                    continue;
+                }
+
                 $data = $response->toArray(false);
+                if (0 !== ($data['Status'] ?? 0)) {
+                    $results[$key] = [];
+
+                    continue;
+                }
+
                 $code = self::TYPE_CODES[$queries[$key][1]] ?? null;
 
                 foreach ($data['Answer'] ?? [] as $answer) {
@@ -144,7 +156,9 @@ final readonly class DnsLookup
                     }
                 }
             } catch (\Throwable) {
-                $values = [];
+                $results[$key] = [];
+
+                continue;
             }
 
             $results[$key] = $values;

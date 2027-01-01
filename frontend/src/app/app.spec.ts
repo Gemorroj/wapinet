@@ -5,25 +5,34 @@ import { provideTaiga } from '@taiga-ui/core';
 
 import { App } from './app';
 import { Auth } from './core/auth/auth';
+import { NotificationsStore } from './core/api/notifications-store';
 import { OnlineApi } from './core/api/online-api';
 import { OnlinePageTracker } from './core/api/online-page-tracker';
 
 describe('App', () => {
     let authenticated: WritableSignal<boolean>;
     let admin: WritableSignal<boolean>;
+    let unread: WritableSignal<number>;
+    let refreshNotifications: ReturnType<typeof vi.fn>;
     let count: ReturnType<typeof vi.fn>;
     let startPageTracker: ReturnType<typeof vi.fn>;
 
     beforeEach(async () => {
         authenticated = signal(false);
         admin = signal(false);
+        unread = signal(0);
+        refreshNotifications = vi.fn();
         count = vi.fn().mockResolvedValue({ count: 5 });
         startPageTracker = vi.fn();
 
         await TestBed.configureTestingModule({
             imports: [App],
             providers: [
-                { provide: Auth, useValue: { authenticated, user: signal(null), isAdmin: admin, logout: vi.fn() } },
+                { provide: Auth, useValue: { authenticated, user: signal({ username: 'alice' }), isAdmin: admin, logout: vi.fn() } },
+                {
+                    provide: NotificationsStore,
+                    useValue: { unread, refresh: refreshNotifications, clear: vi.fn(), markRead: vi.fn(), markAllRead: vi.fn() },
+                },
                 { provide: OnlineApi, useValue: { count } },
                 { provide: OnlinePageTracker, useValue: { start: startPageTracker } },
                 provideRouter([]),
@@ -79,7 +88,7 @@ describe('App', () => {
         intervalSpy.mockRestore();
     });
 
-    it('shows the administration link for administrators', async () => {
+    it('moves account actions into the user menu', async () => {
         authenticated.set(true);
         admin.set(true);
 
@@ -88,9 +97,38 @@ describe('App', () => {
         await fixture.whenStable();
         fixture.detectChanges();
 
-        const link = fixture.nativeElement.querySelector('.app-user a[href="/admin"]') as HTMLAnchorElement | null;
+        expect(fixture.nativeElement.querySelector('.app-user a[href="/admin"]')).toBeNull();
 
-        expect(link?.textContent).toContain('Админка');
+        const button = fixture.nativeElement.querySelector('.app-user .app-user__menu') as HTMLButtonElement | null;
+
+        expect(button).not.toBeNull();
+        expect(button?.textContent).toContain('alice');
+        button?.click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const links = Array.from(document.querySelectorAll('a[href="/admin"]')) as HTMLAnchorElement[];
+
+        expect(links.some((link) => link.textContent?.includes('Админка'))).toBe(true);
+
+        fixture.destroy();
+    });
+
+    it('shows the notifications bell with the unread count', async () => {
+        authenticated.set(true);
+        unread.set(3);
+
+        const fixture = TestBed.createComponent(App);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const link = fixture.nativeElement.querySelector('.app-user a[href="/notifications"]') as HTMLAnchorElement | null;
+
+        expect(link).not.toBeNull();
+        expect(link?.textContent).toContain('3');
+        expect(refreshNotifications).toHaveBeenCalled();
     });
 
     it('switches the theme', async () => {

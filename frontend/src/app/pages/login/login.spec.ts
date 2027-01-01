@@ -1,3 +1,4 @@
+import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { provideTaiga } from '@taiga-ui/core';
@@ -92,7 +93,7 @@ describe('Login', () => {
     });
 
     it('shows an error when the credentials are rejected', async () => {
-        login.mockRejectedValue(new Error('unauthorized'));
+        login.mockRejectedValue(new HttpErrorResponse({ status: 401, error: { detail: 'Invalid credentials' } }));
 
         const fixture = TestBed.createComponent(Login);
 
@@ -111,6 +112,34 @@ describe('Login', () => {
 
         expect(fixture.nativeElement.textContent).toContain('Неверный логин или пароль.');
         expect(router.navigateByUrl).not.toHaveBeenCalled();
+    });
+
+    it('shows rate limit details instead of invalid credentials', async () => {
+        login.mockRejectedValue(
+            new HttpErrorResponse({
+                status: 429,
+                headers: new HttpHeaders({ 'Retry-After': '30' }),
+                error: { detail: 'Too many login attempts' },
+            }),
+        );
+
+        const fixture = TestBed.createComponent(Login);
+
+        fixture.detectChanges();
+
+        const component = fixture.componentInstance as unknown as {
+            username: { set(value: string): void };
+            password: { set(value: string): void };
+            submit(): Promise<void>;
+        };
+        component.username.set('bob');
+        component.password.set('wrong');
+
+        await component.submit();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.textContent).toContain('Слишком много запросов. Попробуйте через 30 секунд.');
+        expect(fixture.nativeElement.textContent).not.toContain('Неверный логин или пароль.');
     });
 
     it('redirects an already authenticated user', () => {

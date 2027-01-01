@@ -28,6 +28,19 @@ describe('Auth', () => {
         expect(auth.isAdmin()).toBe(true);
     });
 
+    it('clears a stale session when loading the current user fails', async () => {
+        localStorage.setItem('wapinet.api.token', 'stale-token');
+        invoke.mockRejectedValueOnce(new Error('server unavailable'));
+
+        const auth = TestBed.inject(Auth);
+
+        await auth.loadMe();
+
+        expect(auth.authenticated()).toBe(false);
+        expect(auth.token()).toBeNull();
+        expect(auth.user()).toBeNull();
+    });
+
     it('does not treat a regular user as an admin', async () => {
         invoke.mockResolvedValueOnce({
             token: 'token',

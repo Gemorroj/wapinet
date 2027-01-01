@@ -9,6 +9,7 @@ final readonly class UserProfileResponse
     public function __construct(
         public int $id,
         public string $username,
+        public ?string $email,
         public string $avatarUrl,
         public bool $isOnline,
         public ?string $sex,

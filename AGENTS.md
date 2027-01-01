@@ -18,6 +18,14 @@ Symfony 8.2 / PHP 8.6 (FrankenPHP) + Angular 22 / Taiga UI 5 (сайт wapinet.r
 - Dev-сервер: `cd frontend && $env:API_TARGET='http://localhost'; npm start` (PowerShell).
 - Docker (только dev): `docker compose up -d --build --remove-orphans --wait`; порты только на 127.0.0.1 (сайт :80, HMR :4200, письма :8025); CLI — `docker compose exec php ...`, npm — `docker compose exec frontend ...`; настройки приложения — в `.env.local`; индексы Manticore — `docker compose exec manticore indexer --rotate --all`.
 
+## Проектные скилы
+
+Подробные сценарии и неочевидные детали лежат в `.opencode/skills/` и загружаются по необходимости:
+
+- `ui` — палитра и темы, Taiga UI, визуальная проверка через Playwright;
+- `forum` — миграция PunBB, вложения и поиск по форуму;
+- `files` — файлообменник, превью, конвертация и архивы.
+
 ## Коммиты
 
 - Conventional Commits.
@@ -49,6 +57,8 @@ Symfony 8.2 / PHP 8.6 (FrankenPHP) + Angular 22 / Taiga UI 5 (сайт wapinet.r
 
 - 4 пробела; стили — компоненты Taiga UI, кастомный CSS только для layout.
 - Страницы — отдельные компоненты с явными шаблонами; повторяющиеся сценарии (списки, карточки, подтверждения) — единообразно, по существующим паттернам.
+- Любые изменения UI/CSS проверять в обеих темах — светлой и тёмной (`tuiTheme`).
+- Общий масштаб текста и отступы менять через общие токены/правила, не точечно по страницам; локально — только layout.
 - Уведомления формы — сразу после хлебных крошек, до формы; ошибки полей — общим уведомлением, без подсветки контролов.
 - Адрес API — токен `API_URL`, без `environment.ts`; dev-прокси — `API_TARGET`.
 - Табы инструмента — отдельные маршруты с одинаковым `data.reuse`; компонент читает `route.data`/`route.paramMap`, не только `snapshot`.

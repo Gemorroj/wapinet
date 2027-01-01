@@ -11,6 +11,7 @@ describe('GistForm', () => {
 
     beforeEach(async () => {
         create.mockClear();
+        route.snapshot.paramMap = convertToParamMap({});
 
         await TestBed.configureTestingModule({
             imports: [GistForm],
@@ -21,6 +22,19 @@ describe('GistForm', () => {
                 provideTaiga(),
             ],
         }).compileComponents();
+    });
+
+    it('hides the form for an invalid edit id', async () => {
+        route.snapshot.paramMap = convertToParamMap({ id: 'abc' });
+
+        const fixture = TestBed.createComponent(GistForm);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelector('form')).toBeNull();
+        expect(fixture.nativeElement.textContent).toContain('Сообщение не найдено.');
+        fixture.destroy();
     });
 
     it('creates a blog post', async () => {

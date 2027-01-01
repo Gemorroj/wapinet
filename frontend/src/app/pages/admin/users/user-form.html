@@ -8,8 +8,8 @@
     @if (loading()) {
         <tui-loader [loading]="true" />
     } @else if (loaded()) {
-        <form tuiCardLarge="compact" appearance="floating" class="admin-form" (ngSubmit)="save()">
-            <h2 class="app-form-title">Изменить пользователя</h2>
+        <form tuiCardLarge="compact" appearance="floating" class="admin-form" ngNativeValidate (ngSubmit)="save()">
+            <h2 class="app-form-title">Редактирование пользователя</h2>
 
             <p class="app-hint">
                 На сайте с {{ createdAt() | date: 'dd.MM.yyyy' }}
@@ -22,13 +22,24 @@
 
             <tui-textfield>
                 <label tuiLabel>Логин</label>
-                <input tuiInput name="username" maxlength="180" [ngModel]="username()" (ngModelChange)="username.set($event)" />
+                <input tuiInput name="username" maxlength="180" required [ngModel]="username()" (ngModelChange)="username.set($event)" />
             </tui-textfield>
 
             <tui-textfield>
                 <label tuiLabel>Email</label>
-                <input tuiInput type="email" name="email" maxlength="180" [ngModel]="email()" (ngModelChange)="email.set($event)" />
+                <input tuiInput type="email" name="email" maxlength="180" required [ngModel]="email()" (ngModelChange)="email.set($event)" />
             </tui-textfield>
+
+            <app-password-input
+                label="Новый пароль"
+                name="newPassword"
+                autocomplete="new-password"
+                [minlength]="6"
+                placeholder="Оставьте пустым, чтобы не менять"
+                [value]="newPassword()"
+                (valueChange)="newPassword.set($event)"
+            />
+            <p class="app-hint">Не заполняйте, если пароль менять не нужно.</p>
 
             <div class="user-form__flags">
                 <label>

@@ -40,6 +40,12 @@ export function readNonNegativeIntQuery(params: ParamMap, name: string): number 
     return Number.isInteger(parsed) && parsed >= 0 ? parsed : null;
 }
 
+export function readPositiveIntQuery(params: ParamMap, name: string): number | null {
+    const value = readNonNegativeIntQuery(params, name);
+
+    return null !== value && value > 0 ? value : null;
+}
+
 export function readOptionQuery<T extends string>(params: ParamMap, name: string, options: readonly T[], fallback: T): T {
     const value = params.get(name);
 

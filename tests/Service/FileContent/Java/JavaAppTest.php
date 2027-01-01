@@ -98,15 +98,19 @@ final class JavaAppTest extends TestCase
         self::assertNull($this->javaApp->getScreenshot('/upload/app.jar'));
     }
 
-    public function testTraversalInManifestNeverWritesOutsideTheTemporaryDirectory(): void
+    public function testTraversalInManifestNeverMovesOrDeletesFilesOutsideTheTemporaryDirectory(): void
     {
+        $victim = $this->root.'/escape.png';
+        \file_put_contents($victim, 'existing-server-file');
+
         $this->createJar([
-            'META-INF/MANIFEST.MF' => "MIDlet-1: My App, ../../escape.png, com.example.Main\n",
-            '../../escape.png' => 'escaping-png',
+            'META-INF/MANIFEST.MF' => "MIDlet-1: My App, ../escape.png, com.example.Main\n",
+            '../escape.png' => 'escaping-png',
         ]);
 
         self::assertNull($this->javaApp->getScreenshot('/upload/app.jar'));
-        self::assertFileDoesNotExist($this->root.'/escape.png');
+        self::assertFileExists($victim);
+        self::assertSame('existing-server-file', \file_get_contents($victim));
         self::assertFileDoesNotExist($this->root.'/public/upload/app.jar.png');
     }
 

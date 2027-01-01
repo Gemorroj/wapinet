@@ -12,7 +12,7 @@ export default defineConfig({
     retries: process.env['CI'] ? 2 : 0,
     reporter: process.env['CI'] ? 'github' : 'list',
     use: {
-        baseURL: process.env['E2E_BASE_URL'] ?? 'http://wapinet.loc',
+        baseURL: process.env['E2E_BASE_URL'] ?? 'http://localhost',
         trace: 'on-first-retry',
         screenshot: 'only-on-failure',
         // Reuse the locally installed Chromium-based browser (Yandex Browser

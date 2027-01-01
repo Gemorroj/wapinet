@@ -59,6 +59,43 @@ final class ManticoreSearchEngineTest extends TestCase
         self::assertSame(2, $result->total);
     }
 
+    public function testSearchReturnsFieldHighlights(): void
+    {
+        $engine = new ManticoreSearchEngine(
+            new MockHttpClient(static function (string $method, string $url, array $options): MockResponse {
+                $body = \json_decode($options['body'], true, 512, \JSON_THROW_ON_ERROR);
+                self::assertSame(['message', 'subject'], $body['highlight']['fields']);
+                self::assertSame("\x01", $body['highlight']['before_match']);
+                self::assertSame("\x02", $body['highlight']['after_match']);
+
+                return new MockResponse(\json_encode([
+                    'hits' => [
+                        'total' => 1,
+                        'hits' => [[
+                            '_id' => '5',
+                            'highlight' => [
+                                'message' => ["\x01hello\x02 world"],
+                                'subject' => ['Search topic'],
+                            ],
+                        ]],
+                    ],
+                ], \JSON_THROW_ON_ERROR));
+            }),
+            'manticore',
+            '9308',
+        );
+
+        $result = $engine->search(new SearchRequest('forum_post', 'hello', highlightFields: ['message', 'subject']));
+
+        self::assertSame([5], $result->ids);
+        self::assertSame([
+            5 => [
+                'message' => "\x01hello\x02 world",
+                'subject' => 'Search topic',
+            ],
+        ], $result->highlights);
+    }
+
     public function testSearchWithoutFiltersOmitsFilterClause(): void
     {
         $engine = new ManticoreSearchEngine(
@@ -77,6 +114,35 @@ final class ManticoreSearchEngineTest extends TestCase
 
         self::assertSame([], $result->ids);
         self::assertSame(0, $result->total);
+    }
+
+    public function testSearchWithEmptyTextUsesFilterOnlyQuery(): void
+    {
+        $engine = new ManticoreSearchEngine(
+            new MockHttpClient(static function (string $method, string $url, array $options): MockResponse {
+                $body = \json_decode($options['body'], true, 512, \JSON_THROW_ON_ERROR);
+                self::assertSame([
+                    'bool' => [
+                        'filter' => [
+                            ['equals' => ['user_id' => 5]],
+                        ],
+                    ],
+                ], $body['query']);
+
+                return new MockResponse('{"hits":{"total":1,"hits":[{"_id":"5"}]}}');
+            }),
+            'manticore',
+            '9308',
+        );
+
+        $result = $engine->search(new SearchRequest(
+            'forum_post',
+            '',
+            [['equals' => ['user_id' => 5]]],
+        ));
+
+        self::assertSame([5], $result->ids);
+        self::assertSame(1, $result->total);
     }
 
     public function testStatusUsesRawSqlEndpoint(): void

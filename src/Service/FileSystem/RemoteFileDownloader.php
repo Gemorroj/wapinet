@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\FileSystem;
 
 use App\Entity\File\FileUrl;
+use App\Service\FileManager;
 use App\Service\Network\OutboundUrlBlockedException;
 use App\Service\Network\SafeHttpFetcher;
 use Riverline\MultiPartParser\StreamedPart;
@@ -80,7 +81,18 @@ final readonly class RemoteFileDownloader
                     throw new RemoteFileException('Файл по ссылке слишком большой.');
                 }
 
-                \fwrite($handle, $content);
+                $offset = 0;
+                $length = \strlen($content);
+
+                while ($offset < $length) {
+                    $written = \fwrite($handle, \substr($content, $offset));
+
+                    if (false === $written || 0 === $written) {
+                        throw new RemoteFileException('Не удалось сохранить файл по ссылке.');
+                    }
+
+                    $offset += $written;
+                }
             }
 
             $success = true;
@@ -130,17 +142,21 @@ final readonly class RemoteFileDownloader
         if (null !== $contentDisposition) {
             $name = StreamedPart::getHeaderOption($contentDisposition, 'filename');
 
-            if (null !== $name && '' !== $name) {
-                return $name;
+            if (null !== $name) {
+                $name = FileManager::sanitizeFileName($name);
+
+                if ('' !== $name) {
+                    return $name;
+                }
             }
         }
 
         $path = $uri->getPath();
 
         if ('' !== $path && '/' !== $path) {
-            $name = \basename(\rawurldecode($path));
+            $name = FileManager::sanitizeFileName(\rawurldecode($path));
 
-            if ('' !== $name && '.' !== $name && '..' !== $name) {
+            if ('' !== $name) {
                 return $name;
             }
         }

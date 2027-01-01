@@ -14,6 +14,15 @@ class TestHost {
     readonly downloads: ArchiveEntryView[] = [];
 }
 
+@Component({
+    imports: [ArchiveList, TuiRoot],
+    template: `<tui-root><app-archive-list [entries]="entries" [showDelete]="true" (deleteEntry)="deleted.push($event)" /></tui-root>`,
+})
+class DeleteHost {
+    readonly entries: ArchiveEntryView[] = [{ path: 'file.txt', size: 10, isDirectory: false, isEncrypted: false }];
+    readonly deleted: ArchiveEntryView[] = [];
+}
+
 describe('ArchiveList', () => {
     let isMobile = false;
 
@@ -54,6 +63,33 @@ describe('ArchiveList', () => {
         buttons[0].click();
         expect(downloads).toHaveLength(1);
         expect(downloads[0].path).toBe('docs/guide.pdf');
+    });
+
+    it('puts row deletion into the action menu', async () => {
+        const fixture = TestBed.createComponent(DeleteHost);
+
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const trigger = fixture.nativeElement.querySelector('app-action-menu > button') as HTMLButtonElement;
+
+        expect(trigger.getAttribute('aria-label')).toBe('Действия');
+
+        trigger.click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const option = [...document.querySelectorAll('button[tuiOption]')].find((item) => item.textContent?.includes('Удалить')) as
+            HTMLButtonElement | undefined;
+
+        expect(option).toBeDefined();
+        option?.click();
+        fixture.detectChanges();
+
+        expect(fixture.componentInstance.deleted).toHaveLength(1);
+        fixture.destroy();
     });
 
     it('can hide downloads and shows an empty state', () => {

@@ -34,7 +34,7 @@
         @for (user of items(); track user.id) {
             <div tuiCell class="app-list__row">
                 <div tuiTitle>
-                    <span class="admin-users__name">
+                    <a class="admin-users__name" [routerLink]="['/user/profile', user.username]" target="_blank" rel="noopener">
                         {{ user.username }}
                         @if (user.admin) {
                             <span tuiBadge appearance="info">Админ</span>
@@ -42,7 +42,7 @@
                         @if (!user.enabled) {
                             <span tuiBadge appearance="warning">Отключён</span>
                         }
-                    </span>
+                    </a>
                     <div tuiSubtitle>{{ user.email }}</div>
                 </div>
 
@@ -69,35 +69,7 @@
                             <span class="app-row-actions__label">Профиль</span>
                         </a>
 
-                        <span class="app-action-group">
-                            @if (pendingDelete() === user.id) {
-                                <button tuiButton type="button" size="s" appearance="primary-destructive" (click)="remove(user.id)">Удалить</button>
-                                <button tuiButton type="button" size="s" appearance="flat" (click)="pendingDelete.set(null)">Отмена</button>
-                            } @else {
-                                <a
-                                    tuiButton
-                                    size="s"
-                                    appearance="flat"
-                                    [routerLink]="['/admin/users', user.id, 'edit']"
-                                    [queryParams]="{ returnUrl: router.url }"
-                                    aria-label="Изменить"
-                                    tuiHint="Изменить"
-                                >
-                                    <tui-icon icon="@tui.pencil" />
-                                </a>
-                                <button
-                                    tuiButton
-                                    type="button"
-                                    size="s"
-                                    appearance="flat-destructive"
-                                    aria-label="Удалить"
-                                    tuiHint="Удалить"
-                                    (click)="pendingDelete.set(user.id)"
-                                >
-                                    <tui-icon icon="@tui.trash" />
-                                </button>
-                            }
-                        </span>
+                        <app-action-menu label="Действия с пользователем" [items]="rowActions(user)" (action)="onRowAction(user, $event)" />
                     </div>
                 </div>
             </div>
@@ -116,4 +88,13 @@
     </div>
 
     <app-pagination [total]="total()" [perPage]="perPage()" [page]="page()" (pageChange)="goToPage($event)" />
+
+    <app-confirm-dialog
+        [open]="null !== pendingDelete()"
+        (openChange)="onDeleteOpenChange($event)"
+        label="Удалить пользователя?"
+        message="Пользователь будет удалён."
+        [busy]="deleting()"
+        (confirmed)="confirmPendingDelete()"
+    />
 </section>

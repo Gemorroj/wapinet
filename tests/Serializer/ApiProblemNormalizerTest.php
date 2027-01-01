@@ -9,6 +9,7 @@ use App\Serializer\ApiProblemNormalizer;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\ErrorHandler\Exception\FlattenException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\Serializer\Normalizer\ProblemNormalizer;
 
@@ -37,6 +38,22 @@ final class ApiProblemNormalizerTest extends TestCase
         $data = $this->normalize($exception);
 
         self::assertSame('Слишком много запросов. Повторите через 30 с.', $data['detail']);
+    }
+
+    public function testKeepsRussianNotFoundMessageFromMapEntity(): void
+    {
+        $exception = new NotFoundHttpException('Файл не найден.');
+        $data = $this->normalize($exception);
+
+        self::assertSame('Файл не найден.', $data['detail']);
+    }
+
+    public function testDoesNotExposeTechnicalNotFoundMessage(): void
+    {
+        $exception = new NotFoundHttpException('No route found for "GET /secret"');
+        $data = $this->normalize($exception);
+
+        self::assertSame('Not Found', $data['detail']);
     }
 
     /**

@@ -6,6 +6,9 @@ After=network.target
 Type=simple
 User=frankenphp
 Group=frankenphp
+WorkingDirectory=/var/www/wapinet
+Environment=APP_ENV=prod
+Environment=APP_DEBUG=0
 ExecStart=/usr/bin/php-zts /var/www/wapinet/bin/console messenger:consume scheduler_default --limit=1000 --memory-limit=128M --time-limit=1500000
 Restart=always
 RestartSec=5

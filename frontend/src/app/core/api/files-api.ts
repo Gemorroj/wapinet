@@ -49,7 +49,7 @@ export class FilesApi {
         if (password) {
             return firstValueFrom(
                 this.http.get<FileResponse>(`${this.apiUrl}/files/${id}`, {
-                    headers: { 'X-File-Password': password },
+                    headers: this.passwordHeader('X-File-Password', password),
                 }),
             );
         }
@@ -88,7 +88,7 @@ export class FilesApi {
         return firstValueFrom(
             this.http.get(`${this.apiUrl}/files/${id}/download`, {
                 responseType: 'blob',
-                headers: password ? { 'X-File-Password': password } : {},
+                headers: this.passwordHeader('X-File-Password', password),
             }),
         );
     }
@@ -96,7 +96,7 @@ export class FilesApi {
     archive(id: number, password?: string): Promise<ArchiveListResponse> {
         return firstValueFrom(
             this.http.get<ArchiveListResponse>(`${this.apiUrl}/files/${id}/archive`, {
-                headers: password ? { 'X-Archive-Password': password } : {},
+                headers: this.passwordHeader('X-Archive-Password', password),
             }),
         );
     }
@@ -106,9 +106,13 @@ export class FilesApi {
             this.http.get(`${this.apiUrl}/files/${id}/archive/entry`, {
                 params: { path },
                 responseType: 'blob',
-                headers: password ? { 'X-Archive-Password': password } : {},
+                headers: this.passwordHeader('X-Archive-Password', password),
             }),
         );
+    }
+
+    private passwordHeader(name: 'X-File-Password' | 'X-Archive-Password', password?: string): Record<string, string> {
+        return password ? { [name]: encodeURIComponent(password) } : {};
     }
 
     private formData(input: FileUpload | FileChanges): FormData {

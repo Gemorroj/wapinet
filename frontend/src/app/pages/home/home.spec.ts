@@ -47,7 +47,8 @@ describe('Home', () => {
         expect(text).toContain('Политика');
         expect(text).toContain('12');
         expect(text).toContain('34');
-        expect(text).toContain('7538');
+        expect(text).toContain('7,5K');
+        expect(text).toContain('24K');
         expect(fixture.nativeElement.querySelectorAll('a').length).toBeGreaterThanOrEqual(19);
     });
 });

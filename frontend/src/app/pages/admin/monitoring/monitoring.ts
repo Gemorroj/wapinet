@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { TuiBadge } from '@taiga-ui/kit/components/badge';
-import { TuiButton, TuiLoader, TuiNotificationDirective, TuiTitle } from '@taiga-ui/core';
+import { TuiButton, TuiDialog, TuiInput, TuiLoader, TuiNotificationDirective, TuiTextfield, TuiTitle } from '@taiga-ui/core';
 
 import {
     MonitoringFailedMessage,
@@ -18,6 +19,8 @@ import { describeError } from '../../../core/api/problem-details';
 import { formatBytes } from '../../../core/format/format-bytes';
 import { formatDuration } from '../../../core/format/format-duration';
 import { Breadcrumb, Breadcrumbs } from '../../../shared/breadcrumbs/breadcrumbs';
+import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
+import { FormatNumberPipe } from '../../../shared/format-number/format-number.pipe';
 
 interface Loadable<T> {
     readonly loading: boolean;
@@ -65,7 +68,20 @@ function toLoadable<T>(result: PromiseSettledResult<T>): Loadable<T> {
 }
 
 @Component({
-    imports: [Breadcrumbs, TuiBadge, TuiButton, TuiLoader, TuiNotificationDirective, TuiTitle],
+    imports: [
+        Breadcrumbs,
+        ConfirmDialog,
+        FormatNumberPipe,
+        FormsModule,
+        TuiBadge,
+        TuiButton,
+        TuiDialog,
+        TuiInput,
+        TuiLoader,
+        TuiNotificationDirective,
+        TuiTextfield,
+        TuiTitle,
+    ],
     selector: 'app-admin-monitoring',
     styleUrl: './monitoring.css',
     templateUrl: './monitoring.html',
@@ -83,6 +99,8 @@ export class AdminMonitoring implements OnInit {
     protected readonly actionError = signal<string | null>(null);
     protected readonly failedMessages = signal<MonitoringFailedMessage[] | null>(null);
     protected readonly failedLoading = signal(false);
+    protected readonly testMailRecipient = signal('');
+    protected readonly testMailError = signal<string | null>(null);
     protected readonly serviceLabels: Record<string, string> = {
         'frankenphp.service': 'FrankenPHP',
         'mysql.service': 'MySQL',
@@ -135,7 +153,9 @@ export class AdminMonitoring implements OnInit {
         }
 
         for (const service of state.services.data?.services ?? []) {
-            if (service.found && !service.started) {
+            if (!service.found) {
+                problems.push(`Сервис ${this.serviceLabel(service.name)}: не найден.`);
+            } else if (!service.started) {
                 problems.push(`Сервис ${this.serviceLabel(service.name)}: ${service.state ?? 'не запущен'}.`);
             }
         }
@@ -205,22 +225,30 @@ export class AdminMonitoring implements OnInit {
     }
 
     protected servicesStatus(loadable: Loadable<MonitoringServicesResponse>): BadgeStatus | null {
-        const status = this.cardStatus(loadable);
-
-        if (null !== status || loadable.loading) {
-            return status;
+        if (loadable.loading) {
+            return null;
         }
 
-        const failed = (loadable.data?.services ?? []).filter((service) => !service.found || !service.started).length;
+        if (loadable.error) {
+            return { appearance: 'negative', label: 'Ошибка' };
+        }
+
+        if (null === loadable.data) {
+            return { appearance: 'warning', label: 'Неизвестно' };
+        }
+
+        const failed = loadable.data.services.filter((service) => !service.found || !service.started).length;
 
         return failed > 0 ? { appearance: 'warning', label: `Проблем: ${failed}` } : { appearance: 'positive', label: 'OK' };
     }
 
     protected messengerStatus(loadable: Loadable<MonitoringMessengerResponse>): BadgeStatus | null {
-        const status = this.cardStatus(loadable);
+        if (loadable.loading) {
+            return null;
+        }
 
-        if (null !== status || loadable.loading) {
-            return status;
+        if (loadable.error) {
+            return { appearance: 'negative', label: 'Ошибка' };
         }
 
         const failed = loadable.data?.failed ?? null;
@@ -233,10 +261,12 @@ export class AdminMonitoring implements OnInit {
     }
 
     protected mailerStatus(loadable: Loadable<MonitoringMailerResponse>): BadgeStatus | null {
-        const status = this.cardStatus(loadable);
+        if (loadable.loading) {
+            return null;
+        }
 
-        if (null !== status || loadable.loading) {
-            return status;
+        if (loadable.error) {
+            return { appearance: 'negative', label: 'Ошибка' };
         }
 
         const data = loadable.data;
@@ -267,29 +297,71 @@ export class AdminMonitoring implements OnInit {
         }
     }
 
-    protected confirmAction(action: ActionKey): void {
+    protected confirmAction(action: 'retry-failed'): void {
         this.pendingAction.set(action);
     }
 
-    protected async runAction(action: ActionKey): Promise<void> {
+    protected onActionOpenChange(action: 'retry-failed', open: boolean): void {
+        if (!open && this.pendingAction() === action) {
+            this.pendingAction.set(null);
+        }
+    }
+
+    protected async runAction(action: 'retry-failed'): Promise<void> {
         this.pendingAction.set(null);
         this.runningAction.set(action);
         this.actionError.set(null);
         this.actionNotice.set(null);
 
         try {
-            if ('retry-failed' === action) {
-                const result = await this.monitoringApi.retryFailedMessages();
-                const failed = result.failed > 0 ? `, ошибок: ${result.failed}` : '';
-                this.actionNotice.set(`Повторно отправлено: ${result.retried}${failed}.`);
-                this.failedMessages.set(null);
-                await this.load();
-            } else {
-                const result = await this.monitoringApi.sendTestMail();
-                this.actionNotice.set(`Письмо отправлено на ${result.email}.`);
-            }
+            const result = await this.monitoringApi.retryFailedMessages();
+            const failed = result.failed > 0 ? `, ошибок: ${result.failed}` : '';
+            this.actionNotice.set(`Повторно отправлено: ${result.retried}${failed}.`);
+            this.failedMessages.set(null);
+            await this.load();
         } catch (error) {
             this.actionError.set(describeError(error));
+        } finally {
+            this.runningAction.set(null);
+        }
+    }
+
+    protected openTestMail(): void {
+        this.testMailError.set(null);
+        this.pendingAction.set('test-mail');
+    }
+
+    protected onTestMailOpenChange(open: boolean): void {
+        if (!open && 'test-mail' === this.pendingAction()) {
+            this.pendingAction.set(null);
+            this.testMailError.set(null);
+        }
+    }
+
+    protected async sendTestMail(): Promise<void> {
+        const email = this.testMailRecipient().trim();
+
+        if ('' === email) {
+            this.testMailError.set('Укажите email получателя.');
+            return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            this.testMailError.set('Укажите корректный email получателя.');
+            return;
+        }
+
+        this.runningAction.set('test-mail');
+        this.testMailError.set(null);
+        this.actionError.set(null);
+        this.actionNotice.set(null);
+
+        try {
+            const result = await this.monitoringApi.sendTestMail(email);
+            this.pendingAction.set(null);
+            this.actionNotice.set(`Письмо отправлено на ${result.email}.`);
+        } catch (error) {
+            this.testMailError.set(describeError(error));
         } finally {
             this.runningAction.set(null);
         }

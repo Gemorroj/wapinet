@@ -1,0 +1,1 @@
+function e(i,u,s,n){let r=Math.abs(i)%100,t=r%10;return r>=11&&r<=14?n:t===1?u:t>=2&&t<=4?s:n}export{e as t};

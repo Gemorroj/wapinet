@@ -7,7 +7,6 @@ namespace App\Controller\Api\Admin;
 use App\Dto\Api\News\AdminNewsRequest;
 use App\Dto\Api\News\NewsResponse;
 use App\Entity\News;
-use App\Entity\User;
 use App\Service\Api\News\NewsPresenter;
 use App\Service\Api\News\NewsService;
 use Nelmio\ApiDocBundle\Attribute\Model;
@@ -18,7 +17,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/api/admin/news', name: 'api_admin_news_')]
@@ -42,12 +40,10 @@ final class NewsController extends AbstractController
     public function create(
         #[MapRequestPayload]
         AdminNewsRequest $payload,
-        #[CurrentUser]
-        User $user,
         NewsService $newsService,
         NewsPresenter $presenter,
     ): JsonResponse {
-        $news = $newsService->create($payload, $user);
+        $news = $newsService->create($payload);
 
         return $this->json($presenter->news($news), Response::HTTP_CREATED);
     }

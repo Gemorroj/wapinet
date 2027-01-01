@@ -11,16 +11,20 @@ import { ArchiverApi, ArchiveSource } from '../../core/api/archiver-api';
 import { saveBlob } from '../../core/browser/download';
 import { formatBytes } from '../../core/format/format-bytes';
 import { describeError } from '../../core/api/problem-details';
+import { ActionMenu, ActionMenuItem } from '../../shared/action-menu/action-menu';
 import { ArchiveEntryView, ArchiveList } from '../../shared/archive-list/archive-list';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
+import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { FileSource } from '../../shared/file-source/file-source';
 
 type Mode = 'menu' | 'create' | 'extract' | 'edit';
 
 @Component({
     imports: [
+        ActionMenu,
         ArchiveList,
         Breadcrumbs,
+        ConfirmDialog,
         FileSource,
         FormsModule,
         RouterLink,
@@ -53,6 +57,7 @@ export class Archiver implements OnInit {
     protected readonly pendingDelete = signal<string | null>(null);
     protected readonly confirmingArchive = signal(false);
     protected readonly deleting = signal(false);
+    protected readonly archiveActions: readonly ActionMenuItem[] = [{ id: 'delete', label: 'Удалить архив', destructive: true }];
     protected readonly sourceFiles = signal<File[]>([]);
     protected readonly sourceUrl = signal('');
     protected readonly entries = computed<ArchiveEntryView[]>(() =>
@@ -63,6 +68,11 @@ export class Archiver implements OnInit {
             isEncrypted: item.isEncrypted,
         })),
     );
+    protected readonly deleteEntryMessage = computed(() => {
+        const path = this.pendingDelete();
+
+        return null === path ? '' : `Файл «${path}» будет удалён из архива.`;
+    });
     protected readonly breadcrumbs = computed<Breadcrumb[]>(() => {
         const items: Breadcrumb[] = [
             { label: 'Главная', link: '/' },
@@ -153,11 +163,31 @@ export class Archiver implements OnInit {
 
         try {
             this.archive.set(await this.archiverApi.remove(archive.archive, path));
-            this.pendingDelete.set(null);
         } catch (error) {
             this.fail(error);
         } finally {
             this.busyPath.set(null);
+            this.pendingDelete.set(null);
+        }
+    }
+
+    protected onArchiveAction(action: string): void {
+        if ('delete' === action) {
+            this.confirmingArchive.set(true);
+        }
+    }
+
+    protected onDeleteOpenChange(open: boolean): void {
+        if (!open) {
+            this.pendingDelete.set(null);
+        }
+    }
+
+    protected async confirmPendingDelete(): Promise<void> {
+        const path = this.pendingDelete();
+
+        if (null !== path) {
+            await this.confirmDelete(path);
         }
     }
 
@@ -200,7 +230,7 @@ export class Archiver implements OnInit {
     }
 
     protected askDelete(path: string): void {
-        this.pendingDelete.set(path === this.pendingDelete() ? null : path);
+        this.pendingDelete.set(path);
     }
 
     protected size(bytes: number): string {
@@ -263,10 +293,15 @@ export class Archiver implements OnInit {
             return null;
         }
 
-        if ('extract' === this.mode() && (1 !== files.length || '' !== url)) {
-            this.error.set('Для распаковки выберите один архив.');
+        if ('extract' === this.mode()) {
+            const hasFile = 1 === files.length && '' === url;
+            const hasUrl = 0 === files.length && '' !== url;
 
-            return null;
+            if (!hasFile && !hasUrl) {
+                this.error.set('Для распаковки выберите один архив.');
+
+                return null;
+            }
         }
 
         return { files, url: '' === url ? null : url };

@@ -11,6 +11,7 @@ final readonly class RegisterRequest
     public function __construct(
         #[Assert\NotBlank]
         #[Assert\Length(min: 3, max: 180)]
+        #[Assert\Regex(pattern: '/^[\p{L}\p{N}][\p{L}\p{N}_.-]*$/u', message: 'Username может содержать буквы, цифры, точку, дефис и подчёркивание.')]
         public string $username = '',
         #[Assert\NotBlank]
         #[Assert\Email]

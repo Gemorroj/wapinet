@@ -3,6 +3,8 @@
 
 export interface UserCounters {
     files: number;
+    forumPosts: number;
+    forumTopics: number;
     friends: number;
     gists: number;
 }

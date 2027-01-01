@@ -4,7 +4,7 @@ namespace App\Service\FileContent\Android;
 
 use ApkParser\Parser;
 
-final class Apk
+class Apk
 {
     private Parser $apk;
 

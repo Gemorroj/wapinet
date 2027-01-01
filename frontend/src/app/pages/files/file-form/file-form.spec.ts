@@ -89,6 +89,20 @@ describe('FileForm', () => {
         }).compileComponents();
     });
 
+    it('hides the form for an invalid edit id', async () => {
+        route.snapshot.paramMap = convertToParamMap({ id: 'abc' });
+
+        const fixture = TestBed.createComponent(FileForm);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelector('form')).toBeNull();
+        expect(fixture.nativeElement.textContent).toContain('Файл не найден.');
+        expect(show).not.toHaveBeenCalled();
+        fixture.destroy();
+    });
+
     it('renders the upload form', async () => {
         const fixture = TestBed.createComponent(FileForm);
 

@@ -6,6 +6,7 @@ use App\Dto\Api\ArchiveEntryResponse;
 use App\Entity\File;
 use App\Exception\PublicHttpException;
 use App\Service\Archiver\Archive7z;
+use App\Service\Archiver\ArchiveEntryType;
 use App\Service\FileSystem\ArchivePath;
 use Archive7z\Model\Entry;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -75,6 +76,16 @@ final readonly class FileArchive
 
             if (null === $entry || $entry->isDirectory()) {
                 throw new PublicHttpException(404, 'Файл в архиве не найден.');
+            }
+
+            $type = ArchiveEntryType::fromEntry($entry);
+
+            if (ArchiveEntryType::Link === $type) {
+                throw new PublicHttpException(422, 'Архив содержит ссылки.');
+            }
+
+            if (ArchiveEntryType::Special === $type) {
+                throw new PublicHttpException(422, 'Архив содержит специальные файлы.');
             }
 
             if ((int) $entry->getSize() > self::MAX_ENTRY_SIZE) {

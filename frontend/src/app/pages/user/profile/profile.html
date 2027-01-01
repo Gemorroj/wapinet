@@ -16,7 +16,18 @@
 
         <section tuiCardLarge="compact" appearance="floating" class="profile__card">
             <header class="profile__head">
-                <app-user-avatar [avatarUrl]="item.avatarUrl" [alt]="item.username" [isOnline]="item.isOnline" size="xl" />
+                <div class="profile__avatar">
+                    <app-user-avatar [avatarUrl]="item.avatarUrl" [alt]="item.username" [isOnline]="item.isOnline" size="xl" />
+                    <a
+                        class="profile__avatar-source"
+                        href="https://gravatar.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Аватар загружается из Gravatar"
+                    >
+                        Аватар: Gravatar
+                    </a>
+                </div>
 
                 <div class="profile__identity">
                     <h1 class="app-title">{{ item.username }}</h1>
@@ -38,6 +49,9 @@
                                 <img class="profile__flag" [src]="flagUrl(item.country)" [alt]="item.countryName ?? ''" [title]="item.countryName ?? ''" />
                                 {{ item.countryName }}
                             </span>
+                        }
+                        @if (item.email) {
+                            <span class="profile__email">{{ item.email }}</span>
                         }
                         <span>На сайте с {{ item.createdAt | date: 'dd.MM.yyyy' }}</span>
                     </div>
@@ -87,21 +101,28 @@
                 <tui-icon icon="@tui.folder" class="profile__icon" />
                 <div tuiTitle>
                     Файлы
-                    <div tuiSubtitle>Файлов: {{ item.counters.files }}</div>
+                    <div tuiSubtitle>Файлов: {{ item.counters.files | formatNumber }}</div>
                 </div>
             </a>
-            <a tuiCell [routerLink]="['/gist/users', item.username]">
+            <a tuiCell [routerLink]="['/gist']" [queryParams]="{ user: item.username }">
                 <tui-icon icon="@tui.notebook-pen" class="profile__icon" />
                 <div tuiTitle>
                     Блоги
-                    <div tuiSubtitle>Записей: {{ item.counters.gists }}</div>
+                    <div tuiSubtitle>Записей: {{ item.counters.gists | formatNumber }}</div>
+                </div>
+            </a>
+            <a tuiCell [routerLink]="['/forum']" [queryParams]="{ user: item.username }">
+                <tui-icon icon="@tui.messages-square" class="profile__icon" />
+                <div tuiTitle>
+                    Форум
+                    <div tuiSubtitle>Тем: {{ item.counters.forumTopics | formatNumber }} · Сообщений: {{ item.counters.forumPosts | formatNumber }}</div>
                 </div>
             </a>
             <a tuiCell [routerLink]="['/user/friends/list', item.username]">
                 <tui-icon icon="@tui.users" class="profile__icon" />
                 <div tuiTitle>
                     Друзья
-                    <div tuiSubtitle>Друзей: {{ item.counters.friends }}</div>
+                    <div tuiSubtitle>Друзей: {{ item.counters.friends | formatNumber }}</div>
                 </div>
             </a>
         </div>

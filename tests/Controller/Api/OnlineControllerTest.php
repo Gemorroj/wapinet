@@ -137,6 +137,22 @@ final class OnlineControllerTest extends WebTestCaseWapinet
         static::assertSame('/files/42', $connection->fetchOne('SELECT path FROM online WHERE browser = ?', [$browser]));
     }
 
+    public function testVisitBeaconTruncatesLongUserAgent(): void
+    {
+        $client = static::createClient();
+        $browser = \str_repeat('a', 700);
+        $expected = \substr($browser, 0, 500);
+        $this->browsers[] = $expected;
+
+        $client->jsonRequest('POST', '/api/online/visit', ['path' => '/files'], ['HTTP_USER_AGENT' => $browser]);
+
+        static::assertResponseStatusCodeSame(204);
+
+        $connection = static::getContainer()->get(Connection::class);
+
+        static::assertSame($expected, $connection->fetchOne('SELECT browser FROM online WHERE browser = ?', [$expected]));
+    }
+
     public function testRestRequestsKeepReportedPage(): void
     {
         $client = static::createClient();

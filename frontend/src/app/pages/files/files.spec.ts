@@ -155,7 +155,25 @@ describe('Files', () => {
         expect(row.querySelector('button[aria-label="Скачать"]')).toBeNull();
         expect(row.querySelector('button[aria-label="Опубликовать"]')).toBeNull();
         expect(row.querySelector('button[aria-label="Удалить"]')).toBeNull();
-        expect(row.querySelector('.app-action-group')).toBeNull();
+        expect(row.querySelector('app-action-menu')).toBeNull();
+
+        fixture.destroy();
+    });
+
+    it('links the file author to their profile', async () => {
+        list.mockResolvedValueOnce({
+            items: [{ ...item, user: { id: 1, username: 'alice' } }],
+            total: 1,
+            page: 1,
+            perPage: 20,
+        });
+
+        const fixture = TestBed.createComponent(Files);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelector('.app-list__row a[href="/user/profile/alice"]')).not.toBeNull();
 
         fixture.destroy();
     });

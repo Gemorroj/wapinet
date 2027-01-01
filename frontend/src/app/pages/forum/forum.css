@@ -1,0 +1,52 @@
+:host {
+    display: contents;
+}
+
+.forum__toolbar {
+    position: sticky;
+    inset-block-start: 3.5rem;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    padding-block: 0.5rem;
+    margin-block: -0.5rem;
+    background: var(--app-canvas);
+}
+
+.forum__search {
+    flex: 1;
+    min-width: 10rem;
+}
+
+.forum__snippet {
+    display: block;
+    overflow: hidden;
+    max-block-size: calc(3 * 1.5em);
+    font-size: var(--app-font-size-xs);
+    line-height: 1.5;
+    color: var(--tui-text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.forum__match {
+    padding: 0 0.125em;
+    border-radius: 2px;
+    background: var(--xbbcode-code-highlight-background);
+    color: inherit;
+}
+
+@media (max-width: 50rem) {
+    .forum__toolbar {
+        flex-wrap: wrap;
+    }
+
+    .forum__search {
+        min-width: 8rem;
+    }
+
+    .forum__toolbar-label {
+        display: none;
+    }
+}

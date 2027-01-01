@@ -114,6 +114,24 @@ final class MonitoringControllerTest extends WebTestCaseWapinet
         static::assertIsArray($data['capabilities']);
     }
 
+    public function testAdminCanSendTestMailToRequestedEmail(): void
+    {
+        $client = $this->adminClient();
+        $headers = ['HTTP_AUTHORIZATION' => 'Bearer '.$this->token];
+
+        $client->jsonRequest('POST', '/api/admin/monitoring/mailer/test', ['email' => 'recipient@example.com'], $headers);
+
+        static::assertResponseIsSuccessful();
+        static::assertSame('recipient@example.com', $this->json($client)['email']);
+
+        $client->jsonRequest('POST', '/api/admin/monitoring/mailer/test', ['email' => 'not-an-email'], $headers);
+        static::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        static::assertStringStartsWith(
+            'application/problem+json',
+            (string) $client->getResponse()->headers->get('Content-Type'),
+        );
+    }
+
     public function testAdminCanReadServicesMonitoring(): void
     {
         $data = $this->requestAdminJson('/api/admin/monitoring/services');

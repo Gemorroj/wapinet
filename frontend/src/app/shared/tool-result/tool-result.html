@@ -7,7 +7,7 @@
                 <tui-icon [icon]="copied() ? '@tui.check' : '@tui.copy'" />
                 {{ copied() ? 'Скопировано' : 'Копировать' }}
             </button>
-            <button tuiButton type="button" size="s" appearance="flat" [disabled]="!text()" (click)="download()">
+            <button tuiButton type="button" size="s" [disabled]="!text()" (click)="download()">
                 <tui-icon icon="@tui.download" />
                 Скачать
             </button>

@@ -1,0 +1,36 @@
+:host {
+    display: contents;
+}
+
+.notifications__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.notifications__icon {
+    flex: 0 0 auto;
+    font-size: 1rem;
+    color: var(--tui-text-secondary);
+}
+
+.notifications__subject {
+    cursor: pointer;
+}
+
+button.notifications__subject {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+.notifications__meta {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}

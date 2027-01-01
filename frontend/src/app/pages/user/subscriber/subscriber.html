@@ -13,24 +13,19 @@
 
     @if (loading()) {
         <tui-loader [loading]="true" />
+    } @else if (loaded()) {
+        <form tuiCardLarge="compact" appearance="floating" class="subscriber__form" (ngSubmit)="submit()">
+            <h1 class="app-form-title">Подписки</h1>
+
+            <label class="subscriber__check">
+                <input tuiCheckbox type="checkbox" name="emailNews" [ngModel]="emailNews()" (ngModelChange)="emailNews.set($event)" />
+                Присылать E-mail о новостях сайта
+            </label>
+
+            <div class="app-form-actions">
+                <a tuiButton size="s" appearance="flat" routerLink="/user/profile">Отмена</a>
+                <button tuiButton type="submit" size="s" [disabled]="saving()">Сохранить</button>
+            </div>
+        </form>
     }
-
-    <form tuiCardLarge="compact" appearance="floating" class="subscriber__form" (ngSubmit)="submit()">
-        <h1 class="app-form-title">Подписки</h1>
-
-        <label class="subscriber__check">
-            <input tuiCheckbox type="checkbox" name="emailNews" [ngModel]="emailNews()" (ngModelChange)="emailNews.set($event)" />
-            Присылать E-mail о новостях сайта
-        </label>
-
-        <label class="subscriber__check">
-            <input tuiCheckbox type="checkbox" name="emailFriends" [ngModel]="emailFriends()" (ngModelChange)="emailFriends.set($event)" />
-            Присылать E-mail о действиях друзей
-        </label>
-
-        <div class="app-form-actions">
-            <a tuiButton size="s" appearance="flat" routerLink="/user/profile">Отмена</a>
-            <button tuiButton type="submit" size="s" [disabled]="saving()">Сохранить</button>
-        </div>
-    </form>
 </section>

@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideTaiga } from '@taiga-ui/core';
 
 import { AppConfigService } from '../../core/app-config';
+import { Select } from '../select/select';
 import { EMPTY_USER_PROFILE_FIELDS, UserProfileFields, UserProfileFieldsValue } from './user-profile-fields';
 
 describe('UserProfileFields', () => {
@@ -68,11 +70,13 @@ describe('UserProfileFields', () => {
         fixture.componentInstance.valueChange.subscribe(changes);
 
         const component = fixture.componentInstance as unknown as {
-            setSex(value: { value: 'm' | 'f' | ''; label: string }): void;
             patch(value: Partial<UserProfileFieldsValue>): void;
         };
+        const sexSelect = fixture.debugElement.queryAll(By.directive(Select))[0].componentInstance as unknown as {
+            select(option: { value: string; label: string }): void;
+        };
 
-        component.setSex({ value: 'f', label: 'Женский' });
+        sexSelect.select({ value: 'f', label: 'Женский' });
         component.patch({ country: 'BY', vk: 'id2' });
 
         expect(changes).toHaveBeenNthCalledWith(1, { ...EMPTY_USER_PROFILE_FIELDS, sex: 'f' });

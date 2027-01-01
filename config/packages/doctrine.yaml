@@ -9,8 +9,6 @@ doctrine:
 
         profiling_collect_backtrace: '%kernel.debug%'
 
-        mapping_types:
-            enum: string
         charset: utf8mb4
         default_table_options:
             charset: utf8mb4

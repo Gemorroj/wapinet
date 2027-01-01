@@ -1,0 +1,12 @@
+<tui-textfield tuiChevron [tuiTextfieldCleaner]="false">
+    <label tuiLabel>{{ label() }}</label>
+    <input
+        tuiSelect
+        [ngModelOptions]="{ standalone: true }"
+        [ngModel]="selected()"
+        (ngModelChange)="select($event)"
+        [disabled]="disabled()"
+        [attr.name]="name() ?? null"
+    />
+    <tui-data-list-wrapper *tuiDropdown [items]="options()" />
+</tui-textfield>

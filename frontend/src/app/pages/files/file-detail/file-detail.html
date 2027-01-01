@@ -152,45 +152,7 @@
                     }
 
                     @if (item.canEdit || (isAdmin() && item.hidden) || item.canDelete) {
-                        <span class="app-action-group">
-                            @if (pendingDelete()) {
-                                <button tuiButton size="s" appearance="primary-destructive" (click)="confirmDelete()" [disabled]="deleting()">Удалить</button>
-                                <button tuiButton size="s" appearance="flat" (click)="pendingDelete.set(false)">Отмена</button>
-                            } @else {
-                                @if (item.canEdit) {
-                                    <button tuiButton size="s" appearance="flat" (click)="edit()" aria-label="Редактировать" tuiHint="Редактировать">
-                                        <tui-icon icon="@tui.pencil" />
-                                    </button>
-                                }
-
-                                @if (isAdmin() && item.hidden) {
-                                    <button
-                                        tuiButton
-                                        size="s"
-                                        appearance="flat"
-                                        (click)="publish()"
-                                        [disabled]="publishing()"
-                                        aria-label="Открыть доступ"
-                                        tuiHint="Открыть доступ"
-                                    >
-                                        <tui-icon icon="@tui.eye" />
-                                    </button>
-                                }
-
-                                @if (item.canDelete) {
-                                    <button
-                                        tuiButton
-                                        size="s"
-                                        appearance="flat-destructive"
-                                        (click)="pendingDelete.set(true)"
-                                        aria-label="Удалить"
-                                        tuiHint="Удалить"
-                                    >
-                                        <tui-icon icon="@tui.trash" />
-                                    </button>
-                                }
-                            }
-                        </span>
+                        <app-action-menu label="Действия с файлом" [items]="fileActions()" (action)="onFileAction($event)" />
                     }
                 </div>
 
@@ -208,7 +170,7 @@
                     <dt>Автор</dt>
                     <dd class="file-detail__author">
                         @if (item.user) {
-                            <a [routerLink]="['/files']" [queryParams]="{ user: item.user.username }">
+                            <a [routerLink]="['/user/profile', item.user.username]">
                                 {{ item.user.username }}
                             </a>
                         } @else {
@@ -277,7 +239,7 @@
                         }
                     </dd>
                     <dt>Просмотры</dt>
-                    <dd>{{ item.countViews }}</dd>
+                    <dd>{{ item.countViews | formatNumber }}</dd>
                     @if (item.lastViewAt) {
                         <dt>Последний раз</dt>
                         <dd>{{ item.lastViewAt | relativeDate }}</dd>
@@ -325,7 +287,7 @@
                 <div class="app-section-head">
                     <h2 tuiTitle="m">Содержимое плейлиста</h2>
                     @if (item.content.playlist.length) {
-                        <span tuiBadge appearance="neutral">{{ item.content.playlist.length }}</span>
+                        <span tuiBadge appearance="neutral">{{ item.content.playlist.length | formatNumber }}</span>
                     }
                 </div>
 
@@ -353,7 +315,7 @@
                 <div class="app-section-head">
                     <h2 tuiTitle="m">Содержимое торрента</h2>
                     @if (item.content.torrent.length) {
-                        <span tuiBadge appearance="neutral">{{ item.content.torrent.length }}</span>
+                        <span tuiBadge appearance="neutral">{{ item.content.torrent.length | formatNumber }}</span>
                     }
                 </div>
 
@@ -379,7 +341,7 @@
                 <div class="app-section-head">
                     <h2 tuiTitle="m">Содержимое архива</h2>
                     @if (archiveEntries().length) {
-                        <span tuiBadge appearance="neutral">{{ archiveEntries().length }}</span>
+                        <span tuiBadge appearance="neutral">{{ archiveEntries().length | formatNumber }}</span>
                     }
                 </div>
 
@@ -413,6 +375,15 @@
 
         <app-vk-comments [xid]="'file-' + item.id" />
     }
+
+    <app-confirm-dialog
+        [open]="pendingDelete()"
+        (openChange)="pendingDelete.set($event)"
+        label="Удалить файл?"
+        message="Файл будет удалён."
+        [busy]="deleting()"
+        (confirmed)="confirmDelete()"
+    />
 
     @if (copyStatus(); as status) {
         <div class="file-detail__toast" [class.file-detail__toast_error]="status === 'error'" role="status" aria-live="polite">

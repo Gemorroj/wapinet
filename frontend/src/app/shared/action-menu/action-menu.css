@@ -1,0 +1,23 @@
+:host {
+    display: inline-flex;
+    flex: 0 0 auto;
+}
+
+.app-action-menu__trigger {
+    color: var(--tui-text-secondary);
+}
+
+.app-action-menu__trigger:hover,
+.app-action-menu__trigger:focus-visible,
+.app-action-menu__trigger:active,
+.app-action-menu__trigger_open {
+    color: var(--tui-text-primary);
+}
+
+[tuiOption].app-action-menu__destructive {
+    color: var(--tui-text-negative);
+}
+
+[tuiOption].app-action-menu__destructive:hover {
+    color: var(--tui-text-negative-hover);
+}

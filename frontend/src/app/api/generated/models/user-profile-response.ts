@@ -11,6 +11,7 @@ export interface UserProfileResponse {
     country?: string | null;
     countryName?: string | null;
     createdAt: string;
+    email?: string | null;
     id: number;
     info?: string | null;
     infoHtml?: string | null;

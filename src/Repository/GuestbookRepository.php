@@ -29,9 +29,21 @@ final class GuestbookRepository extends ServiceEntityRepository
         return $this->count([]);
     }
 
+    public function countFromId(int $id): int
+    {
+        return (int) $this->createQueryBuilder('g')
+            ->select('COUNT(g.id)')
+            ->where('g.id >= :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
     public function getListQuery(): Query
     {
         return $this->createQueryBuilder('g')
+            ->leftJoin('g.user', 'u')
+            ->addSelect('u')
             ->orderBy('g.id', \SortDirection::Descending)
             ->getQuery();
     }

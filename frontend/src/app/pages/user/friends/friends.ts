@@ -1,6 +1,6 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { combineLatest } from 'rxjs';
 import { TuiLoader, TuiNotificationDirective } from '@taiga-ui/core';
 
@@ -13,7 +13,7 @@ import { UserList } from '../user-list/user-list';
 import { readPage } from '../../../core/router/page-query';
 
 @Component({
-    imports: [Pagination, Breadcrumbs, TuiLoader, TuiNotificationDirective, UserList],
+    imports: [Pagination, Breadcrumbs, RouterLink, TuiLoader, TuiNotificationDirective, UserList],
     selector: 'app-user-friends',
     templateUrl: './friends.html',
 })
@@ -30,6 +30,7 @@ export class UserFriends implements OnInit {
     protected readonly perPage = signal(10);
     protected readonly loading = signal(false);
     protected readonly error = signal<string | null>(null);
+    private loadSequence = 0;
     protected readonly breadcrumbs = computed<Breadcrumb[]>(() => [
         { label: 'Главная', link: '/' },
         { label: 'Пользователи', link: '/user/users' },
@@ -52,7 +53,12 @@ export class UserFriends implements OnInit {
     }
 
     private async load(): Promise<void> {
+        const sequence = ++this.loadSequence;
+
         if ('' === this.username()) {
+            this.items.set([]);
+            this.total.set(0);
+            this.loading.set(false);
             return;
         }
 
@@ -62,14 +68,26 @@ export class UserFriends implements OnInit {
         try {
             const data = await this.usersApi.friends(this.username(), this.page());
 
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
             this.items.set(data.items);
             this.total.set(data.total);
             this.perPage.set(data.perPage);
             this.page.set(data.page);
         } catch (error) {
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
+            this.items.set([]);
+            this.total.set(0);
             this.error.set(describeError(error));
         } finally {
-            this.loading.set(false);
+            if (sequence === this.loadSequence) {
+                this.loading.set(false);
+            }
         }
     }
 }

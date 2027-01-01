@@ -1,0 +1,66 @@
+<section class="forum-subscriptions app-page">
+    <app-breadcrumbs [items]="breadcrumbs" />
+
+    @if (error()) {
+        <div tuiNotification appearance="negative">{{ error() }}</div>
+    }
+
+    <h1 class="app-title">Избранное</h1>
+
+    @if (loading()) {
+        <tui-loader [loading]="true" />
+    }
+
+    <div class="app-list">
+        @for (topic of items(); track topic.id) {
+            <div tuiCell class="app-list__row">
+                <div tuiTitle>
+                    <a class="forum-subscriptions__subject" [routerLink]="['/forum/topic', topic.id]">
+                        @if (topic.sticky) {
+                            <tui-icon class="forum-subscriptions__icon" icon="@tui.pin" tuiHint="Закреплена" aria-label="Закреплена" />
+                        }
+                        @if (topic.closed) {
+                            <tui-icon class="forum-subscriptions__icon" icon="@tui.lock" tuiHint="Закрыта" aria-label="Закрыта" />
+                        }
+                        {{ topic.subject }}
+                    </a>
+                    <div tuiSubtitle>
+                        {{ topic.forumName }} ·
+                        @if (topic.user; as user) {
+                            <a [routerLink]="['/user/profile', user.username]">{{ user.username }}</a>
+                        } @else {
+                            Аноним
+                        }
+                        · последнее сообщение
+                        @if (topic.lastPostId) {
+                            <a [routerLink]="['/forum/topic', topic.id]" [queryParams]="{ post: topic.lastPostId }" title="Ссылка на последнее сообщение">{{
+                                topic.lastPostAt | relativeDate
+                            }}</a>
+                        } @else {
+                            {{ topic.lastPostAt | relativeDate }}
+                        }
+                    </div>
+                </div>
+                <div tuiAccessories class="app-row-actions">
+                    @if (topic.hasNew) {
+                        <span tuiBadge size="s" appearance="info">новое</span>
+                    }
+                    <span
+                        class="app-row-meta forum-subscriptions__replies"
+                        [attr.title]="topic.replies + ' ' + plural(topic.replies, 'ответ', 'ответа', 'ответов')"
+                    >
+                        <tui-icon icon="@tui.message-circle" />
+                        <span aria-hidden="true">{{ topic.replies | formatNumber }}</span>
+                        <span class="app-sr-only">{{ topic.replies }} {{ plural(topic.replies, 'ответ', 'ответа', 'ответов') }}</span>
+                    </span>
+                </div>
+            </div>
+        } @empty {
+            @if (!loading()) {
+                <div tuiNotification>В избранном пока нет тем.</div>
+            }
+        }
+    </div>
+
+    <app-pagination [total]="total()" [perPage]="perPage()" [page]="page()" (pageChange)="goToPage($event)" />
+</section>

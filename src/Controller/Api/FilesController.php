@@ -25,6 +25,7 @@ use App\Service\Api\File\FileSearch;
 use App\Service\Api\File\FileService;
 use App\Service\Api\File\FileUploadGuard;
 use App\Service\Api\File\FileViewTracker;
+use App\Service\FileManager;
 use App\Service\Paginate;
 use App\Service\Search\SearchUnavailableException;
 use Nelmio\ApiDocBundle\Attribute\Model;
@@ -304,7 +305,7 @@ final class FilesController extends AbstractController
         $fileAccess->assertCanAccess($file, $request);
 
         return $this->json(new ArchiveListResponse(
-            $fileArchive->entries($file, $request->headers->get('X-Archive-Password')),
+            $fileArchive->entries($file, $this->archivePassword($request)),
         ));
     }
 
@@ -330,16 +331,23 @@ final class FilesController extends AbstractController
         $fileAccess->assertCanAccess($file, $request);
 
         $path = (string) $request->query->get('path', '');
-        $temporaryFile = $fileArchive->extract($file, $path, $request->headers->get('X-Archive-Password'));
+        $temporaryFile = $fileArchive->extract($file, $path, $this->archivePassword($request));
 
         $response = new BinaryFileResponse($temporaryFile);
         $response->deleteFileAfterSend(true);
         $response->setContentDisposition(
             ResponseHeaderBag::DISPOSITION_ATTACHMENT,
-            \basename(\str_replace('\\', '/', $path)),
+            FileManager::sanitizeFileName($path),
         );
         $response->headers->set('Content-Type', 'application/octet-stream');
 
         return $response;
+    }
+
+    private function archivePassword(Request $request): ?string
+    {
+        $password = $request->headers->get('X-Archive-Password');
+
+        return null === $password ? null : \rawurldecode($password);
     }
 }

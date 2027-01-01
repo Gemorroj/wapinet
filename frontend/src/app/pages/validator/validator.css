@@ -71,7 +71,7 @@
 }
 
 .validator__place:hover {
-    color: var(--tui-text-action);
+    color: var(--app-link-color);
 }
 
 .validator__message-text {

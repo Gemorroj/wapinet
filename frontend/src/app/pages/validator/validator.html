@@ -27,15 +27,9 @@
 
             @if ('css' === type()) {
                 <div class="validator__options">
-                    <tui-textfield>
-                        <label tuiLabel>Профиль CSS</label>
-                        <select tuiSelect name="profile" [items]="profileOptions" [ngModel]="profile()" (ngModelChange)="profile.set($event)"></select>
-                    </tui-textfield>
+                    <app-select label="Профиль CSS" name="profile" [options]="profileOptions" [value]="profile()" (valueChange)="profile.set($event)" />
 
-                    <tui-textfield>
-                        <label tuiLabel>Предупреждения</label>
-                        <select tuiSelect name="warnings" [items]="warningOptions" [ngModel]="warning()" (ngModelChange)="warning.set($event)"></select>
-                    </tui-textfield>
+                    <app-select label="Предупреждения" name="warnings" [options]="warningOptions" [value]="warning()" (valueChange)="warning.set($event)" />
                 </div>
             }
 
@@ -61,7 +55,7 @@
                 @if (response.valid) {
                     <div tuiNotification appearance="positive">Ошибок не найдено.</div>
                 } @else {
-                    <div tuiNotification appearance="negative">Найдены ошибки: {{ errorCount() }}.</div>
+                    <div tuiNotification appearance="negative">Найдены ошибки: {{ errorCount() | formatNumber }}.</div>
                 }
 
                 @if (response.documentType || response.encoding || response.profile || response.phpVersion) {
@@ -86,19 +80,19 @@
                 }
 
                 @if (warningCount()) {
-                    <div tuiNotification appearance="warning">Предупреждений: {{ warningCount() }}.</div>
+                    <div tuiNotification appearance="warning">Предупреждений: {{ warningCount() | formatNumber }}.</div>
                 }
 
                 @if (messagesCount()) {
                     <div class="validator__filters">
                         <button tuiChip type="button" [appearance]="'all' === filter() ? 'primary' : 'neutral'" (click)="selectFilter('all')">
-                            Все ({{ messagesCount() }})
+                            Все ({{ messagesCount() | formatNumber }})
                         </button>
                         <button tuiChip type="button" [appearance]="'error' === filter() ? 'primary' : 'neutral'" (click)="selectFilter('error')">
-                            Ошибки ({{ errorCount() }})
+                            Ошибки ({{ errorCount() | formatNumber }})
                         </button>
                         <button tuiChip type="button" [appearance]="'warning' === filter() ? 'primary' : 'neutral'" (click)="selectFilter('warning')">
-                            Предупреждения ({{ warningCount() }})
+                            Предупреждения ({{ warningCount() | formatNumber }})
                         </button>
                     </div>
 

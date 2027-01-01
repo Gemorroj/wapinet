@@ -1,0 +1,117 @@
+:host {
+    display: contents;
+}
+
+.forum-topic__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.forum-topic__title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    min-inline-size: 0;
+}
+
+.forum-topic__icon {
+    flex: 0 0 auto;
+    font-size: 0.875rem;
+    color: var(--tui-text-secondary);
+}
+
+.forum-topic__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem 0.75rem;
+    align-items: center;
+}
+
+.forum-topic__stat {
+    display: inline-flex;
+    gap: 0.25rem;
+    align-items: center;
+}
+
+.forum-topic__stat tui-icon {
+    font-size: 0.75rem;
+    color: var(--tui-text-tertiary);
+}
+
+.forum-topic__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-inline-start: auto;
+}
+
+.forum-topic__menu {
+    margin-inline-start: 0;
+}
+
+.forum-topic__move {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.forum-topic__posts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+}
+
+.app-comment.forum-topic__post_target {
+    border-color: var(--tui-text-action);
+    box-shadow: 0 0 0 1px var(--tui-text-action);
+    scroll-margin-block-start: calc(3.5rem + 1rem);
+}
+
+.forum-topic__permalink {
+    color: var(--tui-text-secondary);
+    text-decoration: none;
+}
+
+.forum-topic__permalink:hover {
+    color: var(--app-link-color);
+    text-decoration: underline;
+}
+
+.forum-topic__text {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.forum-topic__attachments {
+    display: grid;
+    gap: 0.375rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.forum-topic__attachments li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.forum-topic__edit {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.forum-topic__reply {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.forum-topic__attachments-field {
+    display: grid;
+    gap: 0.375rem;
+}

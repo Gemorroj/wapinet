@@ -1,6 +1,6 @@
 <section class="gists app-page">
-    <h1 class="app-sr-only">{{ title() }}</h1>
-    <app-breadcrumbs [items]="breadcrumbs()" />
+    <h1 class="app-sr-only">Блоги</h1>
+    <app-breadcrumbs [items]="breadcrumbs" />
 
     @if (error()) {
         <div tuiNotification appearance="negative">{{ error() }}</div>
@@ -24,6 +24,14 @@
 
         <app-sort-menu [options]="sorts" [value]="sort()" (valueChange)="selectSort($event)" />
 
+        <button tuiButton type="button" size="s" appearance="secondary" (click)="filtersOpen.set(true)" aria-label="Фильтры">
+            <tui-icon icon="@tui.sliders-horizontal" />
+            <span class="gists__toolbar-label">Фильтры</span>
+            @if (activeFilterCount() > 0) {
+                <span tuiBadge size="s">{{ activeFilterCount() }}</span>
+            }
+        </button>
+
         @if (auth.authenticated()) {
             <a tuiButton size="s" routerLink="/gist/new" aria-label="Написать запись">
                 <tui-icon icon="@tui.notebook-pen" />
@@ -32,6 +40,24 @@
         }
     </div>
 
+    <app-filter-drawer [open]="filtersOpen()" (closed)="filtersOpen.set(false)" (applied)="applyFilters()" (clear)="resetFilters()">
+        <tui-textfield>
+            <label tuiLabel>Пользователь</label>
+            <input tuiInput maxlength="180" placeholder="Точное имя" [ngModel]="author()" (ngModelChange)="author.set($event)" (keyup.enter)="applyFilters()" />
+        </tui-textfield>
+    </app-filter-drawer>
+
+    @if (activeFilters().length) {
+        <div class="app-filter-chips" aria-label="Активные фильтры">
+            @for (filter of activeFilters(); track filter.key) {
+                <button tuiChip type="button" appearance="neutral" [attr.aria-label]="'Убрать фильтр: ' + filter.label" (click)="removeFilter(filter.key)">
+                    {{ filter.label }}
+                    <tui-icon icon="@tui.x" />
+                </button>
+            }
+        </div>
+    }
+
     @if (loading()) {
         <tui-loader [loading]="true" />
     }
@@ -39,7 +65,7 @@
     <div class="app-list">
         @for (item of items(); track item.id) {
             <div tuiCell>
-                <app-user-avatar [avatarUrl]="item.avatarUrl" [alt]="item.user?.username ?? 'Автор'" [isOnline]="item.isOnline" />
+                <app-user-avatar [avatarUrl]="item.avatarUrl" [alt]="item.user?.username ?? 'Аноним'" [isOnline]="item.isOnline" />
 
                 <div tuiTitle>
                     <a [routerLink]="['/gist/view', item.id]">{{ item.subject }}</a>
@@ -48,6 +74,8 @@
                         <div tuiSubtitle>
                             <a [routerLink]="['/user/profile', user.username]">{{ user.username }}</a>
                         </div>
+                    } @else {
+                        <div tuiSubtitle>Аноним</div>
                     }
                 </div>
 
@@ -58,9 +86,9 @@
         } @empty {
             @if (!loading()) {
                 <div tuiNotification>
-                    @if (hasSearch()) {
+                    @if (hasActiveFilters()) {
                         Ничего не найдено.
-                        <button tuiLink type="button" (click)="resetSearch()">Сбросить поиск</button>
+                        <button tuiLink type="button" (click)="resetFilters()">Сбросить фильтры</button>
                     } @else {
                         Записей пока нет.
                     }

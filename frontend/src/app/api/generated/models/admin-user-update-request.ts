@@ -8,6 +8,7 @@ export interface AdminUserUpdateRequest {
     email?: string;
     enabled?: boolean;
     info?: string | null;
+    password?: string | null;
     sex?: 'm' | 'f' | null;
     timezone?: string | null;
     username?: string;

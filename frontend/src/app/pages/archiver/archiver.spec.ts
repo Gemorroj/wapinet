@@ -78,12 +78,31 @@ describe('Archiver', () => {
         expect(navigate).toHaveBeenCalledWith(['/archiver/edit', response.archive], { replaceUrl: true });
     });
 
+    it('extracts an archive from a URL', async () => {
+        await configure({ mode: 'extract' });
+
+        const router = TestBed.inject(Router);
+        vi.spyOn(router, 'navigate').mockResolvedValue(true);
+        const fixture = TestBed.createComponent(Archiver);
+        const component = fixture.componentInstance as unknown as {
+            sourceUrl: { set(value: string): void };
+            submit(): Promise<void>;
+        };
+
+        fixture.detectChanges();
+        component.sourceUrl.set('https://example.com/archive.zip');
+        await component.submit();
+
+        expect(extract).toHaveBeenCalledWith({ files: [], url: 'https://example.com/archive.zip' });
+    });
+
     it('loads an existing archive and deletes an entry', async () => {
         await configure({}, { archive: response.archive });
 
         const fixture = TestBed.createComponent(Archiver);
         const component = fixture.componentInstance as unknown as {
             askDelete(path: string): void;
+            pendingDelete: { (): string | null };
             confirmDelete(path: string): Promise<void>;
         };
 
@@ -96,12 +115,12 @@ describe('Archiver', () => {
         expect(fixture.nativeElement.textContent).toContain('Формат: ZIP');
 
         component.askDelete('hello.txt');
-        fixture.detectChanges();
-        expect(fixture.nativeElement.textContent).toContain('Удалить «hello.txt»?');
+        expect(component.pendingDelete()).toBe('hello.txt');
 
         await component.confirmDelete('hello.txt');
 
         expect(remove).toHaveBeenCalledWith(response.archive, 'hello.txt');
+        expect(component.pendingDelete()).toBeNull();
     });
 
     it('deletes the whole archive and returns to the tool', async () => {

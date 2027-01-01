@@ -122,17 +122,67 @@ final class ArchiveZipTest extends TestCase
         self::assertFalse($this->archive()->isValid(new \Symfony\Component\HttpFoundation\File\File($path)));
     }
 
-    public function testExtractEntryNeverWritesOutsideTheTargetDirectory(): void
+    public function testExtractEntryRejectsParentDirectoryReference(): void
     {
         $archive = $this->createZip(['../escape.txt' => 'escape', 'ok.txt' => 'ok']);
         $target = $this->root.'/target';
         \mkdir($target);
 
-        $this->archive()->extractEntry($archive, '../escape.txt', $target);
+        try {
+            $this->archive()->extractEntry($archive, '../escape.txt', $target);
+            self::fail('Expected the archive path exception.');
+        } catch (ArchiverException $exception) {
+            self::assertStringContainsString('недопустимые пути', $exception->getMessage());
+        }
 
-        self::assertFileExists($target.'/escape.txt');
+        self::assertFileDoesNotExist($target.'/escape.txt');
         self::assertFileDoesNotExist($this->root.'/escape.txt');
         self::assertFileDoesNotExist(\dirname($this->root).'/escape.txt');
+    }
+
+    public function testRejectsSymlinkEntry(): void
+    {
+        $archive = $this->createZipWithSymlink('link.txt', '../../etc/passwd');
+
+        $this->expectException(ArchiverException::class);
+        $this->expectExceptionMessage('ссылки');
+
+        $this->archive()->isValid($archive);
+    }
+
+    public function testExtractEntryRejectsOversizedEntry(): void
+    {
+        $archive = $this->createZip(['big.txt' => 'abcdef']);
+        $target = $this->root.'/target';
+        \mkdir($target);
+
+        try {
+            $this->archive(new ArchiveLimits(maxFileSize: 3))->extractEntry($archive, 'big.txt', $target);
+            self::fail('Expected the archive limit exception.');
+        } catch (ArchiverException $exception) {
+            self::assertStringContainsString('Файл в архиве больше', $exception->getMessage());
+        }
+
+        self::assertFileDoesNotExist($target.'/big.txt');
+    }
+
+    public function testCreateSkipsSymlinks(): void
+    {
+        $source = $this->root.'/source';
+        \mkdir($source);
+        \file_put_contents($source.'/a.txt', 'a');
+        \file_put_contents($this->root.'/outside.txt', 'secret');
+
+        if (!@\symlink($this->root.'/outside.txt', $source.'/link.txt')) {
+            self::markTestSkipped('Symlinks are not supported.');
+        }
+
+        $archive = $this->archive()->create($source);
+        $zip = new \ZipArchive();
+        self::assertTrue($zip->open($archive->getPathname()));
+        self::assertNotFalse($zip->locateName('a.txt'));
+        self::assertFalse($zip->locateName('link.txt'));
+        $zip->close();
     }
 
     public function testCreatesArchiveFromDirectory(): void
@@ -188,6 +238,20 @@ final class ArchiveZipTest extends TestCase
             $zip->addFromString($name, $content);
         }
 
+        self::assertTrue($zip->close());
+
+        return new \Symfony\Component\HttpFoundation\File\File($path);
+    }
+
+    private function createZipWithSymlink(string $entry, string $target): \Symfony\Component\HttpFoundation\File\File
+    {
+        $path = $this->root.'/symlink'.\bin2hex(\random_bytes(4)).'.zip';
+        $zip = new \ZipArchive();
+        self::assertTrue($zip->open($path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE));
+        self::assertTrue($zip->addFromString($entry, $target));
+        $index = $zip->locateName($entry);
+        self::assertNotFalse($index);
+        self::assertTrue($zip->setExternalAttributesIndex($index, \ZipArchive::OPSYS_UNIX, 0120777 << 16));
         self::assertTrue($zip->close());
 
         return new \Symfony\Component\HttpFoundation\File\File($path);

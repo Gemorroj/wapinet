@@ -46,7 +46,7 @@
                     <app-info-hint text="canvas.toDataURL().length" label="Источник данных: размер данных Canvas" />
                     <span class="browser-info__label">Размер данных</span>
                 </dt>
-                <dd>{{ canvas.size }} байт</dd>
+                <dd>{{ canvas.size | formatNumber }} байт</dd>
             </dl>
         } @else {
             <p class="browser-info__empty">Canvas недоступен в этом браузере.</p>
@@ -75,7 +75,7 @@
                     <app-info-hint text="AudioBuffer.sampleRate" label="Источник данных: частота дискретизации" />
                     <span class="browser-info__label">Частота дискретизации</span>
                 </dt>
-                <dd>{{ audio.sampleRate }} Гц</dd>
+                <dd>{{ audio.sampleRate | formatNumber }} Гц</dd>
             </dl>
         } @else {
             <p class="browser-info__empty">Аудио-отпечаток недоступен в этом браузере.</p>

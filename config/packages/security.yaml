@@ -6,6 +6,9 @@ security:
             algorithm: auto
             migrate_from:
                 - sha512
+                - punbb
+        punbb:
+            id: App\Security\LegacyPunbbPasswordHasher
         App\Entity\File:
             algorithm: sha512
 
@@ -69,6 +72,7 @@ security:
         - { path: ^/api/online/visit$, roles: PUBLIC_ACCESS, methods: [POST] }
         - { path: ^/api/(tags|online|home|news|gists), roles: PUBLIC_ACCESS, methods: [GET, HEAD] }
         - { path: ^/api/guestbook, roles: PUBLIC_ACCESS, methods: [GET, HEAD, POST] }
+        - { path: ^/api/forum, roles: PUBLIC_ACCESS, methods: [GET, HEAD] }
         - { path: ^/api/admin, roles: ROLE_ADMIN }
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/, roles: PUBLIC_ACCESS }

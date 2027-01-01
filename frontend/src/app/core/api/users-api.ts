@@ -6,7 +6,6 @@ import {
     deleteApiUsersFriendsDelete,
     getApiAdminUsersList,
     getApiAdminUsersShow,
-    getApiUsersEvents,
     getApiUsersFriends,
     getApiUsersList,
     getApiUsersShow,
@@ -21,7 +20,6 @@ import {
     AdminUserListResponse,
     AdminUserResponse,
     AdminUserUpdateRequest,
-    EventListResponse,
     ProfileUpdateRequest,
     RegisterRequest,
     RegisterResponse,
@@ -46,10 +44,6 @@ export class UsersApi {
 
     friends(username: string, page = 1): Promise<UserListResponse> {
         return this.api.invoke(getApiUsersFriends, { username, page });
-    }
-
-    events(page = 1): Promise<EventListResponse> {
-        return this.api.invoke(getApiUsersEvents, { page });
     }
 
     subscriber(): Promise<SubscriberResponse> {

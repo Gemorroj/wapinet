@@ -32,4 +32,18 @@ describe('SiteStats', () => {
         expect(stats).toHaveBeenCalledTimes(1);
         expect(service.value()?.files).toBe(12);
     });
+
+    it('retries after a failed load', async () => {
+        stats.mockRejectedValueOnce(new Error('unavailable'));
+
+        const service = TestBed.inject(SiteStats);
+
+        await service.load();
+        expect(service.value()).toBeNull();
+
+        await service.load();
+
+        expect(stats).toHaveBeenCalledTimes(2);
+        expect(service.value()?.files).toBe(12);
+    });
 });

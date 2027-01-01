@@ -87,27 +87,43 @@ final class TagRepository extends ServiceEntityRepository
             return new ArrayCollection();
         }
 
-        $names = \array_unique($names);
+        $uniqueNames = [];
+
+        foreach ($names as $name) {
+            $name = \trim($name);
+
+            if ('' === $name) {
+                continue;
+            }
+
+            $uniqueNames[\mb_strtolower($name)] ??= $name;
+        }
+
+        if ([] === $uniqueNames) {
+            return new ArrayCollection();
+        }
 
         /** @var Tag[] $tags */
-        $tags = $this->findBy(['name' => $names]);
-
+        $tags = $this->findBy(['name' => \array_values($uniqueNames)]);
         $loadedNames = [];
+
         foreach ($tags as $loadedTag) {
-            $loadedNames[] = $loadedTag->getName();
+            $loadedNames[\mb_strtolower($loadedTag->getName())] = true;
         }
 
-        $missingNames = \array_udiff($names, $loadedNames, 'strcasecmp');
-        if ($missingNames) {
-            foreach ($missingNames as $name) {
-                $tag = new Tag();
-                $tag->setName($name);
+        $result = new ArrayCollection($tags);
 
-                $tags[] = $tag;
+        foreach ($uniqueNames as $key => $name) {
+            if (isset($loadedNames[$key])) {
+                continue;
             }
+
+            $tag = new Tag();
+            $tag->setName($name);
+            $result->add($tag);
         }
 
-        return new ArrayCollection($tags);
+        return $result;
     }
 
     /**

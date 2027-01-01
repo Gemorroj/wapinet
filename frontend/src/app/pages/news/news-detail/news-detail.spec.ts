@@ -14,7 +14,6 @@ describe('NewsDetail', () => {
         bodyHtml: '<p>Текст</p>',
         createdAt: '2026-01-01T12:00:00+00:00',
         updatedAt: null,
-        createdBy: null,
     });
     const params = new BehaviorSubject(convertToParamMap({ id: '1' }));
     const route = { paramMap: params.asObservable() };

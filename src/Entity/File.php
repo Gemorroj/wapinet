@@ -404,7 +404,8 @@ class File implements PasswordAuthenticatedUserInterface, \JsonSerializable
 
     public function isImage(): bool
     {
-        return \str_starts_with($this->getMimeType(), 'image/') || \in_array($this->getMimeType(), FileMime::IMAGE_EXTRA, true);
+        return 'image/pdf' !== $this->getMimeType()
+            && (\str_starts_with($this->getMimeType(), 'image/') || \in_array($this->getMimeType(), FileMime::IMAGE_EXTRA, true));
     }
 
     public function isVideo(): bool
@@ -439,12 +440,17 @@ class File implements PasswordAuthenticatedUserInterface, \JsonSerializable
 
     public function isJavaApp(): bool
     {
-        return \in_array($this->getMimeType(), FileMime::JAVA, true) && !\str_ends_with($this->getFileName(), '.apk');
+        return \in_array($this->getMimeType(), FileMime::JAVA, true) && !$this->hasApkExtension();
     }
 
     public function isAndroidApp(): bool
     {
-        return \in_array($this->getMimeType(), FileMime::ANDROID, true) || (\in_array($this->getMimeType(), [...FileMime::JAVA, ...FileMime::ZIP], true) && \str_ends_with($this->getFileName(), '.apk'));
+        return \in_array($this->getMimeType(), FileMime::ANDROID, true) || (\in_array($this->getMimeType(), [...FileMime::JAVA, ...FileMime::ZIP], true) && $this->hasApkExtension());
+    }
+
+    private function hasApkExtension(): bool
+    {
+        return \str_ends_with(\strtolower($this->getFileName()), '.apk');
     }
 
     public function isWindowsApp(): bool

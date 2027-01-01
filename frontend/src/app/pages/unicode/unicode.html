@@ -21,11 +21,7 @@
                 <app-code-field label="Текст" name="text" [rows]="8" [value]="text()" (valueChange)="text.set($event)" />
 
                 @if (mode() === 'encode') {
-                    <tui-textfield tuiChevron>
-                        <label tuiLabel>Формат</label>
-                        <input tuiSelect name="format" [ngModel]="formatValue()" (ngModelChange)="setFormat($event)" />
-                        <tui-data-list-wrapper *tuiDropdown [items]="formatOptions()" />
-                    </tui-textfield>
+                    <app-select label="Формат" name="format" [options]="formatSelectOptions()" [value]="formatValue()" (valueChange)="setFormat($event)" />
 
                     <div class="unicode__options">
                         <label class="unicode__checkbox">
@@ -44,11 +40,13 @@
                         </label>
                     </div>
                 } @else {
-                    <tui-textfield tuiChevron>
-                        <label tuiLabel>Формат</label>
-                        <input tuiSelect name="decodeFormat" [ngModel]="formatValue()" (ngModelChange)="setFormat($event)" />
-                        <tui-data-list-wrapper *tuiDropdown [items]="formatOptions()" />
-                    </tui-textfield>
+                    <app-select
+                        label="Формат"
+                        name="decodeFormat"
+                        [options]="formatSelectOptions()"
+                        [value]="formatValue()"
+                        (valueChange)="setFormat($event)"
+                    />
                 }
 
                 <p class="app-hint">
@@ -62,19 +60,19 @@
                 <dl class="unicode__stats">
                     <div>
                         <dt>Графемы</dt>
-                        <dd>{{ stats().graphemes }}</dd>
+                        <dd>{{ stats().graphemes | formatNumber }}</dd>
                     </div>
                     <div>
                         <dt>Code points</dt>
-                        <dd>{{ stats().codePoints }}</dd>
+                        <dd>{{ stats().codePoints | formatNumber }}</dd>
                     </div>
                     <div>
                         <dt>UTF-16</dt>
-                        <dd>{{ stats().utf16 }}</dd>
+                        <dd>{{ stats().utf16 | formatNumber }}</dd>
                     </div>
                     <div>
                         <dt>UTF-8</dt>
-                        <dd>{{ stats().utf8 }} байт</dd>
+                        <dd>{{ stats().utf8 | formatNumber }} байт</dd>
                     </div>
                 </dl>
             </div>
@@ -250,19 +248,19 @@
                 <dl class="unicode__stats">
                     <div>
                         <dt>Графемы</dt>
-                        <dd>{{ inspectStats().graphemes }}</dd>
+                        <dd>{{ inspectStats().graphemes | formatNumber }}</dd>
                     </div>
                     <div>
                         <dt>Code points</dt>
-                        <dd>{{ inspectStats().codePoints }}</dd>
+                        <dd>{{ inspectStats().codePoints | formatNumber }}</dd>
                     </div>
                     <div>
                         <dt>UTF-16</dt>
-                        <dd>{{ inspectStats().utf16 }}</dd>
+                        <dd>{{ inspectStats().utf16 | formatNumber }}</dd>
                     </div>
                     <div>
                         <dt>UTF-8</dt>
-                        <dd>{{ inspectStats().utf8 }} байт</dd>
+                        <dd>{{ inspectStats().utf8 | formatNumber }} байт</dd>
                     </div>
                 </dl>
 

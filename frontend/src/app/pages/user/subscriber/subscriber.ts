@@ -23,8 +23,8 @@ export class UserSubscriber implements OnInit {
     protected readonly saving = signal(false);
     protected readonly error = signal<string | null>(null);
     protected readonly saved = signal(false);
+    protected readonly loaded = signal(false);
     protected readonly emailNews = signal(false);
-    protected readonly emailFriends = signal(false);
 
     async ngOnInit(): Promise<void> {
         this.loading.set(true);
@@ -33,7 +33,7 @@ export class UserSubscriber implements OnInit {
             const subscriber = await this.usersApi.subscriber();
 
             this.emailNews.set(subscriber.emailNews);
-            this.emailFriends.set(subscriber.emailFriends);
+            this.loaded.set(true);
         } catch (error) {
             this.error.set(describeError(error));
         } finally {
@@ -42,6 +42,10 @@ export class UserSubscriber implements OnInit {
     }
 
     protected async submit(): Promise<void> {
+        if (!this.loaded()) {
+            return;
+        }
+
         this.error.set(null);
         this.saved.set(false);
         this.saving.set(true);
@@ -49,11 +53,9 @@ export class UserSubscriber implements OnInit {
         try {
             const subscriber = await this.usersApi.updateSubscriber({
                 emailNews: this.emailNews(),
-                emailFriends: this.emailFriends(),
             });
 
             this.emailNews.set(subscriber.emailNews);
-            this.emailFriends.set(subscriber.emailFriends);
             this.saved.set(true);
         } catch (error) {
             this.error.set(describeError(error));

@@ -19,9 +19,12 @@ import { FilesApi } from '../../../core/api/files-api';
 import { formatBytes } from '../../../core/format/format-bytes';
 import { formatDuration } from '../../../core/format/format-duration';
 import { describeError } from '../../../core/api/problem-details';
+import { ActionMenu, ActionMenuItem } from '../../../shared/action-menu/action-menu';
 import { ArchiveEntryView, ArchiveList } from '../../../shared/archive-list/archive-list';
 import { Breadcrumb, Breadcrumbs } from '../../../shared/breadcrumbs/breadcrumbs';
 import { CodeHighlightDirective } from '../../../shared/code-highlight/code-highlight.directive';
+import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
+import { FormatNumberPipe } from '../../../shared/format-number/format-number.pipe';
 import { InfoHint } from '../../../shared/info-hint/info-hint';
 import { IpBadges } from '../../../shared/ip-badges/ip-badges';
 import { PasswordInput } from '../../../shared/password-input/password-input';
@@ -56,10 +59,13 @@ const CONVERSION_POLL_ATTEMPTS = 60;
 
 @Component({
     imports: [
+        ActionMenu,
         ArchiveList,
         Breadcrumbs,
         CodeHighlightDirective,
+        ConfirmDialog,
         FilePermissions,
+        FormatNumberPipe,
         InfoHint,
         IpBadges,
         PasswordInput,
@@ -123,6 +129,29 @@ export class FileDetail implements OnInit, OnDestroy {
         { label: 'Файлообменник', link: '/files' },
         { label: this.file()?.name ?? 'Файл' },
     ]);
+    protected readonly fileActions = computed<readonly ActionMenuItem[]>(() => {
+        const file = this.file();
+
+        if (null === file) {
+            return [];
+        }
+
+        const items: ActionMenuItem[] = [];
+
+        if (file.canEdit) {
+            items.push({ id: 'edit', label: 'Редактировать', link: ['/files', file.id, 'edit'] });
+        }
+
+        if (this.isAdmin() && file.hidden) {
+            items.push({ id: 'publish', label: 'Открыть доступ', disabled: this.publishing() });
+        }
+
+        if (file.canDelete) {
+            items.push({ id: 'delete', label: 'Удалить', destructive: true });
+        }
+
+        return items;
+    });
     protected readonly metaEntries = computed(() => {
         const meta = this.file()?.meta;
 
@@ -179,6 +208,8 @@ export class FileDetail implements OnInit, OnDestroy {
     });
 
     private fileId = 0;
+    private loadSequence = 0;
+    private archiveSequence = 0;
 
     async ngOnInit(): Promise<void> {
         // The component is reused when moving between files, so the id has to be watched.
@@ -196,6 +227,9 @@ export class FileDetail implements OnInit, OnDestroy {
     }
 
     private async open(id: number): Promise<void> {
+        const sequence = ++this.loadSequence;
+
+        ++this.archiveSequence;
         this.stopConversionPolling();
         this.resetState();
         this.fileId = id;
@@ -206,7 +240,7 @@ export class FileDetail implements OnInit, OnDestroy {
             return;
         }
 
-        await this.load();
+        await this.load(sequence);
     }
 
     private resetState(): void {
@@ -226,6 +260,9 @@ export class FileDetail implements OnInit, OnDestroy {
         this.conversionPollingStalled.set(false);
         this.uploader.set(undefined);
         this.uploaderLoading.set(false);
+        this.loading.set(false);
+        this.unlocking.set(false);
+        this.downloading.set(false);
     }
 
     protected async unlock(): Promise<void> {
@@ -234,18 +271,36 @@ export class FileDetail implements OnInit, OnDestroy {
             return;
         }
 
+        const sequence = ++this.loadSequence;
+
+        ++this.archiveSequence;
         this.unlocking.set(true);
         this.error.set(null);
 
         try {
             const file = await this.filesApi.show(this.fileId, this.password());
+
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
             this.file.set(file);
             this.passwordRequired.set(false);
             this.scheduleConversionPolling();
+
+            if (file.category === 'archive') {
+                await this.loadArchive();
+            }
         } catch (error) {
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
             this.error.set(error instanceof HttpErrorResponse && 403 === error.status ? 'Неверный пароль.' : describeError(error));
         } finally {
-            this.unlocking.set(false);
+            if (sequence === this.loadSequence) {
+                this.unlocking.set(false);
+            }
         }
     }
 
@@ -298,8 +353,15 @@ export class FileDetail implements OnInit, OnDestroy {
         }
     }
 
-    protected async edit(): Promise<void> {
-        await this.router.navigate(['/files', this.fileId, 'edit']);
+    protected onFileAction(action: string): void {
+        switch (action) {
+            case 'publish':
+                void this.publish();
+                break;
+            case 'delete':
+                this.pendingDelete.set(true);
+                break;
+        }
     }
 
     protected async publish(): Promise<void> {
@@ -425,12 +487,17 @@ export class FileDetail implements OnInit, OnDestroy {
         );
     }
 
-    private async load(): Promise<void> {
+    private async load(sequence: number): Promise<void> {
         this.loading.set(true);
         this.error.set(null);
 
         try {
             const file = await this.filesApi.show(this.fileId);
+
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
             this.file.set(file);
             this.scheduleConversionPolling();
 
@@ -438,13 +505,19 @@ export class FileDetail implements OnInit, OnDestroy {
                 await this.loadArchive();
             }
         } catch (error) {
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
             if (error instanceof HttpErrorResponse && error.status === 403) {
                 this.passwordRequired.set(true);
             } else {
                 this.error.set(describeError(error));
             }
         } finally {
-            this.loading.set(false);
+            if (sequence === this.loadSequence) {
+                this.loading.set(false);
+            }
         }
     }
 
@@ -487,8 +560,15 @@ export class FileDetail implements OnInit, OnDestroy {
     }
 
     private async refreshConversion(): Promise<void> {
+        const sequence = this.loadSequence;
+        const id = this.fileId;
+
         try {
-            const file = await this.filesApi.show(this.fileId, this.password() || undefined);
+            const file = await this.filesApi.show(id, this.password() || undefined);
+
+            if (sequence !== this.loadSequence || id !== this.fileId) {
+                return;
+            }
 
             this.file.set(file);
 
@@ -501,14 +581,26 @@ export class FileDetail implements OnInit, OnDestroy {
     }
 
     private async loadArchive(): Promise<void> {
+        const sequence = ++this.archiveSequence;
+        const fileSequence = this.loadSequence;
+
         this.archiveLoading.set(true);
         this.archiveError.set(null);
+
         try {
             const data = await this.filesApi.archive(this.fileId, this.archivePassword() || undefined);
+
+            if (fileSequence !== this.loadSequence || sequence !== this.archiveSequence) {
+                return;
+            }
 
             this.archiveEntries.set(data.items);
             this.archivePasswordRequired.set(false);
         } catch (error) {
+            if (fileSequence !== this.loadSequence || sequence !== this.archiveSequence) {
+                return;
+            }
+
             if (error instanceof HttpErrorResponse && error.status === 403) {
                 this.archivePasswordRequired.set(true);
 
@@ -519,7 +611,9 @@ export class FileDetail implements OnInit, OnDestroy {
                 this.archiveError.set(describeError(error));
             }
         } finally {
-            this.archiveLoading.set(false);
+            if (fileSequence === this.loadSequence && sequence === this.archiveSequence) {
+                this.archiveLoading.set(false);
+            }
         }
     }
 }

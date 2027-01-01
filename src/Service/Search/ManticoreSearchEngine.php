@@ -55,17 +55,19 @@ final readonly class ManticoreSearchEngine implements SearchEngineInterface
 
     public function search(SearchRequest $request): SearchResult
     {
-        $query = [
-            'bool' => [
-                'must' => [
-                    ['match' => ['*' => $request->text]],
-                ],
-            ],
-        ];
+        $bool = [];
+
+        if ('' !== \trim($request->text)) {
+            $bool['must'] = [
+                ['match' => ['*' => $request->text]],
+            ];
+        }
 
         if ([] !== $request->filters) {
-            $query['bool']['filter'] = $request->filters;
+            $bool['filter'] = $request->filters;
         }
+
+        $query = [] !== $bool ? ['bool' => $bool] : ['match_all' => (object) []];
 
         $body = [
             'index' => $request->index,
@@ -79,6 +81,18 @@ final readonly class ManticoreSearchEngine implements SearchEngineInterface
 
         if ([] !== $request->sort) {
             $body['sort'] = $request->sort;
+        }
+
+        if ([] !== $request->highlightFields) {
+            $body['highlight'] = [
+                'fields' => $request->highlightFields,
+                'before_match' => SearchResult::HIGHLIGHT_START,
+                'after_match' => SearchResult::HIGHLIGHT_END,
+                'fragment_size' => 400,
+                'number_of_fragments' => 1,
+                'around' => 100,
+                'limit' => 400,
+            ];
         }
 
         try {
@@ -106,14 +120,30 @@ final readonly class ManticoreSearchEngine implements SearchEngineInterface
         }
 
         $ids = [];
+        $highlights = [];
 
         foreach ($hits as $hit) {
-            if (\is_array($hit) && isset($hit['_id'])) {
-                $ids[] = (int) $hit['_id'];
+            if (!\is_array($hit) || !isset($hit['_id'])) {
+                continue;
+            }
+
+            $id = (int) $hit['_id'];
+            $ids[] = $id;
+
+            if (!isset($hit['highlight']) || !\is_array($hit['highlight'])) {
+                continue;
+            }
+
+            foreach ($hit['highlight'] as $field => $fragments) {
+                if (\is_array($fragments)) {
+                    $highlights[$id][(string) $field] = \implode(' ', \array_map(static fn (mixed $fragment): string => (string) $fragment, $fragments));
+                } elseif (\is_string($fragments)) {
+                    $highlights[$id][(string) $field] = $fragments;
+                }
             }
         }
 
-        return new SearchResult($ids, (int) $total);
+        return new SearchResult($ids, (int) $total, $highlights);
     }
 
     private function url(): string

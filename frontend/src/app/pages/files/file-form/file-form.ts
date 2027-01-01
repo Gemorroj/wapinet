@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TuiButton, TuiCheckbox, TuiDropdown, TuiLoader, TuiNotificationDirective, TuiTitle } from '@taiga-ui/core';
@@ -42,7 +42,7 @@ import { PasswordInput } from '../../../shared/password-input/password-input';
     styleUrl: './file-form.css',
     templateUrl: './file-form.html',
 })
-export class FileForm implements OnInit {
+export class FileForm implements OnInit, OnDestroy {
     protected readonly auth = inject(Auth);
     protected readonly appConfig = inject(AppConfigService);
     private readonly filesApi = inject(FilesApi);
@@ -56,6 +56,7 @@ export class FileForm implements OnInit {
     protected readonly editing = computed(() => this.fileId() !== null);
     protected readonly currentFile = signal<FileResponse | null>(null);
     protected readonly loading = signal(false);
+    protected readonly loaded = signal(false);
     protected readonly saving = signal(false);
     protected readonly error = signal<string | null>(null);
     protected readonly breadcrumbs = computed<Breadcrumb[]>(() => {
@@ -90,28 +91,44 @@ export class FileForm implements OnInit {
     protected readonly captchaToken = signal('');
 
     private tagsTimer: ReturnType<typeof setTimeout> | null = null;
+    private tagRequest = 0;
+
+    ngOnDestroy(): void {
+        this.clearTagsTimer();
+        ++this.tagRequest;
+    }
 
     async ngOnInit(): Promise<void> {
-        const id = Number(this.route.snapshot.paramMap.get('id'));
+        const idParam = this.route.snapshot.paramMap.get('id');
 
-        if (Number.isInteger(id) && id > 0) {
-            this.fileId.set(id);
-            this.loading.set(true);
+        if (null === idParam) {
+            this.loaded.set(true);
+        } else {
+            const id = Number(idParam);
 
-            try {
-                const file = await this.filesApi.show(id);
+            if (!Number.isInteger(id) || id <= 0) {
+                this.error.set('Файл не найден.');
+            } else {
+                this.fileId.set(id);
+                this.loading.set(true);
 
-                this.currentFile.set(file);
-                this.description.set(file.description);
-                this.tags.set([...file.tags]);
+                try {
+                    const file = await this.filesApi.show(id);
 
-                if (!file.canEdit) {
-                    this.error.set('Недостаточно прав для редактирования файла.');
+                    this.currentFile.set(file);
+                    this.description.set(file.description);
+                    this.tags.set([...file.tags]);
+
+                    if (!file.canEdit) {
+                        this.error.set('Недостаточно прав для редактирования файла.');
+                    } else {
+                        this.loaded.set(true);
+                    }
+                } catch (error) {
+                    this.error.set(describeError(error));
+                } finally {
+                    this.loading.set(false);
                 }
-            } catch (error) {
-                this.error.set(describeError(error));
-            } finally {
-                this.loading.set(false);
             }
         }
 
@@ -129,6 +146,10 @@ export class FileForm implements OnInit {
     }
 
     protected async save(): Promise<void> {
+        if (!this.loaded()) {
+            return;
+        }
+
         const id = this.fileId();
         const file = this.selectedFile();
         const url = this.sourceUrl().trim();
@@ -225,12 +246,14 @@ export class FileForm implements OnInit {
         this.tags.set(tags);
         this.suggestions.set([]);
         this.clearTagsTimer();
+        ++this.tagRequest;
     }
 
     protected onTagInput(event: Event): void {
         const query = (event.target as HTMLInputElement).value.trim();
 
         this.clearTagsTimer();
+        ++this.tagRequest;
 
         if ('' === query) {
             this.suggestions.set([]);
@@ -242,13 +265,22 @@ export class FileForm implements OnInit {
     }
 
     private async loadSuggestions(query: string): Promise<void> {
+        const request = ++this.tagRequest;
+
         try {
             const result = await this.tagsApi.list({ filter: { q: query }, page: 1, perPage: 10 });
+
+            if (request !== this.tagRequest) {
+                return;
+            }
+
             const selected = new Set(this.tags());
 
             this.suggestions.set(result.items.map((tag) => tag.name).filter((name) => !selected.has(name)));
         } catch {
-            this.suggestions.set([]);
+            if (request === this.tagRequest) {
+                this.suggestions.set([]);
+            }
         }
     }
 

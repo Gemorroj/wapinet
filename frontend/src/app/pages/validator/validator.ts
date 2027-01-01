@@ -1,10 +1,8 @@
 import { Component, DestroyRef, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Data, Router } from '@angular/router';
-import { TuiButton, TuiLink, TuiLoader, TuiNotificationDirective, TuiTextfield, TuiTitle, tuiItemsHandlersProvider } from '@taiga-ui/core';
+import { TuiButton, TuiLink, TuiLoader, TuiNotificationDirective, TuiTitle } from '@taiga-ui/core';
 import { TuiChip } from '@taiga-ui/kit/components/chip';
-import { TuiSelect } from '@taiga-ui/kit/components/select';
 import { TuiTabs } from '@taiga-ui/kit/components/tabs';
 import { TuiCardLarge } from '@taiga-ui/layout';
 
@@ -13,7 +11,9 @@ import { describeError } from '../../core/api/problem-details';
 import { CssValidatorOptions, ValidatorApi, ValidatorType } from '../../core/api/validator-api';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
 import { CodeSourcePanel } from '../../shared/code-source/code-source';
+import { FormatNumberPipe } from '../../shared/format-number/format-number.pipe';
 import { HelpSection } from '../../shared/help-section/help-section';
+import { Select, SelectOption } from '../../shared/select/select';
 import { SourceView } from '../../shared/source-view/source-view';
 
 interface ValidatorConfig {
@@ -33,11 +33,6 @@ interface ValidatorConfig {
 
 interface ValidatorTab {
     readonly id: 'tool' | 'about';
-    readonly label: string;
-}
-
-interface SelectOption<T extends string> {
-    readonly value: T;
     readonly label: string;
 }
 
@@ -116,8 +111,9 @@ const WARNINGS: readonly SelectOption<WarningType>[] = [
     imports: [
         Breadcrumbs,
         CodeSourcePanel,
-        FormsModule,
+        FormatNumberPipe,
         HelpSection,
+        Select,
         SourceView,
         TuiButton,
         TuiCardLarge,
@@ -125,16 +121,8 @@ const WARNINGS: readonly SelectOption<WarningType>[] = [
         TuiLink,
         TuiLoader,
         TuiNotificationDirective,
-        TuiSelect,
         TuiTabs,
-        TuiTextfield,
         TuiTitle,
-    ],
-    providers: [
-        tuiItemsHandlersProvider<SelectOption<string>>({
-            stringify: signal((item) => item.label),
-            identityMatcher: signal((first, second) => first.value === second.value),
-        }),
     ],
     selector: 'app-validator',
     styleUrl: './validator.css',
@@ -161,8 +149,9 @@ export class ValidatorTool implements OnInit {
     protected readonly phpInfo = signal<PhpValidatorInfoResponse | null>(null);
     protected readonly error = signal<string | null>(null);
     protected readonly loading = signal(false);
-    protected readonly profile = signal(PROFILES[0]);
-    protected readonly warning = signal(WARNINGS[0]);
+    private runId = 0;
+    protected readonly profile = signal<ProfileType>(PROFILES[0].value);
+    protected readonly warning = signal<WarningType>(WARNINGS[0].value);
     protected readonly breadcrumbs = computed<Breadcrumb[]>(() => {
         const tool = this.tool();
 
@@ -199,6 +188,8 @@ export class ValidatorTool implements OnInit {
             const type = ValidatorTool.typeOf(data);
 
             if (type !== this.type()) {
+                ++this.runId;
+                this.loading.set(false);
                 this.code.set('');
                 this.sourcePanel?.reset();
                 this.result.set(null);
@@ -231,6 +222,8 @@ export class ValidatorTool implements OnInit {
     }
 
     protected onSourceChanged(): void {
+        ++this.runId;
+        this.loading.set(false);
         this.result.set(null);
         this.submittedCode.set(null);
         this.filter.set('all');
@@ -238,9 +231,10 @@ export class ValidatorTool implements OnInit {
     }
 
     protected async validate(): Promise<void> {
+        const runId = ++this.runId;
         const source = await this.sourcePanel?.resolve();
 
-        if (!source) {
+        if (!source || runId !== this.runId) {
             return;
         }
 
@@ -251,20 +245,28 @@ export class ValidatorTool implements OnInit {
         this.submittedCode.set(source.code ?? null);
 
         try {
-            this.result.set(await this.api.validate(this.type(), source, this.cssOptions()));
+            const result = await this.api.validate(this.type(), source, this.cssOptions());
+
+            if (runId === this.runId) {
+                this.result.set(result);
+            }
         } catch (error) {
-            this.result.set(null);
-            this.error.set(describeError(error));
+            if (runId === this.runId) {
+                this.result.set(null);
+                this.error.set(describeError(error));
+            }
         } finally {
-            this.loading.set(false);
+            if (runId === this.runId) {
+                this.loading.set(false);
+            }
         }
     }
 
     private cssOptions(): CssValidatorOptions | undefined {
         return 'css' === this.type()
             ? {
-                  profile: this.profile().value,
-                  warnings: this.warning().value,
+                  profile: this.profile(),
+                  warnings: this.warning(),
               }
             : undefined;
     }

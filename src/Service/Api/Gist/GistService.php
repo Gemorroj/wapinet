@@ -8,8 +8,10 @@ use App\Dto\Api\Gist\GistCreateRequest;
 use App\Dto\Api\Gist\GistUpdateRequest;
 use App\Entity\Gist;
 use App\Entity\User;
+use App\Enum\NotificationSource;
 use App\Exception\PublicHttpException;
 use App\Message\GistAddMessage;
+use App\Repository\NotificationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -18,6 +20,7 @@ final readonly class GistService
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
+        private NotificationRepository $notificationRepository,
         private MessageBusInterface $messageBus,
     ) {
     }
@@ -55,6 +58,7 @@ final readonly class GistService
 
     public function delete(Gist $gist): void
     {
+        $this->notificationRepository->deleteBySource(NotificationSource::Gist, (int) $gist->getId());
         $this->entityManager->remove($gist);
         $this->entityManager->flush();
     }

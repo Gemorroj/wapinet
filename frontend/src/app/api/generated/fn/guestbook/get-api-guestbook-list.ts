@@ -11,6 +11,7 @@ import { GuestbookListResponse } from '../../models/guestbook-list-response';
 
 export interface GetApiGuestbookList$Params {
     page?: number;
+    post?: number;
 }
 
 export function getApiGuestbookList(
@@ -22,6 +23,7 @@ export function getApiGuestbookList(
     const rb = new RequestBuilder(rootUrl, getApiGuestbookList.PATH, 'get');
     if (params) {
         rb.query('page', params.page, {});
+        rb.query('post', params.post, {});
     }
 
     return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(

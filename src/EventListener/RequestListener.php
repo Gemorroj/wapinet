@@ -41,9 +41,6 @@ final readonly class RequestListener
 
         $this->messageBus->dispatch(new RequestMessage(
             $this->clock->now(),
-            $request->getClientIp() ?? '',
-            $request->headers->get('User-Agent', ''),
-            $request->getPathInfo(),
             $userIdentifier,
         ));
     }

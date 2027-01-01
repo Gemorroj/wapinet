@@ -20,28 +20,28 @@
                 <tui-icon icon="@tui.folder" class="home__icon" />
                 <div tuiTitle>
                     Файлообменник
-                    <div tuiSubtitle>Файлов: {{ stats()?.files ?? '—' }}</div>
+                    <div tuiSubtitle>Файлов: {{ stats()?.files | formatNumber }}</div>
                 </div>
             </a>
-            <a tuiCell href="https://forum.wapinet.ru" target="_blank" rel="noopener noreferrer">
+            <a tuiCell routerLink="/forum">
                 <tui-icon icon="@tui.messages-square" class="home__icon" />
                 <div tuiTitle>
                     Форум
-                    <div tuiSubtitle>{{ stats()?.forumTopics ?? '—' }} тем · {{ stats()?.forumPosts ?? '—' }} сообщений</div>
+                    <div tuiSubtitle>{{ stats()?.forumTopics | formatNumber }} тем · {{ stats()?.forumPosts | formatNumber }} сообщений</div>
                 </div>
             </a>
             <a tuiCell routerLink="/gist">
                 <tui-icon icon="@tui.notebook-pen" class="home__icon" />
                 <div tuiTitle>
                     Блоги
-                    <div tuiSubtitle>{{ stats()?.gists ?? '—' }} записей</div>
+                    <div tuiSubtitle>{{ stats()?.gists | formatNumber }} записей</div>
                 </div>
             </a>
             <a tuiCell routerLink="/guestbook">
                 <tui-icon icon="@tui.message-circle" class="home__icon" />
                 <div tuiTitle>
                     Гостевая
-                    <div tuiSubtitle>{{ stats()?.guestbook ?? '—' }} сообщений</div>
+                    <div tuiSubtitle>{{ stats()?.guestbook | formatNumber }} сообщений</div>
                 </div>
             </a>
         </div>

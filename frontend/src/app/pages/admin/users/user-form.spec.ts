@@ -90,6 +90,7 @@ describe('AdminUserForm', () => {
         expect(api.adminUpdate).toHaveBeenCalledWith(1, {
             username: 'bob',
             email: 'bob@example.com',
+            password: null,
             enabled: true,
             admin: true,
             sex: null,
@@ -99,5 +100,29 @@ describe('AdminUserForm', () => {
             vk: 'id123456789',
             info: null,
         });
+    });
+
+    it('sends a new password when it is filled', async () => {
+        const fixture = TestBed.createComponent(AdminUserForm);
+
+        fixture.detectChanges();
+        await fixture.whenStable();
+        await new Promise((resolve) => setTimeout(resolve));
+        fixture.detectChanges();
+
+        const component = fixture.componentInstance as unknown as {
+            newPassword: { set(value: string): void };
+            save(): Promise<void>;
+        };
+
+        component.newPassword.set('new-secret');
+        await component.save();
+
+        expect(api.adminUpdate).toHaveBeenCalledWith(
+            1,
+            expect.objectContaining({
+                password: 'new-secret',
+            }),
+        );
     });
 });

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Serializer;
 
 use App\Exception\PublicErrorInterface;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\ProblemNormalizer;
@@ -45,6 +46,12 @@ final class ApiProblemNormalizer implements NormalizerInterface, SerializerAware
                     $data['detail'] = 0 < $retryAfter
                         ? \sprintf('Слишком много запросов. Повторите через %d с.', $retryAfter)
                         : 'Слишком много запросов. Попробуйте позже.';
+
+                    break;
+                }
+
+                if ($e instanceof NotFoundHttpException && 1 === \preg_match('/^[А-ЯЁа-яё ]+\.$/u', $e->getMessage())) {
+                    $data['detail'] = $e->getMessage();
 
                     break;
                 }

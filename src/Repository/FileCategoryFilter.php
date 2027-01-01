@@ -33,7 +33,7 @@ final class FileCategoryFilter
     private static function condition(FileCategory $category): array
     {
         return match ($category) {
-            FileCategory::Image => self::likeAndIn('image', 'image/%', FileMime::IMAGE_EXTRA),
+            FileCategory::Image => self::image(),
             FileCategory::Video => self::likeAndIn('video', 'video/%', FileMime::VIDEO_EXTRA),
             FileCategory::Audio => self::audio(),
             FileCategory::Office => self::mimeIn('office', [...FileMime::PDF, ...FileMime::WORD, ...FileMime::EXCEL, ...FileMime::RTF]),
@@ -46,6 +46,16 @@ final class FileCategoryFilter
             FileCategory::Windows => self::mimeIn('windows', FileMime::WINDOWS),
             FileCategory::Other => self::other(),
         };
+    }
+
+    /**
+     * @return array{string, array<string, string>}
+     */
+    private static function image(): array
+    {
+        [$dql, $parameters] = self::likeAndIn('image', 'image/%', FileMime::IMAGE_EXTRA);
+
+        return ['('.$dql.') AND f.mimeType <> :image_pdf', $parameters + ['image_pdf' => 'image/pdf']];
     }
 
     /**
@@ -66,8 +76,10 @@ final class FileCategoryFilter
      */
     private static function text(): array
     {
+        [$playlistDql, $playlistParameters] = self::mimeIn('text_playlist', FileMime::PLAYLIST);
+
         return [
-            '(f.mimeType LIKE :text_like OR f.mimeType = :text_xml OR f.mimeType LIKE :text_plus_xml OR f.mimeType = :text_json) AND f.mimeType <> :text_rtf AND f.mimeType NOT LIKE :text_image',
+            '(f.mimeType LIKE :text_like OR f.mimeType = :text_xml OR f.mimeType LIKE :text_plus_xml OR f.mimeType = :text_json) AND f.mimeType <> :text_rtf AND f.mimeType NOT LIKE :text_image AND NOT ('.$playlistDql.')',
             [
                 'text_like' => 'text/%',
                 'text_xml' => 'application/xml',
@@ -75,7 +87,7 @@ final class FileCategoryFilter
                 'text_json' => 'application/json',
                 'text_rtf' => 'text/rtf',
                 'text_image' => 'image/%',
-            ],
+            ] + $playlistParameters,
         ];
     }
 
@@ -85,8 +97,12 @@ final class FileCategoryFilter
     private static function archive(): array
     {
         [$dql, $parameters] = self::mimeIn('archive', FileMime::ARCHIVE);
+        [$zipDql, $zipParameters] = self::mimeIn('archive_zip', FileMime::ZIP);
 
-        return ['('.$dql.') AND f.fileName NOT LIKE :archive_apk', $parameters + ['archive_apk' => '%.apk']];
+        return [
+            '('.$dql.') AND NOT (('.$zipDql.') AND LOWER(f.fileName) LIKE :archive_apk)',
+            $parameters + $zipParameters + ['archive_apk' => '%.apk'],
+        ];
     }
 
     /**
@@ -97,7 +113,7 @@ final class FileCategoryFilter
         [$javaDql, $javaParameters] = self::mimeIn('android_java', [...FileMime::JAVA, ...FileMime::ZIP]);
 
         return [
-            '(f.mimeType = :android_mime OR ('.$javaDql.') AND f.fileName LIKE :android_apk)',
+            '(f.mimeType = :android_mime OR ('.$javaDql.') AND LOWER(f.fileName) LIKE :android_apk)',
             ['android_mime' => FileMime::ANDROID[0], 'android_apk' => '%.apk'] + $javaParameters,
         ];
     }
@@ -109,7 +125,7 @@ final class FileCategoryFilter
     {
         [$dql, $parameters] = self::mimeIn('java', FileMime::JAVA);
 
-        return ['('.$dql.') AND f.fileName NOT LIKE :java_apk', $parameters + ['java_apk' => '%.apk']];
+        return ['('.$dql.') AND LOWER(f.fileName) NOT LIKE :java_apk', $parameters + ['java_apk' => '%.apk']];
     }
 
     /**

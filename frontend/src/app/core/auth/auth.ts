@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { Api } from '../../api/generated/api';
@@ -56,10 +55,8 @@ export class Auth {
 
         try {
             this.userState.set(await this.api.invoke(getApiMe));
-        } catch (error) {
-            if (error instanceof HttpErrorResponse && error.status === 401) {
-                this.clearSession();
-            }
+        } catch {
+            this.clearSession();
         }
     }
 

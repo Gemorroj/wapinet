@@ -8,16 +8,22 @@ use App\Dto\Api\User\AdminUserUpdateRequest;
 use App\Dto\Api\User\ProfileUpdateRequest;
 use App\Dto\Api\User\RegisterRequest;
 use App\Dto\Api\User\SubscriberUpdateRequest;
+use App\Entity\File;
+use App\Entity\Gist;
 use App\Entity\User;
 use App\Entity\UserFriend;
 use App\Entity\UserSubscriber;
+use App\Enum\NotificationSource;
 use App\Exception\PublicHttpException;
 use App\Message\FriendAddMessage;
 use App\Message\FriendDeleteMessage;
+use App\Repository\ApiTokenRepository;
+use App\Repository\NotificationRepository;
 use App\Repository\UserFriendRepository;
 use App\Repository\UserRepository;
 use App\Service\Captcha\CaptchaUnavailableException;
 use App\Service\Captcha\CaptchaVerifierInterface;
+use App\Service\FileManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -28,10 +34,13 @@ final readonly class UserService
     public function __construct(
         private EntityManagerInterface $entityManager,
         private UserRepository $userRepository,
+        private ApiTokenRepository $apiTokenRepository,
         private UserFriendRepository $friendRepository,
+        private NotificationRepository $notificationRepository,
         private PasswordHasherFactoryInterface $passwordHasherFactory,
         private CaptchaVerifierInterface $captchaVerifier,
         private MessageBusInterface $messageBus,
+        private FileManager $fileManager,
     ) {
     }
 
@@ -47,7 +56,9 @@ final readonly class UserService
             throw new PublicHttpException(403, 'Captcha verification failed.');
         }
 
-        if (null !== $this->userRepository->findOneBy(['username' => $payload->username])) {
+        $username = \trim($payload->username);
+
+        if (null !== $this->userRepository->findOneBy(['username' => $username])) {
             throw new PublicHttpException(422, 'Пользователь с таким username уже зарегистрирован.');
         }
 
@@ -56,7 +67,7 @@ final readonly class UserService
         }
 
         $user = new User();
-        $user->setUsername($payload->username);
+        $user->setUsername($username);
         $user->setEmail($payload->email);
         $user->setPlainPassword($payload->password);
         $user->makeEncodedPassword($this->passwordHasherFactory);
@@ -96,6 +107,16 @@ final readonly class UserService
         $user->setEmail($email);
         $user->setEnabled($payload->enabled);
         $user->setAdmin($payload->admin);
+
+        if (null !== $payload->password && '' !== $payload->password) {
+            $user->setPlainPassword($payload->password);
+            $user->makeEncodedPassword($this->passwordHasherFactory);
+
+            foreach ($this->apiTokenRepository->findBy(['user' => $user]) as $apiToken) {
+                $this->entityManager->remove($apiToken);
+            }
+        }
+
         $this->applyProfile($user, $payload);
 
         $this->entityManager->flush();
@@ -109,15 +130,44 @@ final readonly class UserService
             throw new PublicHttpException(422, 'Нельзя удалить собственную учётную запись.');
         }
 
-        $this->entityManager->remove($user);
-        $this->entityManager->flush();
+        $userId = (int) $user->getId();
+        $files = $this->entityManager->getRepository(File::class)->findBy(['user' => $user]);
+        $gists = $this->entityManager->getRepository(Gist::class)->findBy(['user' => $user]);
+        $fileIds = \array_map(static fn (File $file): int => (int) $file->getId(), $files);
+        $gistIds = \array_map(static fn (Gist $gist): int => (int) $gist->getId(), $gists);
+        $oldFiles = \array_map(static fn (File $file): File => clone $file, $files);
+
+        $this->entityManager->wrapInTransaction(function () use ($user, $userId, $files, $gists, $fileIds, $gistIds): void {
+            foreach ($fileIds as $fileId) {
+                $this->notificationRepository->deleteBySource(NotificationSource::File, $fileId);
+            }
+
+            foreach ($gistIds as $gistId) {
+                $this->notificationRepository->deleteBySource(NotificationSource::Gist, $gistId);
+            }
+
+            foreach ($files as $file) {
+                $this->entityManager->remove($file);
+            }
+
+            foreach ($gists as $gist) {
+                $this->entityManager->remove($gist);
+            }
+
+            $this->notificationRepository->deleteBySource(NotificationSource::User, $userId);
+            $this->entityManager->remove($user);
+            $this->entityManager->flush();
+        });
+
+        foreach ($oldFiles as $oldFile) {
+            $this->fileManager->cleanupFile($oldFile);
+        }
     }
 
     public function updateSubscriber(User $user, SubscriberUpdateRequest $payload): void
     {
         $subscriber = $user->getSubscriber() ?? new UserSubscriber();
         $subscriber->setEmailNews($payload->emailNews);
-        $subscriber->setEmailFriends($payload->emailFriends);
         $user->setSubscriber($subscriber);
 
         $this->entityManager->persist($user);

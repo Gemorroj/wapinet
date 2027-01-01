@@ -160,7 +160,7 @@ index files
     type = plain
     source = files
     path = /var/lib/manticore/files
-    morphology = stem_ru, stem_en, soundex
+    morphology = stem_enru, soundex, metaphone
     html_strip = 0
     min_infix_len = 3
     min_word_len = 2
@@ -189,7 +189,7 @@ index users
     type = plain
     source = users
     path = /var/lib/manticore/users
-    morphology = stem_ru, stem_en, soundex
+    morphology = stem_enru, soundex, metaphone
     html_strip = 0
     min_infix_len = 3
     min_word_len = 2
@@ -219,7 +219,42 @@ index gist
     type = plain
     source = gist
     path = /var/lib/manticore/gist
-    morphology = stem_ru, stem_en, soundex
+    morphology = stem_enru, soundex, metaphone
+    html_strip = 0
+    min_infix_len = 3
+    min_word_len = 2
+    expand_keywords = 1
+    index_exact_words = 1
+    charset_table = 0..9, english, russian, _
+}
+
+source forum_post:config
+{
+    sql_query = \
+        SELECT p.id, \
+        p.message, \
+        t.subject, \
+        t.forum_id, \
+        t.id AS topic_id, \
+        p.user_id, \
+        UNIX_TIMESTAMP(p.created_at) AS created_at_ts \
+        FROM forum_post AS p \
+        INNER JOIN forum_topic AS t ON t.id = p.topic_id
+
+    sql_field_string = message
+    sql_field_string = subject
+    sql_attr_uint = forum_id
+    sql_attr_uint = topic_id
+    sql_attr_uint = user_id
+    sql_attr_timestamp = created_at_ts
+}
+
+index forum_post
+{
+    type = plain
+    source = forum_post
+    path = /var/lib/manticore/forum_post
+    morphology = stem_enru, soundex, metaphone
     html_strip = 0
     min_infix_len = 3
     min_word_len = 2
@@ -371,10 +406,6 @@ wapinet.ru {
         -Server
     }
 
-    request_body {
-        max_size 55MiB
-    }
-
     log {
         output file /var/log/frankenphp/wapinet-access.log {
             roll_size 100MiB
@@ -384,14 +415,27 @@ wapinet.ru {
         format json
     }
 
+    # Let Symfony authorize and label files, then serve their bytes directly from Caddy.
+    request_header X-Sendfile-Type x-accel-redirect
+    request_header X-Accel-Mapping /var/www/wapinet/public/=/public/,/var/www/wapinet/var/tmp/=/var/tmp/
+
+    intercept {
+        @accel header X-Accel-Redirect *
+        handle_response @accel {
+            root /var/www/wapinet
+            rewrite * {resp.header.X-Accel-Redirect}
+            method * GET
+            header -X-Accel-Redirect
+            header X-Content-Type-Options "nosniff"
+            file_server
+        }
+    }
+
     @hidden {
         path_regexp hidden (^|/)\.
         not path /.well-known/*
     }
     respond @hidden 404
-
-    @forum path_regexp forum ^/forum(.*)$
-    redir @forum https://forum.wapinet.ru{re.forum.1} 301
 
     @php path /api /api/* /media/cache/resolve /media/cache/resolve/* /index.php /_profiler /_profiler/* /_wdt /_wdt/*
     handle @php {
@@ -465,10 +509,10 @@ php-zts bin/console cache:warmup --env=prod
 
 ```bash
 chown -R root:root .
-mkdir -p public/static/file public/media/cache/resolve/thumbnail/static public/media/cache/thumbnail/static
-chown -R frankenphp:frankenphp var public/static/file public/media/cache
+mkdir -p public/static/file public/static/forum public/media/cache/resolve/thumbnail/static public/media/cache/thumbnail/static
+chown -R frankenphp:frankenphp var public/static/file public/static/forum public/media/cache
 chmod -R u+rwX,g+rwX,o-rwx var
-chmod -R u+rwX,go+rX,go-w public/static/file public/media/cache
+chmod -R u+rwX,go+rX,go-w public/static/file public/static/forum public/media/cache
 ```
 
 ## СУБД
@@ -481,13 +525,15 @@ mysql -u root -p
 CREATE DATABASE IF NOT EXISTS wapinet CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE USER 'wapinet'@'127.0.0.1' IDENTIFIED BY 'password';
 GRANT ALL ON wapinet.* TO 'wapinet'@'127.0.0.1';
-GRANT SELECT ON forum.* TO 'wapinet'@'127.0.0.1';
 QUIT;
 ```
+
+Перенос старого форума PunBB описан отдельно в [`FORUM_MIGRATION.md`](FORUM_MIGRATION.md).
 
 ```bash
 rsync -aH --info=progress2 --partial --chown=frankenphp:frankenphp -e 'ssh -p 2200' root@oldip:/var/www/wapinet/public/static/file/ /var/www/wapinet/public/static/file/
 mysql -h 127.0.0.1 -u wapinet -p wapinet < wapinet.sql
+sudo -u frankenphp php-zts bin/console doctrine:migrations:migrate --no-interaction --env=prod
 
 # Первичная индексация Manticore и загрузка таблиц в searchd
 sudo -u manticore env MYSQL_LIB=libmysqlclient.so.24 /usr/bin/indexer --rotate --all
@@ -548,16 +594,22 @@ systemctl enable --now messenger scheduler
 
 ## Обновление
 
+Перед обновлением сделайте резервную копию баз данных:
+
 ```bash
-cd /var/www/wapinet
-git pull
-php-zts ../composer.phar install --no-dev --optimize-autoloader
-php-zts bin/console cache:clear --env=prod
-php-zts bin/console cache:warmup --env=prod
-chown -R frankenphp:frankenphp var
-chmod -R u+rwX,g+rwX,o-rwx var
-systemctl restart messenger scheduler
-systemctl restart frankenphp
+sudo /var/www/wapinet/bin/dump-databases.sh /var/backups/wapinet
+```
+
+```bash
+sudo /var/www/wapinet/bin/update-app.sh
+```
+
+Если в репозитории менялись systemd-юниты (`bin/**/*.service.dist`) или пример Caddyfile, обнови соответствующие файлы на сервере и выполни `systemctl daemon-reload`.
+
+Обновление баз GeoIP:
+
+```bash
+sudo /var/www/wapinet/bin/update-geoip.sh
 ```
 
 `systemctl reload frankenphp` перезагружает только Caddyfile. После изменения PHP-кода нужен `restart`: в `opcache.validate_timestamps=0` старый код иначе останется в OPcache/worker’ах. Изменение параметров `output file` в блоке `log` тоже требует `restart`, а не `reload`.

@@ -11,7 +11,7 @@
             <tui-icon icon="@tui.refresh-cw" />
             Обновить
         </button>
-        <span>Всего: {{ count() }}</span>
+        <span>Всего: {{ count() | formatNumber }}</span>
         @if (lastUpdated(); as updated) {
             <span>Обновлено: {{ updated | date: 'HH:mm:ss' }}</span>
         }

@@ -2,11 +2,7 @@
     <div tuiNotification appearance="negative">{{ error() }}</div>
 }
 
-<tui-textfield tuiChevron>
-    <label tuiLabel>Пол</label>
-    <input tuiSelect name="sex" [ngModelOptions]="{ standalone: true }" [ngModel]="sex()" (ngModelChange)="setSex($event)" />
-    <tui-data-list-wrapper *tuiDropdown [items]="sexOptions" />
-</tui-textfield>
+<app-select label="Пол" name="sex" [options]="sexOptions" [value]="value().sex" (valueChange)="patch({ sex: $event })" />
 
 <tui-textfield>
     <label tuiLabel>Дата рождения</label>
@@ -20,13 +16,9 @@
     />
 </tui-textfield>
 
-<tui-textfield tuiChevron>
-    <label tuiLabel>Часовой пояс</label>
-    <input tuiSelect name="timezone" [ngModelOptions]="{ standalone: true }" [ngModel]="timezone()" (ngModelChange)="setTimezone($event)" />
-    <tui-data-list-wrapper *tuiDropdown [items]="timezoneOptions()" />
-</tui-textfield>
+<app-select label="Часовой пояс" name="timezone" [options]="timezoneOptions()" [value]="value().timezone" (valueChange)="patch({ timezone: $event })" />
 
-<tui-textfield tuiChevron [content]="countrySelected">
+<tui-textfield tuiChevron [tuiTextfieldCleaner]="false" [content]="countrySelected">
     <label tuiLabel>Страна</label>
     <input tuiSelect name="country" [ngModelOptions]="{ standalone: true }" [ngModel]="country()" (ngModelChange)="setCountry($event)" />
     <tui-data-list-wrapper *tuiDropdown [items]="countryOptions()" [itemContent]="countryOption" />

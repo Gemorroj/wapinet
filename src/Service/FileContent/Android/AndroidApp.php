@@ -3,6 +3,7 @@
 namespace App\Service\FileContent\Android;
 
 use App\Service\Archiver\ArchiveZip;
+use App\Service\FileSystem\ArchivePath;
 use App\Service\FileSystem\Storage;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -113,66 +114,113 @@ class AndroidApp
     {
         $best = null;
         $bestSize = 0;
+        $directory = $this->temporaryDirectory();
 
-        foreach ($this->apk->getIconEntries() as $entry) {
-            $extension = \strtolower(\pathinfo($entry, \PATHINFO_EXTENSION));
-
-            // Adaptive icons are XML: only the bitmap layers can be used as a preview.
-            if (!\in_array($extension, ['png', 'jpg', 'jpeg', 'webp'], true)) {
-                continue;
-            }
-
-            try {
-                $this->archiveZip->extractEntry(
-                    new BaseFile($this->storage->absolute($url), false),
-                    $entry,
-                    $this->tmpDir
-                );
-            } catch (\Exception $e) {
-                continue;
-            }
-
-            $tmp = $this->tmpDir.'/'.$entry;
-            $size = (int) \filesize($tmp);
-
-            if ($size > $bestSize) {
-                if (null !== $best) {
-                    @\unlink($this->tmpDir.'/'.$best);
+        try {
+            foreach ($this->apk->getIconEntries() as $entry) {
+                $entry = ArchivePath::normalize($entry);
+                if (null === $entry) {
+                    continue;
                 }
 
-                $best = $entry;
-                $bestSize = $size;
-            } else {
-                @\unlink($tmp);
+                $extension = \strtolower(\pathinfo($entry, \PATHINFO_EXTENSION));
+
+                // Adaptive icons are XML: only the bitmap layers can be used as a preview.
+                if (!\in_array($extension, ['png', 'jpg', 'jpeg', 'webp'], true)) {
+                    continue;
+                }
+
+                try {
+                    $this->archiveZip->extractEntry(
+                        new BaseFile($this->storage->absolute($url), false),
+                        $entry,
+                        $directory
+                    );
+                } catch (\Exception $e) {
+                    continue;
+                }
+
+                $tmp = $this->extractedFile($directory, $entry);
+                if (null === $tmp) {
+                    continue;
+                }
+
+                $size = (int) \filesize($tmp);
+
+                if ($size > $bestSize) {
+                    if (null !== $best) {
+                        @\unlink($best);
+                    }
+
+                    $best = $tmp;
+                    $bestSize = $size;
+                } else {
+                    @\unlink($tmp);
+                }
             }
+
+            if (null === $best) {
+                return false;
+            }
+
+            $this->filesystem->rename($best, $this->storage->absolute($screenshot));
+
+            return true;
+        } finally {
+            $this->filesystem->remove($directory);
         }
-
-        if (null === $best) {
-            return false;
-        }
-
-        $this->filesystem->rename($this->tmpDir.'/'.$best, $this->storage->absolute($screenshot));
-
-        return true;
     }
 
     private function extractIcon(string $icon, string $url, string $screenshot): bool
     {
+        $entry = ArchivePath::normalize($icon);
+        if (null === $entry) {
+            return false;
+        }
+
+        $directory = $this->temporaryDirectory();
+
         try {
             $this->archiveZip->extractEntry(
                 new BaseFile($this->storage->absolute($url), false),
-                $icon,
-                $this->tmpDir
+                $entry,
+                $directory
             );
+            $source = $this->extractedFile($directory, $entry);
+            if (null === $source) {
+                return false;
+            }
+
             $this->filesystem->rename(
-                $this->tmpDir.'/'.$icon,
+                $source,
                 $this->storage->absolute($screenshot)
             );
 
             return true;
         } catch (\Exception $e) {
+            return false;
+        } finally {
+            $this->filesystem->remove($directory);
+        }
+    }
+
+    private function temporaryDirectory(): string
+    {
+        $directory = $this->tmpDir.'/android_'.\bin2hex(\random_bytes(8));
+        $this->filesystem->mkdir($directory);
+
+        return $directory;
+    }
+
+    private function extractedFile(string $directory, string $entry): ?string
+    {
+        $root = \realpath($directory);
+        $path = \realpath($directory.'/'.$entry);
+
+        if (false === $root || false === $path || !\is_file($path) || !\str_starts_with($path, $root.\DIRECTORY_SEPARATOR)) {
+            return null;
         }
 
-        return false;
+        return $path;
     }
 }

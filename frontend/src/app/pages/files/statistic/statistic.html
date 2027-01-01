@@ -14,7 +14,7 @@
         <div class="app-list">
             <div tuiCell>
                 <div tuiTitle>Файлов</div>
-                <div tuiTitle>{{ data.countFiles }}</div>
+                <div tuiTitle>{{ data.countFiles | formatNumber }}</div>
             </div>
             <div tuiCell>
                 <div tuiTitle>Объём</div>
@@ -22,7 +22,7 @@
             </div>
             <div tuiCell>
                 <div tuiTitle>Просмотров</div>
-                <div tuiTitle>{{ data.countViews }}</div>
+                <div tuiTitle>{{ data.countViews | formatNumber }}</div>
             </div>
         </div>
 
@@ -31,9 +31,9 @@
 
             <div class="app-list">
                 @for (user of data.users; track user.username) {
-                    <a tuiCell [routerLink]="['/files']" [queryParams]="{ user: user.username }">
+                    <a tuiCell [routerLink]="['/user/profile', user.username]">
                         <div tuiTitle>{{ user.username }}</div>
-                        <span tuiBadge appearance="neutral">{{ user.uploads }}</span>
+                        <span tuiBadge appearance="neutral">{{ user.uploads | formatNumber }}</span>
                     </a>
                 }
             </div>

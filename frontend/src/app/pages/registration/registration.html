@@ -5,7 +5,7 @@
         <div tuiNotification appearance="negative">{{ error() }}</div>
     }
 
-    <form tuiCardLarge="compact" appearance="floating" class="registration__form" (ngSubmit)="submit()" (focusin)="captchaActive.set(true)">
+    <form tuiCardLarge="compact" appearance="floating" class="registration__form" ngNativeValidate (ngSubmit)="submit()" (focusin)="captchaActive.set(true)">
         <h1 class="app-form-title">Регистрация</h1>
 
         <tui-textfield>

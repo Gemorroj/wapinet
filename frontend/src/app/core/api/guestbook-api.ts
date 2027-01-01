@@ -14,8 +14,8 @@ import { GuestbookCreateRequest, GuestbookListResponse, GuestbookMessageResponse
 export class GuestbookApi {
     private readonly api = inject(Api);
 
-    list(page = 1): Promise<GuestbookListResponse> {
-        return this.api.invoke(getApiGuestbookList, { page });
+    list(page = 1, post: number | null = null): Promise<GuestbookListResponse> {
+        return this.api.invoke(getApiGuestbookList, null === post ? { page } : { page, post });
     }
 
     create(body: GuestbookCreateRequest): Promise<GuestbookMessageResponse> {

@@ -8,7 +8,6 @@ final readonly class SubscriberUpdateRequest
 {
     public function __construct(
         public bool $emailNews = false,
-        public bool $emailFriends = false,
     ) {
     }
 }

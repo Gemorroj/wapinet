@@ -9,7 +9,7 @@
 
     @if (loading()) {
         <tui-loader [loading]="true" />
-    } @else {
+    } @else if (loaded()) {
         <form tuiCardLarge="compact" appearance="floating" class="edit__form" (ngSubmit)="submit()">
             <h1 class="app-form-title">Редактирование профиля</h1>
 

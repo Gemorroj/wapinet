@@ -15,7 +15,11 @@
             <h2 class="app-title">Мониторинг</h2>
             @if (!refreshing()) {
                 <span tuiBadge [appearance]="problemList.length > 0 ? 'negative' : 'positive'">
-                    {{ problemList.length > 0 ? 'Проблем: ' + problemList.length : 'Всё в порядке' }}
+                    @if (problemList.length > 0) {
+                        Проблем: {{ problemList.length | formatNumber }}
+                    } @else {
+                        Всё в порядке
+                    }
                 </span>
             }
             @if (updatedAt()) {
@@ -90,7 +94,7 @@
                             @if (data.async === null || data.async === undefined) {
                                 <span tuiBadge appearance="warning">Неизвестно</span>
                             } @else {
-                                {{ data.async }}
+                                {{ data.async | formatNumber }}
                             }
                         </dd>
                         <dt>Очередь failed</dt>
@@ -98,7 +102,7 @@
                             @if (data.failed === null || data.failed === undefined) {
                                 <span tuiBadge appearance="warning">Неизвестно</span>
                             } @else if (data.failed > 0) {
-                                <span tuiBadge appearance="negative">{{ data.failed }}</span>
+                                <span tuiBadge appearance="negative">{{ data.failed | formatNumber }}</span>
                             } @else {
                                 <span tuiBadge appearance="positive">0</span>
                             }
@@ -109,30 +113,16 @@
                             {{ failedMessages() !== null ? 'Скрыть ошибки' : 'Показать ошибки' }}
                         </button>
                         @if (data.failed !== null && data.failed !== undefined && data.failed > 0) {
-                            @if (pendingAction() === 'retry-failed') {
-                                <button
-                                    tuiButton
-                                    type="button"
-                                    size="s"
-                                    appearance="primary-destructive"
-                                    [disabled]="runningAction() !== null"
-                                    (click)="runAction('retry-failed')"
-                                >
-                                    Да, повторить
-                                </button>
-                                <button tuiButton type="button" size="s" appearance="secondary" (click)="pendingAction.set(null)">Отмена</button>
-                            } @else {
-                                <button
-                                    tuiButton
-                                    type="button"
-                                    size="s"
-                                    appearance="secondary"
-                                    [disabled]="runningAction() !== null"
-                                    (click)="confirmAction('retry-failed')"
-                                >
-                                    Повторить
-                                </button>
-                            }
+                            <button
+                                tuiButton
+                                type="button"
+                                size="s"
+                                appearance="secondary"
+                                [disabled]="runningAction() !== null"
+                                (click)="confirmAction('retry-failed')"
+                            >
+                                Повторить
+                            </button>
                         }
                     </div>
                     @if (failedLoading()) {
@@ -218,30 +208,9 @@
                     </dl>
                     @if (data.checked) {
                         <div class="app-actions">
-                            @if (pendingAction() === 'test-mail') {
-                                <button
-                                    tuiButton
-                                    type="button"
-                                    size="s"
-                                    appearance="primary-destructive"
-                                    [disabled]="runningAction() !== null"
-                                    (click)="runAction('test-mail')"
-                                >
-                                    Отправить
-                                </button>
-                                <button tuiButton type="button" size="s" appearance="secondary" (click)="pendingAction.set(null)">Отмена</button>
-                            } @else {
-                                <button
-                                    tuiButton
-                                    type="button"
-                                    size="s"
-                                    appearance="secondary"
-                                    [disabled]="runningAction() !== null"
-                                    (click)="confirmAction('test-mail')"
-                                >
-                                    Проверить отправку
-                                </button>
-                            }
+                            <button tuiButton type="button" size="s" appearance="secondary" [disabled]="runningAction() !== null" (click)="openTestMail()">
+                                Проверить отправку
+                            </button>
                         </div>
                     }
                 }
@@ -269,13 +238,13 @@
                         <dt>Realpath-кэш</dt>
                         <dd>{{ bytes(data.realpathCacheSizeUsed) }} из {{ bytes(data.realpathCacheSizeAllowed) }}</dd>
                         <dt>Расширения</dt>
-                        <dd>{{ data.extensions.length }}</dd>
+                        <dd>{{ data.extensions.length | formatNumber }}</dd>
                         <dt>Opcache</dt>
                         <dd>
                             @if (data.opcache.enabled) {
-                                скриптов: {{ data.opcache.cachedScripts ?? '—' }}, память: {{ bytes(data.opcache.usedMemory) }} /
-                                {{ bytes(data.opcache.freeMemory) }}, попаданий: {{ data.opcache.hits ?? '—' }}, промахов: {{ data.opcache.misses ?? '—' }},
-                                интернированных строк: {{ data.opcache.cachedInternedStrings ?? '—' }}
+                                скриптов: {{ data.opcache.cachedScripts | formatNumber }}, память: {{ bytes(data.opcache.usedMemory) }} /
+                                {{ bytes(data.opcache.freeMemory) }}, попаданий: {{ data.opcache.hits | formatNumber }}, промахов:
+                                {{ data.opcache.misses | formatNumber }}, интернированных строк: {{ data.opcache.cachedInternedStrings | formatNumber }}
                             } @else {
                                 Выключен
                             }
@@ -283,8 +252,9 @@
                         <dt>APCu</dt>
                         <dd>
                             @if (data.apcu.enabled) {
-                                переменных: {{ data.apcu.cachedVariables ?? '—' }}, память: {{ bytes(data.apcu.usedMemory) }} /
-                                {{ bytes(data.apcu.freeMemory) }}, попаданий: {{ data.apcu.hits ?? '—' }}, промахов: {{ data.apcu.misses ?? '—' }}
+                                переменных: {{ data.apcu.cachedVariables | formatNumber }}, память: {{ bytes(data.apcu.usedMemory) }} /
+                                {{ bytes(data.apcu.freeMemory) }}, попаданий: {{ data.apcu.hits | formatNumber }}, промахов:
+                                {{ data.apcu.misses | formatNumber }}
                             } @else {
                                 Выключен
                             }
@@ -319,9 +289,9 @@
                         <dt>SQL-режим</dt>
                         <dd>{{ data.sqlMode }}</dd>
                         <dt>Макс. соединений</dt>
-                        <dd>{{ data.maxConnections }}</dd>
+                        <dd>{{ data.maxConnections | formatNumber }}</dd>
                         <dt>Пик соединений</dt>
-                        <dd>{{ data.maxUsedConnections }}</dd>
+                        <dd>{{ data.maxUsedConnections | formatNumber }}</dd>
                         <dt>Аптайм</dt>
                         <dd>{{ duration(data.uptime) }}</dd>
                         <dt>Буфер InnoDB</dt>
@@ -377,12 +347,12 @@
                         <dt>Версия</dt>
                         <dd>{{ data.version }}</dd>
                         <dt>Модули</dt>
-                        <dd>{{ data.listModules.length }}</dd>
+                        <dd>{{ data.listModules.length | formatNumber }}</dd>
                         <dt>Потоки</dt>
                         <dd>
-                            {{ data.threads.length }}
+                            {{ data.threads.length | formatNumber }}
                             @if (data.reservedThreadCount) {
-                                (резерв: {{ data.reservedThreadCount }})
+                                (резерв: {{ data.reservedThreadCount | formatNumber }})
                             }
                         </dd>
                         @for (process of data.processes; track process.pid) {
@@ -392,7 +362,7 @@
                     </dl>
                     @if (data.threads.length > 0) {
                         <details class="admin-card__details">
-                            <summary>Потоки ({{ data.threads.length }})</summary>
+                            <summary>Потоки ({{ data.threads.length | formatNumber }})</summary>
                             <div class="admin-card__table-wrap">
                                 <table class="admin-card__table">
                                     <thead>
@@ -409,7 +379,7 @@
                                             <tr>
                                                 <td>{{ thread.index }}</td>
                                                 <td>{{ thread.state }}{{ thread.busy ? ' (занят)' : '' }}</td>
-                                                <td>{{ thread.requestCount }}</td>
+                                                <td>{{ thread.requestCount | formatNumber }}</td>
                                                 <td>{{ bytes(thread.memoryUsage) }}</td>
                                                 <td>{{ thread.currentUri ? thread.currentMethod + ' ' + thread.currentUri : '—' }}</td>
                                             </tr>
@@ -465,7 +435,7 @@
                             @if (data.apparmor) {
                                 {{ data.apparmor.enabled ? 'Вкл.' : 'Выкл.' }}
                                 @if (data.apparmor.enabled) {
-                                    (профилей: {{ data.apparmor.profilesCount }}, процессов: {{ data.apparmor.processesCount }})
+                                    (профилей: {{ data.apparmor.profilesCount | formatNumber }}, процессов: {{ data.apparmor.processesCount | formatNumber }})
                                 }
                             } @else {
                                 Отсутствует
@@ -476,7 +446,7 @@
                             <dd>{{ cpu.processors[0]?.model || '—' }}</dd>
                             <dt>Ядра</dt>
                             <dd>
-                                физических: {{ cpu.cores }}, виртуальных: {{ cpu.virtual }}
+                                физических: {{ cpu.cores | formatNumber }}, виртуальных: {{ cpu.virtual | formatNumber }}
                                 @if (cpu.hyperThreading) {
                                     (HT)
                                 }
@@ -500,8 +470,8 @@
                                 @for (network of data.network; track network.name) {
                                     <dt>{{ network.name }} ({{ network.state ?? '—' }})</dt>
                                     <dd>
-                                        отправлено: {{ bytes(network.statsSent?.bytes) }} (ошибок: {{ network.statsSent?.errors ?? '—' }}), получено:
-                                        {{ bytes(network.statsReceived?.bytes) }} (ошибок: {{ network.statsReceived?.errors ?? '—' }})
+                                        отправлено: {{ bytes(network.statsSent?.bytes) }} (ошибок: {{ network.statsSent?.errors | formatNumber }}), получено:
+                                        {{ bytes(network.statsReceived?.bytes) }} (ошибок: {{ network.statsReceived?.errors | formatNumber }})
                                     </dd>
                                 }
                             </dl>
@@ -536,4 +506,50 @@
             </div>
         </section>
     </div>
+
+    <app-confirm-dialog
+        [open]="pendingAction() === 'retry-failed'"
+        (openChange)="onActionOpenChange('retry-failed', $event)"
+        label="Повторить отправку?"
+        message="Сообщения из очереди failed будут отправлены повторно."
+        confirmLabel="Повторить"
+        [destructive]="false"
+        [busy]="runningAction() !== null"
+        (confirmed)="runAction('retry-failed')"
+    />
+
+    <ng-template
+        [tuiDialog]="pendingAction() === 'test-mail'"
+        (tuiDialogChange)="onTestMailOpenChange($event)"
+        [tuiDialogOptions]="{ label: 'Отправить тестовое письмо', size: 's' }"
+    >
+        <form class="admin-monitoring__mail" (ngSubmit)="sendTestMail()">
+            @if (testMailError(); as error) {
+                <div tuiNotification appearance="negative">{{ error }}</div>
+            }
+
+            <tui-textfield>
+                <label tuiLabel>Email получателя</label>
+                <input
+                    tuiInput
+                    type="email"
+                    name="testMailRecipient"
+                    maxlength="180"
+                    autocomplete="email"
+                    placeholder="name@example.com"
+                    [ngModel]="testMailRecipient()"
+                    (ngModelChange)="testMailRecipient.set($event)"
+                />
+            </tui-textfield>
+
+            <div class="app-form-actions">
+                <button tuiButton type="button" size="s" appearance="flat" [disabled]="runningAction() !== null" (click)="pendingAction.set(null)">
+                    Отмена
+                </button>
+                <button tuiButton type="submit" size="s" [disabled]="runningAction() !== null">
+                    {{ runningAction() === 'test-mail' ? 'Отправляем…' : 'Отправить' }}
+                </button>
+            </div>
+        </form>
+    </ng-template>
 </section>

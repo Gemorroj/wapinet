@@ -10,6 +10,7 @@ use App\Dto\Api\Archiver\ArchiveSourceRequest;
 use App\Exception\PublicHttpException;
 use App\Service\Api\Archiver\Archiver;
 use App\Service\Api\Archiver\ArchiveSourceResolver;
+use App\Service\FileManager;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -198,7 +199,7 @@ final class ArchiverController extends AbstractController
         $response = new BinaryFileResponse($archiver->filePath($archive, $path));
         $response->setContentDisposition(
             ResponseHeaderBag::DISPOSITION_ATTACHMENT,
-            \basename(\str_replace('\\', '/', $path)),
+            FileManager::sanitizeFileName($path),
         );
         $response->headers->set('Content-Type', 'application/octet-stream');
 

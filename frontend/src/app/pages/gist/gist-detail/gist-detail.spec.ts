@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { provideTaiga } from '@taiga-ui/core';
 import { BehaviorSubject } from 'rxjs';
 
 import { GistsApi } from '../../../core/api/gists-api';
+import { ActionMenu } from '../../../shared/action-menu/action-menu';
 import { GistDetail } from './gist-detail';
 
 describe('GistDetail', () => {
@@ -46,7 +48,7 @@ describe('GistDetail', () => {
         fixture.destroy();
     });
 
-    it('keeps edit and delete actions in the header pill', async () => {
+    it('puts edit and delete actions into the header menu', async () => {
         const fixture = TestBed.createComponent(GistDetail);
 
         await fixture.whenStable();
@@ -54,17 +56,22 @@ describe('GistDetail', () => {
 
         const element = fixture.nativeElement as HTMLElement;
         const head = element.querySelector('.app-comment__head') as HTMLElement;
-        const group = head.querySelector('.app-action-group') as HTMLElement;
+        const trigger = head.querySelector('app-action-menu > button') as HTMLButtonElement;
+        const menu = fixture.debugElement.query(By.directive(ActionMenu)).componentInstance as ActionMenu;
 
-        expect(group.querySelector('a[aria-label="Редактировать"]')).not.toBeNull();
-        expect(group.querySelector('button[aria-label="Удалить"]')).not.toBeNull();
+        expect(trigger.getAttribute('aria-label')).toBe('Действия с записью');
+        expect(menu.items().map((item) => item.label)).toEqual(['Редактировать', 'Удалить']);
+        expect(menu.items()[0].link).toEqual(['/gist/edit', 1]);
+        expect(menu.items()[1].destructive).toBe(true);
 
-        (group.querySelector('button[aria-label="Удалить"]') as HTMLButtonElement).click();
-        fixture.detectChanges();
+        const component = fixture.componentInstance as unknown as {
+            onAction(action: string): void;
+            pendingDelete: { (): boolean };
+        };
 
-        expect(group.textContent).toContain('Удалить');
-        expect(group.textContent).toContain('Отмена');
-        expect(group.querySelector('a[aria-label="Редактировать"]')).toBeNull();
+        component.onAction('delete');
+
+        expect(component.pendingDelete()).toBe(true);
 
         fixture.destroy();
     });

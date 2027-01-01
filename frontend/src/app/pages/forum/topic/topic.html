@@ -1,0 +1,207 @@
+<section class="forum-topic app-page">
+    <app-breadcrumbs [items]="breadcrumbs()" />
+
+    @if (error()) {
+        <div tuiNotification appearance="negative">{{ error() }}</div>
+    }
+    @if (notice()) {
+        <div tuiNotification appearance="positive">{{ notice() }}</div>
+    }
+
+    @if (loading()) {
+        <tui-loader [loading]="true" />
+    }
+
+    @if (topic(); as item) {
+        <div class="forum-topic__head">
+            <div class="forum-topic__title">
+                @if (item.sticky) {
+                    <tui-icon class="forum-topic__icon" icon="@tui.pin" tuiHint="Закреплена" aria-label="Закреплена" />
+                }
+                @if (item.closed) {
+                    <tui-icon class="forum-topic__icon" icon="@tui.lock" tuiHint="Закрыта" aria-label="Закрыта" />
+                }
+                <h1 class="app-title">{{ item.subject }}</h1>
+            </div>
+            <div class="forum-topic__stats app-row-meta">
+                <span class="forum-topic__stat">
+                    <tui-icon icon="@tui.message-circle" />
+                    {{ item.replies | formatNumber }} {{ plural(item.replies, 'ответ', 'ответа', 'ответов') }}
+                </span>
+                <span class="forum-topic__stat">
+                    <tui-icon icon="@tui.eye" />
+                    {{ item.views | formatNumber }} {{ plural(item.views, 'просмотр', 'просмотра', 'просмотров') }}
+                </span>
+            </div>
+            <div class="forum-topic__actions">
+                @if (auth.authenticated()) {
+                    <button
+                        tuiButton
+                        type="button"
+                        size="s"
+                        [appearance]="subscribed() ? 'flat' : 'secondary'"
+                        [disabled]="subscribing()"
+                        [attr.aria-pressed]="subscribed()"
+                        (click)="toggleSubscription()"
+                    >
+                        <tui-icon [icon]="subscribed() ? '@tui.bookmark-check' : '@tui.bookmark'" />
+                        {{ subscribed() ? 'В избранном' : 'В избранное' }}
+                    </button>
+                }
+                @if (auth.isAdmin()) {
+                    <app-action-menu
+                        class="forum-topic__menu"
+                        label="Действия с темой"
+                        [disabled]="moderating()"
+                        [items]="topicActions()"
+                        (action)="onTopicAction($event)"
+                    />
+                }
+            </div>
+        </div>
+
+        <div class="forum-topic__posts">
+            @for (post of posts(); track post.id) {
+                <article class="app-comment" [attr.id]="'post-' + post.id" [class.forum-topic__post_target]="highlightedPostId() === post.id">
+                    <header class="app-comment__head">
+                        <app-user-avatar size="xs" [avatarUrl]="post.avatarUrl" [alt]="post.user?.username ?? 'Аноним'" [isOnline]="post.isOnline" />
+
+                        <div class="app-comment__identity">
+                            @if (post.user; as user) {
+                                <a class="app-comment__author" [routerLink]="['/user/profile', user.username]">{{ user.username }}</a>
+                            } @else {
+                                <span class="app-comment__author">Аноним</span>
+                            }
+                            <a
+                                class="app-comment__meta forum-topic__permalink"
+                                [routerLink]="['/forum/topic', post.topicId]"
+                                [queryParams]="{ post: post.id }"
+                                title="Ссылка на сообщение"
+                                >{{ post.createdAt | relativeDate }}</a
+                            >
+                            @if (post.updatedAt) {
+                                <span class="app-comment__meta">Обновлено {{ post.updatedAt | relativeDate }}</span>
+                            }
+                        </div>
+
+                        @if (post.canEdit || post.canDelete) {
+                            <div class="app-comment__actions">
+                                <app-action-menu size="xs" label="Действия с сообщением" [items]="postActions(post)" (action)="onPostAction(post, $event)" />
+                            </div>
+                        }
+                    </header>
+
+                    <div class="app-comment__body">
+                        @if (editingId() === post.id) {
+                            <div class="forum-topic__edit">
+                                <app-bbcode-editor
+                                    label="Сообщение"
+                                    name="editMessage"
+                                    [limit]="60000"
+                                    [value]="editMessage()"
+                                    (valueChange)="editMessage.set($event)"
+                                />
+                                <p class="app-hint">Добавить вложения: до 5 файлов, до 20 МБ каждый</p>
+                                <app-file-source
+                                    [multiple]="true"
+                                    [loading]="savingEdit()"
+                                    [files]="editFiles()"
+                                    (filesChange)="editFiles.set($event)"
+                                    [url]="editUrl()"
+                                    (urlChange)="editUrl.set($event)"
+                                />
+                                <div class="app-form-actions">
+                                    <button tuiButton type="button" size="s" appearance="flat" (click)="cancelEdit()">Отмена</button>
+                                    <button tuiButton type="button" size="s" [disabled]="savingEdit()" (click)="saveEdit(post.id)">Сохранить</button>
+                                </div>
+                            </div>
+                        } @else {
+                            <div class="forum-topic__text" appCodeHighlight [innerHTML]="post.messageHtml" (click)="openImage($event)"></div>
+                        }
+
+                        @if (post.attachments.length > 0) {
+                            <ul class="forum-topic__attachments">
+                                @for (attachment of post.attachments; track attachment.id) {
+                                    <li>
+                                        <a [href]="attachment.url">{{ attachment.originalName }}</a>
+                                        <span class="app-row-meta">{{ attachment.downloads | formatNumber }} скач.</span>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+
+        <app-pagination [total]="total()" [perPage]="perPage()" [page]="page()" (pageChange)="goToPage($event)" />
+
+        @if (auth.authenticated()) {
+            @if (!item.closed) {
+                <form tuiCardLarge="compact" appearance="floating" class="forum-topic__reply" (ngSubmit)="reply()">
+                    <h2 class="app-form-title">Ответить</h2>
+                    <app-bbcode-editor
+                        label="Сообщение"
+                        name="message"
+                        [rows]="5"
+                        [limit]="60000"
+                        [value]="replyMessage()"
+                        (valueChange)="replyMessage.set($event)"
+                    />
+                    <div class="forum-topic__attachments-field">
+                        <p class="app-hint">Вложения: до 5 файлов, до 20 МБ каждый</p>
+                        <app-file-source
+                            [multiple]="true"
+                            [loading]="sending()"
+                            [files]="replyFiles()"
+                            (filesChange)="replyFiles.set($event)"
+                            [url]="replyUrl()"
+                            (urlChange)="replyUrl.set($event)"
+                        />
+                    </div>
+                    <div class="app-form-actions">
+                        <button tuiButton type="submit" size="s" [disabled]="sending()">Отправить</button>
+                    </div>
+                </form>
+            } @else {
+                <div tuiNotification>Тема закрыта, отвечать нельзя.</div>
+            }
+        } @else {
+            <div tuiNotification><a routerLink="/login">Войдите</a>, чтобы отвечать.</div>
+        }
+    }
+
+    @if (auth.isAdmin()) {
+        <ng-template [tuiDialog]="moveOpen()" (tuiDialogChange)="moveOpen.set($event)" [tuiDialogOptions]="{ label: 'Переместить тему', size: 's' }">
+            <form class="forum-topic__move" (ngSubmit)="moveTopic()">
+                <app-select label="Раздел" name="moveForum" [options]="forumOptions()" [value]="moveForumId()" (valueChange)="moveForumId.set($event)" />
+                <div class="app-form-actions">
+                    <button tuiButton type="button" size="s" appearance="flat" [disabled]="moderating()" (click)="moveOpen.set(false)">Отмена</button>
+                    <button tuiButton type="submit" size="s" [disabled]="moderating()">Переместить</button>
+                </div>
+            </form>
+        </ng-template>
+
+        <app-confirm-dialog
+            [open]="confirmDeleteTopic()"
+            (openChange)="confirmDeleteTopic.set($event)"
+            label="Удалить тему?"
+            message="Тема и все сообщения в ней будут удалены."
+            [busy]="moderating()"
+            (confirmed)="deleteTopic()"
+        />
+    }
+
+    <app-confirm-dialog
+        [open]="null !== pendingDelete()"
+        (openChange)="onPostDeleteOpenChange($event)"
+        label="Удалить сообщение?"
+        [message]="deleteDialogMessage()"
+        [busy]="deletingPost()"
+        (confirmed)="deletePendingPost()"
+    />
+
+    @if (lightboxIndex() !== null) {
+        <app-image-lightbox [images]="lightboxImages()" [index]="lightboxIndex() ?? 0" (indexChange)="lightboxIndex.set($event)" (closed)="closeLightbox()" />
+    }
+</section>

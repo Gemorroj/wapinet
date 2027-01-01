@@ -53,7 +53,7 @@
 
 @media (max-width: 50rem) {
     .files__toolbar {
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
     }
 
     .files__toolbar-label {

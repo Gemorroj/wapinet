@@ -76,7 +76,7 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--tui-text-action);
+    color: var(--app-link-color);
     font: inherit;
     text-align: start;
     overflow-wrap: anywhere;

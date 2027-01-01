@@ -1,0 +1,164 @@
+<section class="forum app-page">
+    <app-breadcrumbs [items]="breadcrumbs" />
+
+    @if (error()) {
+        <div tuiNotification appearance="negative">{{ error() }}</div>
+    }
+
+    <h1 class="app-sr-only">Форум</h1>
+
+    <div class="forum__toolbar">
+        <tui-textfield class="forum__search" tuiTextfieldSize="s">
+            <input
+                tuiInput
+                maxlength="255"
+                placeholder="Поиск по форуму"
+                aria-label="Поиск по форуму"
+                [ngModel]="q()"
+                (ngModelChange)="q.set($event)"
+                (keyup.enter)="search()"
+            />
+            <button tuiButton type="button" size="s" appearance="flat" aria-label="Найти" (click)="search()">
+                <tui-icon icon="@tui.search" />
+            </button>
+        </tui-textfield>
+
+        <app-sort-menu [options]="sorts" [value]="sort()" (valueChange)="selectSort($event)" />
+
+        <button tuiButton type="button" size="s" appearance="secondary" (click)="filtersOpen.set(true)" aria-label="Фильтры">
+            <tui-icon icon="@tui.sliders-horizontal" />
+            <span class="forum__toolbar-label">Фильтры</span>
+            @if (activeFilterCount() > 0) {
+                <span tuiBadge size="s">{{ activeFilterCount() }}</span>
+            }
+        </button>
+
+        @if (searching()) {
+            <button tuiButton type="button" size="s" appearance="secondary" aria-label="Сбросить поиск" (click)="resetFilters()">
+                <tui-icon icon="@tui.x" />
+                <span class="forum__toolbar-label">Сбросить</span>
+            </button>
+        }
+
+        @if (auth.authenticated()) {
+            <a tuiButton size="s" appearance="secondary" routerLink="/forum/subscriptions" aria-label="Избранное">
+                <tui-icon icon="@tui.bookmark" />
+                <span class="forum__toolbar-label">Избранное</span>
+            </a>
+        }
+    </div>
+
+    <app-filter-drawer [open]="filtersOpen()" (closed)="filtersOpen.set(false)" (applied)="applyFilters()" (clear)="resetFilters()">
+        <app-select label="Раздел" [options]="forumOptions()" [value]="forumInput()" (valueChange)="forumInput.set($event)" />
+
+        <app-select label="Период" [options]="periodOptions" [value]="periodInput()" (valueChange)="periodInput.set($event)" />
+
+        <tui-textfield>
+            <label tuiLabel>Пользователь</label>
+            <input
+                tuiInput
+                maxlength="180"
+                placeholder="Точное имя"
+                [ngModel]="userInput()"
+                (ngModelChange)="userInput.set($event)"
+                (keyup.enter)="applyFilters()"
+            />
+        </tui-textfield>
+    </app-filter-drawer>
+
+    @if (activeFilters().length) {
+        <div class="app-filter-chips" aria-label="Активные фильтры">
+            @for (filter of activeFilters(); track filter.key) {
+                <button tuiChip type="button" appearance="neutral" [attr.aria-label]="'Убрать фильтр: ' + filter.label" (click)="removeFilter(filter.key)">
+                    {{ filter.label }}
+                    <tui-icon icon="@tui.x" />
+                </button>
+            }
+        </div>
+    }
+
+    @if (loading()) {
+        <tui-loader [loading]="true" />
+    }
+
+    @if (searching()) {
+        @if (!loading()) {
+            <p class="app-hint">Найдено сообщений: {{ total() | formatNumber }}</p>
+        }
+
+        <div class="app-list">
+            @for (item of highlightedResults(); track item.postId) {
+                <div tuiCell class="app-list__row">
+                    <div tuiTitle>
+                        <a [routerLink]="['/forum/topic', item.topicId]" [queryParams]="{ post: item.postId }">
+                            @for (part of item.subjectParts; track $index) {
+                                @if (part.match) {
+                                    <mark class="forum__match">{{ part.text }}</mark>
+                                } @else {
+                                    <span>{{ part.text }}</span>
+                                }
+                            }
+                        </a>
+                        <div tuiSubtitle>
+                            Раздел «{{ item.forumName }}» ·
+                            @if (item.user; as user) {
+                                <a [routerLink]="['/user/profile', user.username]">{{ user.username }}</a>
+                            } @else {
+                                Аноним
+                            }
+                        </div>
+                        <div class="forum__snippet">
+                            @for (part of item.snippetParts; track $index) {
+                                @if (part.match) {
+                                    <mark class="forum__match">{{ part.text }}</mark>
+                                } @else {
+                                    <span>{{ part.text }}</span>
+                                }
+                            }
+                        </div>
+                    </div>
+                    <div tuiAccessories class="app-row-actions">
+                        <time class="app-row-meta" [attr.datetime]="item.createdAt" title="Дата сообщения">
+                            {{ item.createdAt | relativeDate }}
+                        </time>
+                    </div>
+                </div>
+            } @empty {
+                @if (!loading()) {
+                    <div tuiNotification>
+                        Ничего не найдено.
+                        <button tuiLink type="button" (click)="resetFilters()">Сбросить фильтры</button>
+                    </div>
+                }
+            }
+        </div>
+
+        <app-pagination [total]="total()" [perPage]="perPage()" [page]="page()" (pageChange)="goToPage($event)" />
+    } @else {
+        <div class="app-list">
+            @for (forum of forums(); track forum.id) {
+                <a tuiCell class="app-list__row" [routerLink]="['/forum/forum', forum.id]">
+                    <div tuiTitle>
+                        {{ forum.name }}
+                        @if (forum.description) {
+                            <div tuiSubtitle>{{ forum.description }}</div>
+                        }
+                    </div>
+                    <div tuiAccessories class="app-row-actions">
+                        @if (forum.lastPostAt; as lastPostAt) {
+                            <time class="app-row-meta" [attr.datetime]="lastPostAt" title="Последнее сообщение">
+                                {{ lastPostAt | relativeDate }}
+                            </time>
+                        } @else {
+                            <span class="app-row-meta">Нет сообщений</span>
+                        }
+                    </div>
+                </a>
+            } @empty {
+                @if (!loading()) {
+                    <div tuiNotification>Разделов пока нет.</div>
+                }
+            }
+        </div>
+    }
+</section>

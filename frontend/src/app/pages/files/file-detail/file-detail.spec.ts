@@ -1,5 +1,7 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, ParamMap, convertToParamMap, provideRouter } from '@angular/router';
 import { TuiRoot, provideTaiga, tuiHintOptionsProvider } from '@taiga-ui/core';
 import { Subject, of } from 'rxjs';
@@ -7,6 +9,7 @@ import { Subject, of } from 'rxjs';
 import { FileResponse } from '../../../api/generated/models';
 import { Auth } from '../../../core/auth/auth';
 import { FilesApi } from '../../../core/api/files-api';
+import { ActionMenu } from '../../../shared/action-menu/action-menu';
 import { FileDetail } from './file-detail';
 
 @Component({
@@ -120,6 +123,19 @@ describe('FileDetail', () => {
         expect(fixture.nativeElement.querySelector('app-info-hint button[aria-label="Данные о загрузившем"]')).toBeNull();
     });
 
+    it('links the file author to their profile', async () => {
+        show.mockResolvedValueOnce({ ...file, user: { id: 1, username: 'alice' } });
+
+        const fixture = TestBed.createComponent(FileDetail);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelector('.file-detail__author a[href="/user/profile/alice"]')).not.toBeNull();
+
+        fixture.destroy();
+    });
+
     it('shows uploader details in a hint for administrators', async () => {
         admin = true;
 
@@ -206,7 +222,7 @@ describe('FileDetail', () => {
         expect((fixture.nativeElement.querySelector('.file-permissions__details') as HTMLDetailsElement).open).toBe(false);
     });
 
-    it('keeps edit and delete actions in a pill', async () => {
+    it('puts file actions into the header menu', async () => {
         show.mockResolvedValue({ ...file, canEdit: true, canDelete: true });
 
         const fixture = TestBed.createComponent(FileDetail);
@@ -214,16 +230,21 @@ describe('FileDetail', () => {
         await fixture.whenStable();
         fixture.detectChanges();
 
-        const group = fixture.nativeElement.querySelector('.app-actions .app-action-group') as HTMLElement;
+        const trigger = fixture.nativeElement.querySelector('.app-actions app-action-menu > button') as HTMLButtonElement;
+        const menu = fixture.debugElement.query(By.directive(ActionMenu)).componentInstance as ActionMenu;
 
-        expect(group.querySelector('button[aria-label="Редактировать"]')).not.toBeNull();
+        expect(trigger.getAttribute('aria-label')).toBe('Действия с файлом');
+        expect(menu.items().map((item) => item.label)).toEqual(['Редактировать', 'Удалить']);
+        expect(menu.items()[0].link).toEqual(['/files', 1, 'edit']);
 
-        (group.querySelector('button[aria-label="Удалить"]') as HTMLButtonElement).click();
-        fixture.detectChanges();
+        const component = fixture.componentInstance as unknown as {
+            onFileAction(action: string): void;
+            pendingDelete: { (): boolean };
+        };
 
-        expect(group.textContent).toContain('Удалить');
-        expect(group.textContent).toContain('Отмена');
-        expect(group.querySelector('button[aria-label="Редактировать"]')).toBeNull();
+        component.onFileAction('delete');
+
+        expect(component.pendingDelete()).toBe(true);
 
         fixture.destroy();
     });
@@ -370,6 +391,84 @@ describe('FileDetail', () => {
 
         expect(show).toHaveBeenLastCalledWith(2);
         expect(fixture.nativeElement.textContent).toContain('second.png');
+    });
+
+    it('ignores a stale response after navigating to another file', async () => {
+        const params = new Subject<ParamMap>();
+
+        TestBed.overrideProvider(ActivatedRoute, {
+            useValue: {
+                paramMap: params.asObservable(),
+                snapshot: { paramMap: convertToParamMap({ id: '1' }) },
+            },
+        });
+
+        let resolveFirst: ((value: FileResponse) => void) | undefined;
+        let resolveSecond: ((value: FileResponse) => void) | undefined;
+        const first = new Promise<FileResponse>((resolve) => {
+            resolveFirst = resolve;
+        });
+        const second = new Promise<FileResponse>((resolve) => {
+            resolveSecond = resolve;
+        });
+
+        show.mockReset();
+        show.mockReturnValueOnce(first).mockReturnValueOnce(second);
+
+        const fixture = TestBed.createComponent(FileDetail);
+
+        fixture.detectChanges();
+        params.next(convertToParamMap({ id: '1' }));
+        await Promise.resolve();
+        params.next(convertToParamMap({ id: '2' }));
+        resolveSecond?.({ ...file, id: 2, name: 'second.png' });
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.textContent).toContain('second.png');
+
+        resolveFirst?.({ ...file, id: 1, name: 'first.png' });
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.textContent).toContain('second.png');
+        expect(fixture.nativeElement.textContent).not.toContain('first.png');
+        expect(show).toHaveBeenCalledTimes(2);
+
+        fixture.destroy();
+    });
+
+    it('loads archive entries after unlocking a password-protected archive', async () => {
+        const archiveFile: FileResponse = {
+            ...file,
+            name: 'archive.zip',
+            mimeType: 'application/zip',
+            category: 'archive',
+            hasPassword: true,
+            links: { ...file.links, url: '/static/file/archive.zip' },
+            content: { ...file.content, playableVideo: false },
+        };
+        show.mockReset();
+        show.mockRejectedValueOnce(new HttpErrorResponse({ status: 403 }));
+        show.mockResolvedValueOnce(archiveFile);
+        archive.mockResolvedValue({ items: [{ path: 'readme.txt', size: 10, isDirectory: false, isEncrypted: false }] });
+
+        const fixture = TestBed.createComponent(FileDetail);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const component = fixture.componentInstance as unknown as {
+            password: { set(value: string): void };
+            unlock(): Promise<void>;
+        };
+        component.password.set('secret');
+        await component.unlock();
+        fixture.detectChanges();
+
+        expect(archive).toHaveBeenCalledWith(1, undefined);
+        expect(fixture.nativeElement.textContent).toContain('readme.txt');
+        fixture.destroy();
     });
 
     it('renders torrent entries', async () => {

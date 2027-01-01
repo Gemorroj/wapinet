@@ -7,11 +7,13 @@ use App\Dto\Api\File\FileUpdateRequest;
 use App\Entity\File;
 use App\Entity\FileTags;
 use App\Entity\User;
+use App\Enum\NotificationSource;
 use App\Exception\PublicHttpException;
 use App\Message\FileAddMessage;
 use App\Message\FileConvertMessage;
 use App\Message\FilePrepareMessage;
 use App\Repository\FileRepository;
+use App\Repository\NotificationRepository;
 use App\Repository\TagRepository;
 use App\Service\FileManager as FileHelper;
 use App\Service\MimeGuesser;
@@ -27,6 +29,7 @@ final readonly class FileService
     public function __construct(
         private EntityManagerInterface $entityManager,
         private FileRepository $fileRepository,
+        private NotificationRepository $notificationRepository,
         private TagRepository $tagRepository,
         private MimeGuesser $mimeGuesser,
         private FileHelper $fileHelper,
@@ -59,19 +62,16 @@ final readonly class FileService
 
         if (null !== $payload->password && '' !== $payload->password) {
             $file->setPassword($this->passwordHasherFactory->getPasswordHasher($file)->hash($payload->password));
-
-            // Anonymous uploads always wait for moderation, even when password-protected.
-            if (null !== $user) {
-                $file->setHidden(false);
-            }
-        } else {
-            $this->syncTags($file, $payload->tags);
         }
+
+        $this->syncTags($file, $payload->tags);
 
         $this->entityManager->persist($file);
         $this->entityManager->flush();
 
-        $this->messageBus->dispatch(new FileAddMessage((int) $file->getId()));
+        if (!$file->isHidden() && null === $file->getPassword()) {
+            $this->messageBus->dispatch(new FileAddMessage((int) $file->getId()));
+        }
         $this->dispatchPreparation($file);
 
         return $file;
@@ -83,6 +83,7 @@ final readonly class FileService
             throw new PublicHttpException(422, 'Укажите только файл или только ссылку.');
         }
 
+        $wasHidden = $file->isHidden();
         $oldFile = clone $file;
         $uploadedFile = $this->uploadedFile($payload->file, $payload->url);
 
@@ -96,6 +97,11 @@ final readonly class FileService
             $file->setFile($uploadedFile);
             // The new content needs fresh dimensions, codecs and previews.
             $file->setMeta(null);
+
+            // Replaced content must pass moderation again unless an administrator edits the file.
+            if (!$this->authorizationChecker->isGranted('ROLE_ADMIN')) {
+                $file->setHidden(true);
+            }
         }
 
         if (null !== $payload->description) {
@@ -112,27 +118,28 @@ final readonly class FileService
 
         if (null !== $payload->password && '' !== $payload->password) {
             $this->fileHelper->setPassword($file, $payload->password);
-            $file->setHidden(false);
-            $this->syncTags($file, []);
-        } else {
-            if ('' === $payload->password) {
-                $this->fileHelper->removePassword($file);
-            }
+        } elseif ('' === $payload->password) {
+            $this->fileHelper->removePassword($file);
+        }
 
-            if (null !== $payload->tags) {
-                $this->syncTags($file, $payload->tags);
-            }
+        if (null !== $payload->tags) {
+            $this->syncTags($file, $payload->tags);
         }
 
         $file->setUpdatedAtValue();
 
-        $this->entityManager->persist($file);
+        $this->entityManager->wrapInTransaction(function () use ($file): void {
+            $this->entityManager->persist($file);
+            $this->entityManager->flush();
+        });
 
         if (null !== $uploadedFile) {
             $this->fileHelper->cleanupFile($oldFile);
         }
 
-        $this->entityManager->flush();
+        if ($wasHidden && !$file->isHidden() && null === $file->getPassword()) {
+            $this->messageBus->dispatch(new FileAddMessage((int) $file->getId()));
+        }
 
         if (null !== $uploadedFile) {
             $this->dispatchPreparation($file);
@@ -141,9 +148,16 @@ final readonly class FileService
 
     public function delete(File $file): void
     {
-        $this->fileHelper->cleanupFile($file);
-        $this->entityManager->remove($file);
-        $this->entityManager->flush();
+        $fileId = (int) $file->getId();
+        $oldFile = clone $file;
+
+        $this->entityManager->wrapInTransaction(function () use ($file, $fileId): void {
+            $this->notificationRepository->deleteBySource(NotificationSource::File, $fileId);
+            $this->entityManager->remove($file);
+            $this->entityManager->flush();
+        });
+
+        $this->fileHelper->cleanupFile($oldFile);
     }
 
     private function uploadedFile(?UploadedFile $file, ?string $url): ?UploadedFile
@@ -232,8 +246,6 @@ final readonly class FileService
 
     private function originalFileName(UploadedFile $file): string
     {
-        $basename = \basename($file->getClientOriginalName());
-
-        return '..' === $basename ? '' : $basename;
+        return FileHelper::sanitizeFileName($file->getClientOriginalName());
     }
 }

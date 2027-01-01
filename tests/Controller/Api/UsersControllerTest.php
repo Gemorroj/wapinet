@@ -13,10 +13,23 @@ class UsersControllerTest extends WebTestCaseWapinet
     /** @var int[] */
     private array $userIds = [];
 
+    /** @var int[] */
+    private array $forumIds = [];
+
     protected function tearDown(): void
     {
+        $connection = static::getContainer()->get(Connection::class);
+
+        if ([] !== $this->forumIds) {
+            foreach ($this->forumIds as $forumId) {
+                $connection->executeStatement('DELETE FROM forum_post WHERE topic_id IN (SELECT id FROM forum_topic WHERE forum_id = ?)', [$forumId]);
+                $connection->executeStatement('DELETE FROM forum_topic WHERE forum_id = ?', [$forumId]);
+                $connection->executeStatement('DELETE FROM forum WHERE id = ?', [$forumId]);
+            }
+        }
+
         if ([] !== $this->userIds) {
-            static::getContainer()->get(Connection::class)->executeStatement(
+            $connection->executeStatement(
                 'DELETE FROM `user` WHERE id IN (?)',
                 [$this->userIds],
                 [ArrayParameterType::INTEGER],
@@ -79,6 +92,21 @@ class UsersControllerTest extends WebTestCaseWapinet
         static::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 
+    public function testRegistrationRejectsInvalidUsername(): void
+    {
+        $client = static::createClient();
+
+        foreach (['bad name', 'bad/name', 'bad?name', 'bad#name', ' badname'] as $index => $username) {
+            $client->jsonRequest('POST', '/api/auth/register', [
+                'username' => $username,
+                'email' => 'invalid_'.$index.'_'.\bin2hex(\random_bytes(4)).'@example.com',
+                'password' => 'secret123',
+            ]);
+
+            static::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY, $username);
+        }
+    }
+
     public function testUsersRequireAuthentication(): void
     {
         $client = static::createClient();
@@ -118,13 +146,56 @@ class UsersControllerTest extends WebTestCaseWapinet
         $profile = $this->json($client);
 
         static::assertSame($other['username'], $profile['username']);
+        static::assertNull($profile['email'] ?? null);
         static::assertFalse($profile['canEdit']);
         static::assertFalse($profile['isFriend']);
-        static::assertSame(['files' => 0, 'gists' => 0, 'friends' => 0], $profile['counters']);
+        static::assertSame(['files' => 0, 'gists' => 0, 'forumTopics' => 0, 'forumPosts' => 0, 'friends' => 0], $profile['counters']);
 
         $client->request('GET', '/api/users/'.$viewer['username'], server: $this->auth($client, $viewer['username']));
         static::assertResponseIsSuccessful();
-        static::assertTrue($this->json($client)['canEdit']);
+        $ownProfile = $this->json($client);
+        static::assertTrue($ownProfile['canEdit']);
+        static::assertSame($viewer['username'].'@example.com', $ownProfile['email']);
+
+        $admin = $this->createUser(roles: 'ROLE_ADMIN');
+        $client->request('GET', '/api/users/'.$other['username'], server: $this->auth($client, $admin['username']));
+        static::assertResponseIsSuccessful();
+        static::assertSame($other['username'].'@example.com', $this->json($client)['email']);
+    }
+
+    public function testProfileIncludesForumCounters(): void
+    {
+        $client = static::createClient();
+        $viewer = $this->createUser();
+        $author = $this->createUser();
+        $connection = static::getContainer()->get(Connection::class);
+
+        $connection->executeStatement('INSERT INTO forum (name, description, position) VALUES (?, NULL, 0)', [
+            'forum_'.\bin2hex(\random_bytes(4)),
+        ]);
+        $forumId = (int) $connection->lastInsertId();
+        $this->forumIds[] = $forumId;
+
+        $connection->executeStatement(
+            'INSERT INTO forum_topic (forum_id, user_id, subject, created_at, last_post_at, closed, sticky, views) VALUES (?, ?, ?, NOW(), NOW(), 0, 0, 0)',
+            [$forumId, $author['id'], 'Topic'],
+        );
+        $topicId = (int) $connection->lastInsertId();
+
+        foreach ([$author['id'], $author['id'], $viewer['id']] as $index => $userId) {
+            $connection->executeStatement(
+                'INSERT INTO forum_post (topic_id, user_id, message, created_at) VALUES (?, ?, ?, NOW())',
+                [$topicId, $userId, 'Message '.$index],
+            );
+        }
+
+        $client->request('GET', '/api/users/'.$author['username'], server: $this->auth($client, $viewer['username']));
+        static::assertResponseIsSuccessful();
+
+        $counters = $this->json($client)['counters'];
+
+        static::assertSame(1, $counters['forumTopics']);
+        static::assertSame(2, $counters['forumPosts']);
     }
 
     public function testProfileUpdate(): void
@@ -173,14 +244,14 @@ class UsersControllerTest extends WebTestCaseWapinet
 
         $client->request('GET', '/api/users/subscriber', server: $auth);
         static::assertResponseIsSuccessful();
-        static::assertSame(['emailNews' => false, 'emailFriends' => false], $this->json($client));
+        static::assertSame(['emailNews' => false], $this->json($client));
 
-        $client->jsonRequest('PUT', '/api/users/subscriber', ['emailNews' => true, 'emailFriends' => true], server: $auth);
+        $client->jsonRequest('PUT', '/api/users/subscriber', ['emailNews' => true], server: $auth);
         static::assertResponseIsSuccessful();
-        static::assertSame(['emailNews' => true, 'emailFriends' => true], $this->json($client));
+        static::assertSame(['emailNews' => true], $this->json($client));
 
         $client->request('GET', '/api/users/subscriber', server: $auth);
-        static::assertSame(['emailNews' => true, 'emailFriends' => true], $this->json($client));
+        static::assertSame(['emailNews' => true], $this->json($client));
     }
 
     public function testFriends(): void
@@ -224,36 +295,22 @@ class UsersControllerTest extends WebTestCaseWapinet
         static::assertSame('Пользователь не найден.', $this->json($client)['detail'] ?? null);
     }
 
-    public function testEventsAreEmptyForNewUser(): void
-    {
-        $client = static::createClient();
-        $user = $this->createUser();
-
-        $client->request('GET', '/api/users/events', server: $this->auth($client, $user['username']));
-
-        static::assertResponseIsSuccessful();
-
-        $data = $this->json($client);
-
-        static::assertSame([], $data['items']);
-        static::assertSame(0, $data['total']);
-    }
-
     /**
      * @return array{id: int, username: string}
      */
-    private function createUser(bool $online = false): array
+    private function createUser(bool $online = false, ?string $roles = null): array
     {
         $connection = static::getContainer()->get(Connection::class);
         $username = 'api_user_'.\bin2hex(\random_bytes(4));
 
         $connection->executeStatement(
-            'INSERT INTO `user` (username, email, password, enabled, created_at, last_activity, salt, roles) VALUES (?, ?, ?, 1, NOW(), ?, NULL, NULL)',
+            'INSERT INTO `user` (username, email, password, enabled, created_at, last_activity, salt, roles) VALUES (?, ?, ?, 1, NOW(), ?, NULL, ?)',
             [
                 $username,
                 $username.'@example.com',
                 \password_hash('secret', \PASSWORD_DEFAULT),
                 $online ? new \DateTimeImmutable()->format('Y-m-d H:i:s') : null,
+                $roles,
             ],
         );
 

@@ -1,6 +1,18 @@
-<button type="button" class="info-hint" [attr.aria-label]="label()">
+<button
+    type="button"
+    class="info-hint"
+    [attr.aria-label]="label()"
+    [attr.aria-describedby]="text() ? descriptionId : null"
+    (focus)="onFocus()"
+    (blur)="onBlur()"
+    (click)="onClick($event)"
+    (keydown.escape)="onEscape($event)"
+>
     <!-- Taiga UI opens hints on mobile via longtap for a/button hosts, so the trigger must stay an inner element. -->
-    <span class="info-hint__trigger" [tuiHint]="hintContent()" (tuiHintVisible)="shown.emit($event)">
+    <span #trigger class="info-hint__trigger" [tuiHint]="hintContent()" (tuiHintVisible)="onVisible($event)">
         <tui-icon icon="@tui.circle-help" />
     </span>
+    @if (text(); as description) {
+        <span class="app-sr-only" [id]="descriptionId">{{ description }}</span>
+    }
 </button>

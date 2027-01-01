@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, computed, inject, input, output, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, ViewChild, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TuiButton, TuiDialog, TuiHintDirective, TuiIcon, TuiLoader, TuiNotificationDirective, TuiTextfield } from '@taiga-ui/core';
 import { TuiTextarea } from '@taiga-ui/kit/components/textarea';
@@ -84,6 +84,18 @@ export class BbcodeEditor {
     @ViewChild('textarea') private textarea?: ElementRef<HTMLTextAreaElement>;
 
     private readonly api = inject(BbcodeApi);
+    private readonly destroyRef = inject(DestroyRef);
+    private previewId = 0;
+    private focusTimer: ReturnType<typeof setTimeout> | null = null;
+
+    constructor() {
+        this.destroyRef.onDestroy(() => {
+            if (null !== this.focusTimer) {
+                clearTimeout(this.focusTimer);
+            }
+            ++this.previewId;
+        });
+    }
 
     protected readonly helpGroups = HELP_GROUPS;
     protected readonly helpOpen = signal(false);
@@ -96,7 +108,15 @@ export class BbcodeEditor {
 
     focus(): void {
         this.mode.set('edit');
-        setTimeout(() => this.textarea?.nativeElement.focus());
+
+        if (null !== this.focusTimer) {
+            clearTimeout(this.focusTimer);
+        }
+
+        this.focusTimer = setTimeout(() => {
+            this.focusTimer = null;
+            this.textarea?.nativeElement.focus();
+        });
     }
 
     protected async switchMode(): Promise<void> {
@@ -122,18 +142,32 @@ export class BbcodeEditor {
             return;
         }
 
+        const request = ++this.previewId;
+
         this.loading.set(true);
         this.error.set(null);
+        this.html.set(null);
+        this.previewedText.set(null);
 
         try {
             const result = await this.api.preview(text);
 
+            if (request !== this.previewId) {
+                return;
+            }
+
             this.html.set(result.html);
             this.previewedText.set(text);
         } catch (error) {
+            if (request !== this.previewId) {
+                return;
+            }
+
             this.error.set(describeError(error));
         } finally {
-            this.loading.set(false);
+            if (request === this.previewId) {
+                this.loading.set(false);
+            }
         }
     }
 }

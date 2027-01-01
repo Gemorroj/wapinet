@@ -27,24 +27,19 @@
                     <h2 tuiTitle="m">Файл</h2>
 
                     <div class="app-actions">
-                        @if (coverDownloadUrl(); as url) {
-                            <a tuiButton size="s" appearance="flat" [href]="url" download>Скачать обложку</a>
-                        }
                         @if (downloadUrl(); as url) {
-                            <a tuiButton size="s" appearance="flat" [href]="url" download>Скачать</a>
+                            <a tuiButton size="s" [href]="url" download>
+                                <tui-icon icon="@tui.download" />
+                                Скачать
+                            </a>
                         }
-                        @if (pendingReset()) {
-                            <button tuiButton type="button" size="s" appearance="primary-destructive" [disabled]="resetting()" (click)="reset()">
-                                {{ resetting() ? 'Удаляем…' : 'Удалить и выбрать другой' }}
-                            </button>
-                            <button tuiButton type="button" size="s" appearance="flat" [disabled]="resetting()" (click)="pendingReset.set(false)">
-                                Отмена
-                            </button>
-                        } @else {
-                            <button tuiButton type="button" size="s" appearance="flat-destructive" (click)="pendingReset.set(true)">
-                                Удалить временный файл
-                            </button>
+                        @if (coverDownloadUrl(); as url) {
+                            <a tuiButton size="s" appearance="flat" [href]="url" download>
+                                <tui-icon icon="@tui.download" />
+                                Скачать обложку
+                            </a>
                         }
+                        <app-action-menu label="Действия с файлом" [items]="fileActions()" (action)="onAudioAction($event)" />
                     </div>
                 </div>
 
@@ -254,28 +249,6 @@
                         {{ saving() ? 'Сохраняем…' : 'Сохранить' }}
                     </button>
                 </div>
-
-                @if (current.canWrite) {
-                    <div class="audio-tags__danger">
-                        <h3 tuiTitle="s">Очистка</h3>
-                        <p class="app-hint">Удаляет все теги и обложку из файла. Отменить это действие нельзя.</p>
-
-                        <div class="app-actions">
-                            @if (pendingClear()) {
-                                <button tuiButton type="button" size="s" appearance="primary-destructive" [disabled]="clearing()" (click)="clearTags()">
-                                    {{ clearing() ? 'Очищаем…' : 'Точно очистить' }}
-                                </button>
-                                <button tuiButton type="button" size="s" appearance="flat" [disabled]="clearing()" (click)="pendingClear.set(false)">
-                                    Отмена
-                                </button>
-                            } @else {
-                                <button tuiButton type="button" size="s" appearance="flat-destructive" (click)="pendingClear.set(true)">
-                                    Очистить все теги
-                                </button>
-                            }
-                        </div>
-                    </div>
-                }
             </form>
         } @else {
             <div tuiCardLarge="compact" appearance="floating">
@@ -329,4 +302,23 @@
             </dl>
         </app-help-section>
     }
+
+    <app-confirm-dialog
+        [open]="pendingReset()"
+        (openChange)="pendingReset.set($event)"
+        label="Удалить временный файл?"
+        message="Временный файл будет удалён, форму нужно будет заполнить заново."
+        [busy]="resetting()"
+        (confirmed)="reset()"
+    />
+
+    <app-confirm-dialog
+        [open]="pendingClear()"
+        (openChange)="pendingClear.set($event)"
+        label="Очистить все теги?"
+        message="Все теги и обложка будут удалены из файла. Отменить это действие нельзя."
+        confirmLabel="Очистить"
+        [busy]="clearing()"
+        (confirmed)="clearTags()"
+    />
 </section>

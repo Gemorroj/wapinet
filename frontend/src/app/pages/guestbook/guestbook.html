@@ -39,7 +39,7 @@
 
     <div class="guestbook__messages">
         @if (!loading()) {
-            <p class="guestbook__summary">Сообщений: {{ total() }}</p>
+            <p class="guestbook__summary">Сообщений: {{ total() | formatNumber }}</p>
         }
 
         @if (loading()) {
@@ -48,9 +48,9 @@
 
         <div class="guestbook__list">
             @for (item of items(); track item.id) {
-                <article class="app-comment">
+                <article class="app-comment" [attr.id]="'guestbook-message-' + item.id" [class.guestbook__message_target]="highlightedId() === item.id">
                     <header class="app-comment__head">
-                        <app-user-avatar size="xs" [avatarUrl]="item.avatarUrl" [alt]="item.user?.username ?? 'Anonymous'" [isOnline]="item.isOnline" />
+                        <app-user-avatar size="xs" [avatarUrl]="item.avatarUrl" [alt]="item.user?.username ?? 'Аноним'" [isOnline]="item.isOnline" />
 
                         <div class="app-comment__identity">
                             @if (item.user; as user) {
@@ -109,44 +109,20 @@
                                 </span>
                             }
 
-                            <span class="app-comment__meta">{{ item.createdAt | relativeDate }}</span>
+                            <a
+                                class="app-comment__meta guestbook__permalink"
+                                [routerLink]="['/guestbook']"
+                                [queryParams]="{ post: item.id }"
+                                title="Ссылка на сообщение"
+                                >{{ item.createdAt | relativeDate }}</a
+                            >
                         </div>
 
                         <div class="app-comment__actions">
                             <button tuiLink type="button" class="guestbook__reply" (click)="reply(item)">Ответить</button>
 
                             @if (auth.isAdmin() && editingId() !== item.id) {
-                                <span class="app-action-group">
-                                    @if (pendingDelete() === item.id) {
-                                        <button tuiButton type="button" size="xs" appearance="primary-destructive" (click)="deleteMessage(item.id)">
-                                            Удалить
-                                        </button>
-                                        <button tuiButton type="button" size="xs" appearance="flat" (click)="pendingDelete.set(null)">Отмена</button>
-                                    } @else {
-                                        <button
-                                            tuiButton
-                                            type="button"
-                                            size="xs"
-                                            appearance="flat"
-                                            aria-label="Изменить"
-                                            tuiHint="Изменить"
-                                            (click)="startEdit(item)"
-                                        >
-                                            <tui-icon icon="@tui.pencil" />
-                                        </button>
-                                        <button
-                                            tuiButton
-                                            type="button"
-                                            size="xs"
-                                            appearance="flat-destructive"
-                                            aria-label="Удалить"
-                                            tuiHint="Удалить"
-                                            (click)="pendingDelete.set(item.id)"
-                                        >
-                                            <tui-icon icon="@tui.trash" />
-                                        </button>
-                                    }
-                                </span>
+                                <app-action-menu size="xs" label="Действия с сообщением" [items]="messageActions" (action)="onMessageAction(item, $event)" />
                             }
                         </div>
                     </header>
@@ -182,4 +158,13 @@
 
         <app-pagination [total]="total()" [perPage]="perPage()" [page]="page()" (pageChange)="goToPage($event)" />
     </div>
+
+    <app-confirm-dialog
+        [open]="null !== pendingDelete()"
+        (openChange)="onDeleteOpenChange($event)"
+        label="Удалить сообщение?"
+        message="Сообщение будет удалено."
+        [busy]="deleting()"
+        (confirmed)="confirmPendingDelete()"
+    />
 </section>

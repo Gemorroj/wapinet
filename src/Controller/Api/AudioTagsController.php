@@ -57,6 +57,7 @@ final class AudioTagsController extends AbstractController
     }
 
     #[Route('/{id}', name: 'show', requirements: ['id' => '[a-f0-9]{32}'], methods: ['GET'])]
+    #[RateLimitByIp('api_audio_tags')]
     #[OA\Response(
         response: 200,
         description: 'Audio file information and tags',
@@ -69,6 +70,8 @@ final class AudioTagsController extends AbstractController
             return $this->json($service->info($id));
         } catch (AudioTagsNotFoundException $exception) {
             throw new PublicHttpException(404, $exception->getMessage(), $exception);
+        } catch (AudioTagsException $exception) {
+            throw new PublicHttpException(422, $exception->getMessage(), $exception);
         }
     }
 
@@ -128,6 +131,7 @@ final class AudioTagsController extends AbstractController
     }
 
     #[Route('/{id}/download', name: 'download', requirements: ['id' => '[a-f0-9]{32}'], methods: ['GET'])]
+    #[RateLimitByIp('api_audio_tags')]
     #[OA\Response(
         response: 200,
         description: 'Audio file download',
@@ -161,6 +165,7 @@ final class AudioTagsController extends AbstractController
     }
 
     #[Route('/{id}/cover', name: 'cover', requirements: ['id' => '[a-f0-9]{32}'], methods: ['GET'])]
+    #[RateLimitByIp('api_audio_tags')]
     #[OA\Response(
         response: 200,
         description: 'Embedded cover art',
@@ -173,11 +178,14 @@ final class AudioTagsController extends AbstractController
             $cover = $service->cover($id);
         } catch (AudioTagsNotFoundException $exception) {
             throw new PublicHttpException(404, $exception->getMessage(), $exception);
+        } catch (AudioTagsException $exception) {
+            throw new PublicHttpException(422, $exception->getMessage(), $exception);
         }
 
         return new Response($cover['data'], Response::HTTP_OK, [
             'Content-Type' => $cover['mime'],
             'Cache-Control' => 'no-store',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 

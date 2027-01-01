@@ -15,7 +15,7 @@
             <a tuiChip [routerLink]="['/files']" [queryParams]="{ category: item.key }">
                 {{ item.label }}
                 @if (count(item.key) !== null) {
-                    <span tuiBadge>{{ count(item.key) }}</span>
+                    <span tuiBadge>{{ count(item.key) | formatNumber }}</span>
                 }
             </a>
         }

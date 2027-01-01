@@ -68,9 +68,9 @@ docker compose exec frontend npm run build # собирает public/app
 
 ### Поиск (Manticore)
 
-Приложение работает с Manticore только через HTTP JSON (`MANTICORE_HOST:MANTICORE_HTTP_PORT`) — fallback на Doctrine LIKE нет: при недоступном Manticore API файлов отдаёт `503`, поиск gists/users показывает ошибку. Таблицы `files`, `users`, `gist` создаются при старте dev-контейнера, индексы обновляются вручную: `docker compose exec manticore indexer --rotate --all`.
+Приложение работает с Manticore только через HTTP JSON (`MANTICORE_HOST:MANTICORE_HTTP_PORT`) — fallback на Doctrine LIKE нет: при недоступном Manticore API файлов отдаёт `503`, поиск gists/users показывает ошибку. Таблицы `files`, `users`, `gist`, `forum_post` создаются при старте dev-контейнера, индексы обновляются вручную: `docker compose exec manticore indexer --rotate --all`.
 
-Установка и настройка сервера (Ubuntu 24.04, MySQL, FrankenPHP, Manticore, systemd) — в [`INSTALL.md`](INSTALL.md).
+Установка и настройка сервера (Ubuntu 26.04, MySQL, FrankenPHP, Manticore, systemd) — в [`INSTALL.md`](INSTALL.md). Перенос старого форума PunBB — в [`FORUM_MIGRATION.md`](FORUM_MIGRATION.md).
 
 ### Лимиты и фоновые задачи
 
@@ -83,16 +83,9 @@ docker compose exec frontend npm run build # собирает public/app
 
 ### Идеи
 
-#### Отложено
+#### TODO
 
-
-- Перенести форум. Упростить и мигрировать в основную ветку wapinet.
-- Файлы: проверка на VirusTotal (по кнопке и автоматически), вставка из clipboard, превью изображений в списке, SHA-256 рядом с MD5 (с backfill).
-- WHOIS: SPF, DMARC, DKIM по селектору, CAA, DNSSEC, TLS, HTTP-статус.
-- Аудио-теги: переделать на медиа комбайн полностью в браузере - TagLib-wasm + MediaBunny
-- HTTP-клиент: история, коллекции, окружения, тайминги.
-- Архиватор: выборочная распаковка, поиск по содержимому, preview.
-- Инструменты: конвертер Unix timestamp; Markdown preview (низкий приоритет).
+- Убрать загруженные файлы файлообменника и вложения форума из `public/static` в приватное хранилище с отдачей через PHP + `X-Accel-Redirect`: нужна переработка превью/конвертаций/Liip Imagine и миграция существующих файлов.
 - BBCode → Markdown: миграция легаси-разметки. В базе ~1344 записи с BBCode из 10383 (гостевая 1308, блоги 17,
   новости 10, описания файлов 5, «О себе» 4); используются `[quote=Автор]` (901), `[url]` (389), `[img]` (20),
   `[code]` (11), `[hide]` (7), `[b]/[i]/[s]/[color]/[br]` (15), `[youtube]` (1); списков и таблиц нет. План:
@@ -103,8 +96,16 @@ docker compose exec frontend npm run build # собирает public/app
   `[url]адрес[/url]` → `<адрес>`, `[img]адрес[/img]` → `![](адрес)`, `[code=php]` → огороженный блок с языком,
   `[hide]` → `<details>`, `[quote=Автор]` → `> **Автор:**`. Отдельное решение нужно по автору цитаты: в Markdown
   это не стандартная конструкция, а 901 запись — в основном ответы через «Ответить».
+- Добавить теги в блоги.
+- парсинг @username в текстах и отправка уведомления соответствующему username
+- Файлы: проверка на VirusTotal (по кнопке и автоматически), вставка из clipboard, превью изображений в списке, SHA-256 рядом с MD5 (с backfill).
+- WHOIS: SPF, DMARC, DKIM по селектору, CAA, DNSSEC, TLS, HTTP-статус.
+- Аудио-теги: переделать на медиа комбайн полностью в браузере - TagLib-wasm + MediaBunny
+- HTTP-клиент: история, коллекции, окружения, тайминги.
+- Архиватор: выборочная распаковка, поиск по содержимому, preview.
+- Инструменты: конвертер Unix timestamp; Markdown preview (низкий приоритет).
 
-#### Отклонено
+#### Отложено
 
 - JWT decoder/encoder — не нужен.
 - Отдельный каталог `/tools` — группировки на главной достаточно.

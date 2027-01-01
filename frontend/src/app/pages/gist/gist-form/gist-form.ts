@@ -28,6 +28,7 @@ export class GistForm implements OnInit {
     protected readonly body = signal('');
     protected readonly bCheck = signal('');
     protected readonly loading = signal(false);
+    protected readonly loaded = signal(false);
     protected readonly saving = signal(false);
     protected readonly error = signal<string | null>(null);
     protected readonly breadcrumbs = computed<Breadcrumb[]>(() => {
@@ -47,9 +48,17 @@ export class GistForm implements OnInit {
     });
 
     async ngOnInit(): Promise<void> {
-        const id = Number(this.route.snapshot.paramMap.get('id'));
+        const idParam = this.route.snapshot.paramMap.get('id');
+
+        if (null === idParam) {
+            this.loaded.set(true);
+            return;
+        }
+
+        const id = Number(idParam);
 
         if (!Number.isInteger(id) || id <= 0) {
+            this.error.set('Сообщение не найдено.');
             return;
         }
 
@@ -65,7 +74,10 @@ export class GistForm implements OnInit {
 
             if (!gist.canEdit) {
                 this.error.set('Недостаточно прав для редактирования записи.');
+                return;
             }
+
+            this.loaded.set(true);
         } catch (error) {
             this.error.set(describeError(error));
         } finally {
@@ -74,6 +86,10 @@ export class GistForm implements OnInit {
     }
 
     protected async save(): Promise<void> {
+        if (!this.loaded()) {
+            return;
+        }
+
         const subject = this.subject().trim();
         const body = this.body().trim();
 

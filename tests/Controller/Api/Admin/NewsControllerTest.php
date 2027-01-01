@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller\Api\Admin;
 
+use App\Message\NewsEmailMessage;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -27,7 +28,7 @@ final class NewsControllerTest extends AdminApiTestCase
 
     public function testAdminCanCreateUpdateAndDeleteNews(): void
     {
-        [$client, $token, $admin] = $this->createAdminClient();
+        [$client, $token] = $this->createAdminClient();
         $headers = ['HTTP_AUTHORIZATION' => 'Bearer '.$token];
         $subject = 'admin_news_'.\bin2hex(\random_bytes(4));
 
@@ -39,7 +40,7 @@ final class NewsControllerTest extends AdminApiTestCase
 
         static::assertSame($subject, $created['subject']);
         static::assertSame('Body', $created['body']);
-        static::assertSame($admin['username'], $created['createdBy']['username']);
+        static::assertArrayNotHasKey('createdBy', $created);
 
         $client->jsonRequest('PATCH', '/api/admin/news/'.$id, ['subject' => $subject.'_updated', 'body' => 'Updated body'], $headers);
         static::assertResponseIsSuccessful();
@@ -72,5 +73,17 @@ final class NewsControllerTest extends AdminApiTestCase
             'application/problem+json',
             (string) $client->getResponse()->headers->get('Content-Type'),
         );
+    }
+
+    public function testCreateQueuesNewsEmail(): void
+    {
+        [$client, $token] = $this->createAdminClient();
+        $headers = ['HTTP_AUTHORIZATION' => 'Bearer '.$token];
+
+        $client->jsonRequest('POST', '/api/admin/news', ['subject' => 'Рассылка '.\bin2hex(\random_bytes(3)), 'body' => 'Body'], $headers);
+        static::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+        $this->newsIds[] = (int) $this->json($client)['id'];
+
+        static::assertQueuedMessageCount(1, 'async', NewsEmailMessage::class);
     }
 }

@@ -8,11 +8,27 @@ import { NewsListItemResponse } from '../../../api/generated/models';
 import { NewsApi } from '../../../core/api/news-api';
 import { describeError } from '../../../core/api/problem-details';
 import { readPage } from '../../../core/router/page-query';
+import { ActionMenu, ActionMenuItem } from '../../../shared/action-menu/action-menu';
 import { Breadcrumb, Breadcrumbs } from '../../../shared/breadcrumbs/breadcrumbs';
+import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 import { Pagination } from '../../../shared/pagination/pagination';
 
 @Component({
-    imports: [Breadcrumbs, DatePipe, Pagination, RouterLink, TuiButton, TuiCell, TuiHintDirective, TuiIcon, TuiLoader, TuiNotificationDirective, TuiTitle],
+    imports: [
+        ActionMenu,
+        Breadcrumbs,
+        ConfirmDialog,
+        DatePipe,
+        Pagination,
+        RouterLink,
+        TuiButton,
+        TuiCell,
+        TuiHintDirective,
+        TuiIcon,
+        TuiLoader,
+        TuiNotificationDirective,
+        TuiTitle,
+    ],
     selector: 'app-admin-news-list',
     styleUrl: './news-list.css',
     templateUrl: './news-list.html',
@@ -32,6 +48,8 @@ export class AdminNewsList implements OnInit {
     protected readonly error = signal<string | null>(null);
     protected readonly notice = signal<string | null>(null);
     protected readonly pendingDelete = signal<number | null>(null);
+    protected readonly deleting = signal(false);
+    private loadSequence = 0;
 
     ngOnInit(): void {
         this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -48,34 +66,83 @@ export class AdminNewsList implements OnInit {
         });
     }
 
+    protected rowActions(item: NewsListItemResponse): readonly ActionMenuItem[] {
+        return [
+            {
+                id: 'edit',
+                label: 'Редактировать',
+                link: ['/admin/news', item.id, 'edit'],
+                queryParams: { returnUrl: this.router.url },
+            },
+            { id: 'delete', label: 'Удалить', destructive: true },
+        ];
+    }
+
+    protected onRowAction(item: NewsListItemResponse, action: string): void {
+        if ('delete' === action) {
+            this.pendingDelete.set(item.id);
+        }
+    }
+
+    protected onDeleteOpenChange(open: boolean): void {
+        if (!open) {
+            this.pendingDelete.set(null);
+        }
+    }
+
+    protected async confirmPendingDelete(): Promise<void> {
+        const id = this.pendingDelete();
+
+        if (null !== id) {
+            await this.remove(id);
+        }
+    }
+
     protected async remove(id: number): Promise<void> {
+        this.deleting.set(true);
         this.error.set(null);
         this.notice.set(null);
 
         try {
             await this.newsApi.delete(id);
-            this.pendingDelete.set(null);
             this.notice.set('Новость удалена.');
             await this.load();
         } catch (error) {
             this.error.set(describeError(error));
+        } finally {
+            this.deleting.set(false);
+            this.pendingDelete.set(null);
         }
     }
 
     private async load(): Promise<void> {
+        const sequence = ++this.loadSequence;
+
         this.loading.set(true);
         this.error.set(null);
 
         try {
             const result = await this.newsApi.list(this.page());
 
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
             this.items.set(result.items);
             this.total.set(result.total);
             this.perPage.set(result.perPage);
         } catch (error) {
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
+            this.items.set([]);
+            this.total.set(0);
             this.error.set(describeError(error));
         } finally {
-            this.loading.set(false);
+            if (sequence === this.loadSequence) {
+                this.loading.set(false);
+            }
         }
     }
 }

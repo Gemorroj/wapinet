@@ -8,6 +8,7 @@ import { FileStatisticsResponse } from '../../../api/generated/models';
 import { FilesApi } from '../../../core/api/files-api';
 import { describeError } from '../../../core/api/problem-details';
 import { Breadcrumb, Breadcrumbs } from '../../../shared/breadcrumbs/breadcrumbs';
+import { FormatNumberPipe } from '../../../shared/format-number/format-number.pipe';
 import { FilesNav } from '../files-nav/files-nav';
 
 const CATEGORIES: Array<{ key: string; label: string }> = [
@@ -22,7 +23,7 @@ const CATEGORIES: Array<{ key: string; label: string }> = [
 ];
 
 @Component({
-    imports: [Breadcrumbs, FilesNav, RouterLink, TuiBadge, TuiChip, TuiLoader, TuiNotificationDirective],
+    imports: [Breadcrumbs, FilesNav, FormatNumberPipe, RouterLink, TuiBadge, TuiChip, TuiLoader, TuiNotificationDirective],
     selector: 'app-file-categories',
     templateUrl: './categories.html',
 })

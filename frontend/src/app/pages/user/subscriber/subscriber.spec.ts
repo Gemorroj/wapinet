@@ -10,8 +10,8 @@ import { UserSubscriber } from './subscriber';
 class Stub {}
 
 describe('UserSubscriber', () => {
-    const subscriber = vi.fn().mockResolvedValue({ emailNews: true, emailFriends: false });
-    const updateSubscriber = vi.fn().mockResolvedValue({ emailNews: true, emailFriends: false });
+    const subscriber = vi.fn().mockResolvedValue({ emailNews: true });
+    const updateSubscriber = vi.fn().mockResolvedValue({ emailNews: true });
 
     beforeEach(async () => {
         subscriber.mockClear();
@@ -37,13 +37,26 @@ describe('UserSubscriber', () => {
 
         const inputs = fixture.nativeElement.querySelectorAll('input') as NodeListOf<HTMLInputElement>;
 
+        expect(inputs).toHaveLength(1);
         expect(inputs[0].checked).toBe(true);
-        expect(inputs[1].checked).toBe(false);
 
         fixture.destroy();
     });
 
+    it('does not show the form when subscription settings fail to load', async () => {
+        subscriber.mockRejectedValueOnce(new Error('fail'));
+
+        const fixture = TestBed.createComponent(UserSubscriber);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelector('form')).toBeNull();
+        fixture.destroy();
+    });
+
     it('saves the subscription settings', async () => {
+        subscriber.mockResolvedValueOnce({ emailNews: false });
         const fixture = TestBed.createComponent(UserSubscriber);
 
         await fixture.whenStable();
@@ -51,7 +64,7 @@ describe('UserSubscriber', () => {
 
         const inputs = fixture.nativeElement.querySelectorAll('input') as NodeListOf<HTMLInputElement>;
 
-        inputs[1].click();
+        inputs[0].click();
         await fixture.whenStable();
 
         const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
@@ -60,7 +73,7 @@ describe('UserSubscriber', () => {
         await fixture.whenStable();
         fixture.detectChanges();
 
-        expect(updateSubscriber).toHaveBeenCalledWith({ emailNews: true, emailFriends: true });
+        expect(updateSubscriber).toHaveBeenCalledWith({ emailNews: true });
         expect(fixture.nativeElement.textContent).toContain('Настройки сохранены.');
 
         fixture.destroy();

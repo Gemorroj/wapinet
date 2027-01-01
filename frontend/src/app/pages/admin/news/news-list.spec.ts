@@ -44,7 +44,10 @@ describe('AdminNewsList', () => {
         expect(api.list).toHaveBeenCalledWith(1);
         expect(element.textContent).toContain('Новость');
         expect(element.querySelector('.app-list__row .app-row-actions__meta time')).not.toBeNull();
-        expect(element.querySelector('.app-list__row .app-row-actions__buttons .app-action-group button[aria-label="Удалить"]')).not.toBeNull();
+
+        const menu = element.querySelector('.app-list__row .app-row-actions__buttons app-action-menu > button') as HTMLButtonElement | null;
+
+        expect(menu?.getAttribute('aria-label')).toBe('Действия с новостью');
 
         const open = element.querySelector('.app-list__row .app-row-actions__buttons a.app-row-actions__primary') as HTMLAnchorElement | null;
 

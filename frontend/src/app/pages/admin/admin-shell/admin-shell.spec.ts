@@ -18,6 +18,6 @@ describe('AdminShell', () => {
         const anchors = fixture.nativeElement.querySelectorAll('.admin-shell__nav a') as NodeListOf<HTMLAnchorElement>;
         const links = Array.from(anchors).map((link) => link.textContent?.trim());
 
-        expect(links).toEqual(['Мониторинг', 'Новости', 'Пользователи']);
+        expect(links).toEqual(['Мониторинг', 'Новости', 'Форум', 'Пользователи']);
     });
 });

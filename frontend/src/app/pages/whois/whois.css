@@ -15,7 +15,7 @@
 }
 
 .whois__link {
-    color: var(--tui-text-action);
+    color: var(--app-link-color);
     text-decoration: none;
 }
 

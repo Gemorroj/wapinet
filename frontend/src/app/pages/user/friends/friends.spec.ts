@@ -37,6 +37,7 @@ describe('UserFriends', () => {
         expect(friends).toHaveBeenCalledWith('alice', 1);
         expect(fixture.nativeElement.textContent).toContain('alice');
         expect(fixture.nativeElement.textContent).toContain('bob');
+        expect(fixture.nativeElement.querySelector('h1 a[href="/user/profile/alice"]')).not.toBeNull();
         expect(fixture.nativeElement.querySelectorAll('.online-badge').length).toBe(1);
 
         fixture.destroy();

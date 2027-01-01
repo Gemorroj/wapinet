@@ -8,10 +8,11 @@ import { FilesApi } from '../../../core/api/files-api';
 import { formatBytes } from '../../../core/format/format-bytes';
 import { describeError } from '../../../core/api/problem-details';
 import { Breadcrumb, Breadcrumbs } from '../../../shared/breadcrumbs/breadcrumbs';
+import { FormatNumberPipe } from '../../../shared/format-number/format-number.pipe';
 import { FilesNav } from '../files-nav/files-nav';
 
 @Component({
-    imports: [Breadcrumbs, FilesNav, RouterLink, TuiBadge, TuiCell, TuiLoader, TuiNotificationDirective, TuiTitle],
+    imports: [Breadcrumbs, FilesNav, FormatNumberPipe, RouterLink, TuiBadge, TuiCell, TuiLoader, TuiNotificationDirective, TuiTitle],
     selector: 'app-file-statistic',
     templateUrl: './statistic.html',
 })

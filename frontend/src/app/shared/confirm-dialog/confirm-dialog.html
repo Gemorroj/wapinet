@@ -1,0 +1,9 @@
+<ng-template [tuiDialog]="open()" (tuiDialogChange)="openChange.emit($event)" [tuiDialogOptions]="{ label: label(), size: 's' }">
+    <p class="confirm-dialog__message">{{ message() }}</p>
+    <div class="app-form-actions">
+        <button tuiButton type="button" size="s" appearance="flat" [disabled]="busy()" (click)="cancel()">Отмена</button>
+        <button tuiButton type="button" size="s" [appearance]="destructive() ? 'primary-destructive' : 'primary'" [disabled]="busy()" (click)="confirm()">
+            {{ confirmLabel() }}
+        </button>
+    </div>
+</ng-template>

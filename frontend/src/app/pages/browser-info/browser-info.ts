@@ -14,6 +14,7 @@ import { MediaInfo, mediaSupport } from '../../core/browser/media';
 import { permissionRows } from '../../core/browser/permissions';
 import { describeError } from '../../core/api/problem-details';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
+import { FormatNumberPipe } from '../../shared/format-number/format-number.pipe';
 import { InfoHint } from '../../shared/info-hint/info-hint';
 import { IpInsight } from '../../shared/ip-insight/ip-insight';
 import { ToolResult } from '../../shared/tool-result/tool-result';
@@ -49,7 +50,20 @@ interface UserAgentData {
 }
 
 @Component({
-    imports: [Breadcrumbs, InfoHint, IpInsight, NgTemplateOutlet, RouterLink, ToolResult, TuiCardLarge, TuiIcon, TuiLoader, TuiNotificationDirective, TuiTitle],
+    imports: [
+        Breadcrumbs,
+        FormatNumberPipe,
+        InfoHint,
+        IpInsight,
+        NgTemplateOutlet,
+        RouterLink,
+        ToolResult,
+        TuiCardLarge,
+        TuiIcon,
+        TuiLoader,
+        TuiNotificationDirective,
+        TuiTitle,
+    ],
     selector: 'app-browser-info',
     styleUrl: './browser-info.css',
     templateUrl: './browser-info.html',

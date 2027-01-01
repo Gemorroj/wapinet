@@ -9,6 +9,7 @@ import { AppConfigService } from '../../core/app-config';
 import { countryFlagUrl } from '../../core/browser/country-flag';
 import { describeError } from '../../core/api/problem-details';
 import { BbcodeEditor } from '../bbcode-editor/bbcode-editor';
+import { Select, SelectOption } from '../select/select';
 
 export type UserSex = '' | 'm' | 'f';
 
@@ -30,13 +31,8 @@ export const EMPTY_USER_PROFILE_FIELDS: UserProfileFieldsValue = {
     info: '',
 };
 
-interface SelectOption<T extends string = string> {
-    readonly value: T;
-    readonly label: string;
-}
-
 @Component({
-    imports: [BbcodeEditor, FormsModule, TuiChevron, TuiDataListWrapper, TuiDropdown, TuiInput, TuiNotificationDirective, TuiSelect, TuiTextfield],
+    imports: [BbcodeEditor, FormsModule, Select, TuiChevron, TuiDataListWrapper, TuiDropdown, TuiInput, TuiNotificationDirective, TuiSelect, TuiTextfield],
     providers: [
         tuiItemsHandlersProvider<SelectOption>({
             stringify: signal((item) => item.label),
@@ -63,9 +59,7 @@ export class UserProfileFields implements OnInit {
     protected readonly countryOptions = signal<SelectOption[]>([{ value: '', label: 'Не указана' }]);
     protected readonly timezoneOptions = signal<SelectOption[]>([{ value: '', label: 'Не указан' }]);
 
-    protected readonly sex = computed(() => this.findOption(this.sexOptions, this.value().sex));
     protected readonly country = computed(() => this.findOption(this.countryOptions(), this.value().country));
-    protected readonly timezone = computed(() => this.findOption(this.timezoneOptions(), this.value().timezone));
 
     async ngOnInit(): Promise<void> {
         try {
@@ -81,16 +75,8 @@ export class UserProfileFields implements OnInit {
         }
     }
 
-    protected setSex(value: SelectOption<UserSex>): void {
-        this.patch({ sex: value.value });
-    }
-
     protected setCountry(value: SelectOption): void {
         this.patch({ country: value.value });
-    }
-
-    protected setTimezone(value: SelectOption): void {
-        this.patch({ timezone: value.value });
     }
 
     protected patch(values: Partial<UserProfileFieldsValue>): void {

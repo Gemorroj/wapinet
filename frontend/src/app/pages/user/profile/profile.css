@@ -10,6 +10,25 @@
     align-items: center;
 }
 
+.profile__avatar {
+    display: grid;
+    gap: 0.375rem;
+    justify-items: center;
+}
+
+.profile__avatar-source {
+    color: var(--tui-text-tertiary);
+    font-size: var(--app-font-size-xs);
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.profile__avatar-source:hover {
+    color: var(--app-link-color);
+    text-decoration: underline;
+}
+
 .profile__identity {
     display: grid;
     gap: 0.125rem;
@@ -70,7 +89,7 @@
 }
 
 .profile__vk:hover .profile__vk-name {
-    text-decoration: underline;
+    color: var(--app-link-color);
 }
 
 .profile__vk-text {
@@ -97,7 +116,7 @@
     color: var(--tui-text-secondary);
 }
 
-/* Three counters must fill the row instead of leaving an empty cell. */
+/* Section counters share the row evenly. */
 .profile__grid {
     grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
 }

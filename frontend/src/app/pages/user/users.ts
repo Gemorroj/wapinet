@@ -33,6 +33,7 @@ export class Users implements OnInit {
     protected readonly hasSearch = computed(() => '' !== this.search().trim());
     protected readonly loading = signal(false);
     protected readonly error = signal<string | null>(null);
+    private loadSequence = 0;
 
     ngOnInit(): void {
         this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -62,20 +63,34 @@ export class Users implements OnInit {
     }
 
     private async load(): Promise<void> {
+        const sequence = ++this.loadSequence;
+
         this.loading.set(true);
         this.error.set(null);
 
         try {
             const data = await this.usersApi.list({ filter: { search: this.search().trim() || undefined }, page: this.page() });
 
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
             this.items.set(data.items);
             this.total.set(data.total);
             this.perPage.set(data.perPage);
             this.page.set(data.page);
         } catch (error) {
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
+            this.items.set([]);
+            this.total.set(0);
             this.error.set(describeError(error));
         } finally {
-            this.loading.set(false);
+            if (sequence === this.loadSequence) {
+                this.loading.set(false);
+            }
         }
     }
 }

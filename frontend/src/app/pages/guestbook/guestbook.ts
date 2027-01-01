@@ -2,7 +2,7 @@ import { Component, DestroyRef, OnInit, ViewChild, inject, signal } from '@angul
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiHintDirective, TuiIcon, TuiLink, TuiLoader, TuiNotificationDirective } from '@taiga-ui/core';
+import { TuiButton, TuiLink, TuiLoader, TuiNotificationDirective } from '@taiga-ui/core';
 import { TuiCardLarge } from '@taiga-ui/layout';
 
 import { GuestbookMessageResponse, IpInsightResponse } from '../../api/generated/models';
@@ -11,11 +11,14 @@ import { describeError } from '../../core/api/problem-details';
 import { AppConfigService } from '../../core/app-config';
 import { Auth } from '../../core/auth/auth';
 import { countryFlagUrl } from '../../core/browser/country-flag';
-import { readPage } from '../../core/router/page-query';
+import { readPage, readPositiveIntQuery } from '../../core/router/page-query';
+import { ActionMenu, ActionMenuItem } from '../../shared/action-menu/action-menu';
 import { BbcodeEditor } from '../../shared/bbcode-editor/bbcode-editor';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
 import { Captcha } from '../../shared/captcha/captcha';
 import { CodeHighlightDirective } from '../../shared/code-highlight/code-highlight.directive';
+import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
+import { FormatNumberPipe } from '../../shared/format-number/format-number.pipe';
 import { InfoHint } from '../../shared/info-hint/info-hint';
 import { IpBadges } from '../../shared/ip-badges/ip-badges';
 import { Pagination } from '../../shared/pagination/pagination';
@@ -24,11 +27,14 @@ import { UserAvatar } from '../../shared/user-avatar/user-avatar';
 
 @Component({
     imports: [
+        ActionMenu,
         Pagination,
         Breadcrumbs,
         BbcodeEditor,
         Captcha,
         CodeHighlightDirective,
+        ConfirmDialog,
+        FormatNumberPipe,
         FormsModule,
         InfoHint,
         IpBadges,
@@ -36,8 +42,6 @@ import { UserAvatar } from '../../shared/user-avatar/user-avatar';
         RouterLink,
         TuiButton,
         TuiCardLarge,
-        TuiHintDirective,
-        TuiIcon,
         TuiLink,
         TuiLoader,
         TuiNotificationDirective,
@@ -64,6 +68,8 @@ export class Guestbook implements OnInit {
     protected readonly total = signal(0);
     protected readonly page = signal(1);
     protected readonly perPage = signal(20);
+    protected readonly postParam = signal<number | null>(null);
+    protected readonly highlightedId = signal<number | null>(null);
     protected readonly loading = signal(false);
     protected readonly error = signal<string | null>(null);
     protected readonly notice = signal<string | null>(null);
@@ -78,10 +84,16 @@ export class Guestbook implements OnInit {
     protected readonly editMessage = signal('');
     protected readonly savingEdit = signal(false);
     protected readonly pendingDelete = signal<number | null>(null);
+    protected readonly deleting = signal(false);
+    protected readonly messageActions: readonly ActionMenuItem[] = [
+        { id: 'edit', label: 'Редактировать' },
+        { id: 'delete', label: 'Удалить', destructive: true },
+    ];
 
     async ngOnInit(): Promise<void> {
         this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
             this.page.set(readPage(params));
+            this.postParam.set(readPositiveIntQuery(params, 'post'));
             void this.load();
         });
 
@@ -137,10 +149,10 @@ export class Guestbook implements OnInit {
             this.captcha?.reset();
             this.notice.set('Сообщение добавлено.');
 
-            if (1 === this.page()) {
+            if (1 === this.page() && null === this.postParam()) {
                 await this.load();
             } else {
-                await this.router.navigate([], { queryParams: { page: null }, queryParamsHandling: 'merge' });
+                await this.router.navigate([], { queryParams: { page: null, post: null }, queryParamsHandling: 'merge' });
             }
         } catch (error) {
             if (isAnonymous && config?.captcha?.enabled) {
@@ -198,22 +210,47 @@ export class Guestbook implements OnInit {
         }
     }
 
+    protected onMessageAction(item: GuestbookMessageResponse, action: string): void {
+        if ('edit' === action) {
+            this.startEdit(item);
+        } else if ('delete' === action) {
+            this.pendingDelete.set(item.id);
+        }
+    }
+
+    protected onDeleteOpenChange(open: boolean): void {
+        if (!open) {
+            this.pendingDelete.set(null);
+        }
+    }
+
+    protected async confirmPendingDelete(): Promise<void> {
+        const id = this.pendingDelete();
+
+        if (null !== id) {
+            await this.deleteMessage(id);
+        }
+    }
+
     protected async deleteMessage(id: number): Promise<void> {
+        this.deleting.set(true);
         this.error.set(null);
         this.notice.set(null);
 
         try {
             await this.guestbookApi.delete(id);
-            this.pendingDelete.set(null);
             this.notice.set('Сообщение удалено.');
             await this.load();
         } catch (error) {
             this.error.set(describeError(error));
+        } finally {
+            this.deleting.set(false);
+            this.pendingDelete.set(null);
         }
     }
 
     protected async goToPage(page: number): Promise<void> {
-        await this.router.navigate([], { queryParams: { page }, queryParamsHandling: 'merge' });
+        await this.router.navigate([], { queryParams: { page: page > 1 ? page : null, post: null }, queryParamsHandling: 'merge' });
     }
 
     protected onAnonymousHint(id: number, shown: boolean): void {
@@ -231,13 +268,20 @@ export class Guestbook implements OnInit {
         this.error.set(null);
         this.editingId.set(null);
         this.pendingDelete.set(null);
+        const postId = this.postParam();
 
         try {
-            const result = await this.guestbookApi.list(this.page());
+            const result = null === postId ? await this.guestbookApi.list(this.page()) : await this.guestbookApi.list(this.page(), postId);
 
             this.items.set(result.items);
             this.total.set(result.total);
+            this.page.set(result.page);
             this.perPage.set(result.perPage);
+            this.highlightedId.set(postId);
+
+            if (null !== postId) {
+                setTimeout(() => document.getElementById(`guestbook-message-${postId}`)?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }));
+            }
         } catch (error) {
             this.error.set(describeError(error));
         } finally {

@@ -120,6 +120,11 @@
     overflow-wrap: anywhere;
 }
 
+.admin-monitoring__mail {
+    display: grid;
+    gap: 0.75rem;
+}
+
 .admin-monitoring__failed li:last-child {
     padding-block-end: 0;
     border-block-end: 0;

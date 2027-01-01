@@ -2,12 +2,9 @@ import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TuiCheckbox, TuiDropdown, TuiInput, TuiTextfield, TuiTitle } from '@taiga-ui/core';
-import { TuiDataListWrapper } from '@taiga-ui/kit/components/data-list-wrapper';
+import { TuiCheckbox, TuiInput, TuiTextfield, TuiTitle } from '@taiga-ui/core';
 import { TuiChip } from '@taiga-ui/kit/components/chip';
-import { TuiSelect } from '@taiga-ui/kit/components/select';
 import { TuiTabs } from '@taiga-ui/kit/components/tabs';
-import { TuiChevron } from '@taiga-ui/kit/directives/chevron';
 import { TuiCardLarge } from '@taiga-ui/layout';
 import { map } from 'rxjs';
 
@@ -26,7 +23,9 @@ import {
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
 import { CodeBlock } from '../../shared/code-block/code-block';
 import { CodeField } from '../../shared/code-field/code-field';
+import { FormatNumberPipe } from '../../shared/format-number/format-number.pipe';
 import { HelpSection } from '../../shared/help-section/help-section';
+import { Select, SelectOption } from '../../shared/select/select';
 import { ToolResult } from '../../shared/tool-result/tool-result';
 import { UNICODE_SECTIONS, UnicodeSection, UnicodeSymbol } from './unicode-symbols';
 
@@ -54,20 +53,18 @@ const INVISIBLE = /^[\s\u00A0\u00AD\u200B-\u200F\u2028\u2029\u202F\u2060\uFEFF]$
         Breadcrumbs,
         CodeBlock,
         CodeField,
+        FormatNumberPipe,
         FormsModule,
         HelpSection,
         RouterLink,
+        Select,
         TuiCardLarge,
         TuiCheckbox,
         TuiChip,
-        TuiDataListWrapper,
-        TuiDropdown,
         TuiInput,
-        TuiSelect,
         TuiTabs,
         TuiTextfield,
         TuiTitle,
-        TuiChevron,
         ToolResult,
     ],
     selector: 'app-unicode',
@@ -99,6 +96,7 @@ export class UnicodeTool implements OnDestroy {
     protected readonly encodeFormats = ['HTML', 'HTML named', 'JS', 'JS surrogate', 'CSS', 'UTF-8'] as const;
     protected readonly decodeFormats = ['Авто', 'HTML', 'JS', 'CSS', 'U+'] as const;
     protected readonly formatOptions = computed<readonly string[]>(() => (this.mode() === 'encode' ? this.encodeFormats : this.decodeFormats));
+    protected readonly formatSelectOptions = computed<readonly SelectOption<string>[]>(() => this.formatOptions().map((value) => ({ value, label: value })));
     protected readonly formatValue = computed(() => (this.mode() === 'encode' ? this.encodeFormat() : this.decodeFormat()));
     protected readonly options = computed<UnicodeEncodeOptions>(() => ({
         latin: this.latin(),

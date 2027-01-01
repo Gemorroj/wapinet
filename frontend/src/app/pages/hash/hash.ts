@@ -106,10 +106,12 @@ export class HashTool implements OnInit {
     }
 
     protected useFile(): void {
+        ++this.runId;
         this.mode.set('file');
         this.text.set('');
         this.results.set([]);
         this.error.set(null);
+        this.loading.set(false);
     }
 
     protected async setText(value: string): Promise<void> {
@@ -126,9 +128,11 @@ export class HashTool implements OnInit {
     }
 
     protected setUrl(url: string): void {
+        ++this.runId;
         this.url.set(url);
         this.results.set([]);
         this.error.set(null);
+        this.loading.set(false);
     }
 
     protected toggleAlgorithm(id: HashAlgorithmId): void {
@@ -146,7 +150,10 @@ export class HashTool implements OnInit {
         } else if ('text' === this.mode()) {
             void this.evaluate('' === this.text() ? null : { text: this.text() });
         } else {
+            ++this.runId;
             this.results.set([]);
+            this.error.set(null);
+            this.loading.set(false);
         }
     }
 
@@ -162,16 +169,17 @@ export class HashTool implements OnInit {
         }
 
         const runId = ++this.runId;
+        const algorithms = this.selected();
 
         this.loading.set(true);
         this.error.set(null);
 
         try {
-            const response = await this.api.hashUrl(url, this.selected());
+            const response = await this.api.hashUrl(url, algorithms);
 
             if (runId === this.runId) {
                 this.results.set(
-                    HASH_ALGORITHMS.filter((item) => this.selected().includes(item.id)).map((item) => ({
+                    HASH_ALGORITHMS.filter((item) => algorithms.includes(item.id)).map((item) => ({
                         id: item.id,
                         label: item.label,
                         value: response.hashes[item.id] ?? '',

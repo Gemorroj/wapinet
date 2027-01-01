@@ -18,6 +18,22 @@
     gap: 0.75rem;
 }
 
+.app-comment.guestbook__message_target {
+    border-color: var(--tui-text-action);
+    box-shadow: 0 0 0 1px var(--tui-text-action);
+    scroll-margin-block-start: calc(3.5rem + 1rem);
+}
+
+.guestbook__permalink {
+    color: var(--tui-text-secondary);
+    text-decoration: none;
+}
+
+.guestbook__permalink:hover {
+    color: var(--app-link-color);
+    text-decoration: underline;
+}
+
 .guestbook__summary {
     margin: 0;
     color: var(--tui-text-secondary);
@@ -30,7 +46,7 @@
 }
 
 .guestbook__reply:hover {
-    color: var(--tui-text-action);
+    color: var(--app-link-color);
 }
 
 .guestbook__anonymous {

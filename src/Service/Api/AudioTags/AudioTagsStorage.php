@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Api\AudioTags;
 
+use App\Service\FileManager;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -22,7 +23,7 @@ final readonly class AudioTagsStorage
     public function store(UploadedFile $file, ?string $originalName = null): string
     {
         $token = \bin2hex(\random_bytes(16));
-        $originalName = \basename($originalName ?? $file->getClientOriginalName() ?: 'audio');
+        $originalName = FileManager::sanitizeFileName($originalName ?? $file->getClientOriginalName(), 'audio');
 
         $file->move($this->directory, $token);
 
@@ -65,7 +66,7 @@ final readonly class AudioTagsStorage
         }
 
         return \is_array($meta) && \is_string($meta['originalName'] ?? null) && '' !== $meta['originalName']
-            ? \basename($meta['originalName'])
+            ? FileManager::sanitizeFileName($meta['originalName'], 'audio')
             : 'audio';
     }
 

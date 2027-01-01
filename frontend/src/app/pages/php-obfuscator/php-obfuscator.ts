@@ -91,6 +91,7 @@ export class PhpObfuscator implements OnInit {
     protected readonly sizes = signal<{ source: number; result: number } | null>(null);
     protected readonly error = signal<string | null>(null);
     protected readonly loading = signal(false);
+    private runId = 0;
     protected readonly info = signal<ObfuscatorInfoResponse | null>(null);
     protected readonly breadcrumbs = computed<Breadcrumb[]>(() => {
         const tab = OBFUSCATOR_TABS[this.tabIndex()] ?? OBFUSCATOR_TABS[0];
@@ -134,9 +135,10 @@ export class PhpObfuscator implements OnInit {
     }
 
     protected async obfuscate(): Promise<void> {
+        const runId = ++this.runId;
         const source = await this.sourcePanel?.resolve();
 
-        if (!source) {
+        if (!source || runId !== this.runId) {
             return;
         }
 
@@ -148,12 +150,18 @@ export class PhpObfuscator implements OnInit {
         try {
             const response = await this.api.obfuscate(source, this.removeComments(), this.level());
 
-            this.result.set(response.code);
-            this.sizes.set({ source: response.sourceSize, result: response.resultSize });
+            if (runId === this.runId) {
+                this.result.set(response.code);
+                this.sizes.set({ source: response.sourceSize, result: response.resultSize });
+            }
         } catch (error) {
-            this.error.set(describeError(error));
+            if (runId === this.runId) {
+                this.error.set(describeError(error));
+            }
         } finally {
-            this.loading.set(false);
+            if (runId === this.runId) {
+                this.loading.set(false);
+            }
         }
     }
 
@@ -168,6 +176,8 @@ export class PhpObfuscator implements OnInit {
     }
 
     protected onSourceChanged(): void {
+        ++this.runId;
+        this.loading.set(false);
         this.result.set('');
         this.sizes.set(null);
         this.error.set(null);

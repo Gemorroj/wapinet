@@ -1,0 +1,72 @@
+<section class="notifications app-page">
+    <app-breadcrumbs [items]="breadcrumbs" />
+
+    @if (error()) {
+        <div tuiNotification appearance="negative">{{ error() }}</div>
+    }
+    @if (notice()) {
+        <div tuiNotification appearance="positive">{{ notice() }}</div>
+    }
+
+    <div class="notifications__head">
+        <h1 class="app-title">Уведомления</h1>
+        @if (unread() > 0) {
+            <button tuiButton type="button" size="s" appearance="secondary" [disabled]="marking()" (click)="markAllRead()">Отметить все прочитанными</button>
+        }
+    </div>
+
+    <tui-tabs [activeItemIndex]="activeTab()" (activeItemIndexChange)="selectFilter($event)">
+        <button tuiTab type="button">Непрочитанные{{ unread() > 0 ? ' (' + unread() + ')' : '' }}</button>
+        <button tuiTab type="button">Все</button>
+    </tui-tabs>
+
+    @if (loading()) {
+        <tui-loader [loading]="true" />
+    }
+
+    <div class="app-list">
+        @for (item of items(); track item.id) {
+            <div tuiCell class="app-list__row">
+                <tui-icon class="notifications__icon" [icon]="iconFor(item.type)" />
+                <div tuiTitle>
+                    @if (item.url) {
+                        @if (isSpaUrl(item.url)) {
+                            <a class="notifications__subject" [routerLink]="urlPath(item.url)" [queryParams]="urlQuery(item.url)" (click)="markRead(item)">{{
+                                item.subject
+                            }}</a>
+                        } @else {
+                            <a class="notifications__subject" [href]="item.url" target="_blank" rel="noopener noreferrer" (click)="markRead(item)">{{
+                                item.subject
+                            }}</a>
+                        }
+                    } @else {
+                        <button type="button" class="notifications__subject" (click)="markRead(item)">{{ item.subject }}</button>
+                    }
+                    @if (item.actor) {
+                        <div tuiSubtitle>
+                            <a [routerLink]="['/user/profile', item.actor]" (click)="markRead(item)">{{ item.actor }}</a>
+                        </div>
+                    }
+                </div>
+                <div tuiAccessories class="notifications__meta">
+                    @if (!item.readAt) {
+                        <span tuiBadge size="s" appearance="info">новое</span>
+                    }
+                    <time class="app-row-meta" [attr.datetime]="item.createdAt">{{ item.createdAt | relativeDate }}</time>
+                </div>
+            </div>
+        } @empty {
+            @if (!loading()) {
+                <div tuiNotification>
+                    @if ('unread' === filter()) {
+                        Непрочитанных уведомлений нет.
+                    } @else {
+                        Уведомлений пока нет.
+                    }
+                </div>
+            }
+        }
+    </div>
+
+    <app-pagination [total]="total()" [perPage]="perPage()" [page]="page()" (pageChange)="goToPage($event)" />
+</section>

@@ -138,6 +138,22 @@ final class ArchiverTest extends TestCase
         $this->archiver()->extract($source);
     }
 
+    public function testRejectsSymlinkZipArchive(): void
+    {
+        $path = $this->root.'/tmp/symlink.zip';
+        $zip = new \ZipArchive();
+        static::assertTrue($zip->open($path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE));
+        static::assertTrue($zip->addFromString('link.txt', '../../etc/passwd'));
+        $index = $zip->locateName('link.txt');
+        static::assertNotFalse($index);
+        static::assertTrue($zip->setExternalAttributesIndex($index, \ZipArchive::OPSYS_UNIX, 0120777 << 16));
+        static::assertTrue($zip->close());
+
+        $this->expectException(PublicHttpException::class);
+
+        $this->archiver()->extract(new UploadedFile($path, 'symlink.zip', null, null, true));
+    }
+
     public function testRejectsTotalSizeLimitOnExtract(): void
     {
         $limits = new ArchiveLimits(maxTotalSize: 50, minFreeSpace: 0);

@@ -21,7 +21,6 @@ describe('AccountNav', () => {
             ['Профиль', '/user/profile'],
             ['Редактирование', '/user/edit'],
             ['Подписки', '/user/subscriber/edit'],
-            ['События', '/user/events'],
         ]);
     });
 });

@@ -238,6 +238,18 @@ final class AudioTagsControllerTest extends WebTestCaseWapinet
         static::assertResponseStatusCodeSame(404);
     }
 
+    public function testCorruptedStoredAudioReturnsUnprocessableEntity(): void
+    {
+        $client = static::createClient();
+        $storage = static::getContainer()->get(AudioTagsStorage::class);
+        $id = $storage->store($this->upload($this->getFixturesPath().'/encrypted.7z', 'broken.mp3', 'audio/mpeg'));
+        $this->created[] = $id;
+
+        $client->request('GET', '/api/audio-tags/'.$id);
+
+        static::assertResponseStatusCodeSame(422);
+    }
+
     private function createFile(KernelBrowser $client): string
     {
         $client->request('POST', '/api/audio-tags', [], [

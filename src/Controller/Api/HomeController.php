@@ -6,10 +6,11 @@ namespace App\Controller\Api;
 
 use App\Dto\Api\Home\HomeResponse;
 use App\Repository\FileRepository;
+use App\Repository\ForumPostRepository;
+use App\Repository\ForumTopicRepository;
 use App\Repository\GistRepository;
 use App\Repository\GuestbookRepository;
 use App\Repository\NewsRepository;
-use App\Service\ForumStats;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -33,7 +34,8 @@ final class HomeController extends AbstractController
         GistRepository $gistRepository,
         GuestbookRepository $guestbookRepository,
         NewsRepository $newsRepository,
-        ForumStats $forumStats,
+        ForumTopicRepository $forumTopicRepository,
+        ForumPostRepository $forumPostRepository,
     ): JsonResponse {
         $lastNews = $newsRepository->getLastNews();
 
@@ -42,8 +44,8 @@ final class HomeController extends AbstractController
             $gistRepository->countUser(),
             $guestbookRepository->countAll(),
             null !== $lastNews?->getCreatedAt() ? \DateTimeImmutable::createFromInterface($lastNews->getCreatedAt()) : null,
-            $forumStats->getTopicsCount(),
-            $forumStats->getPostsCount(),
+            $forumTopicRepository->count([]),
+            $forumPostRepository->count([]),
         ));
     }
 }

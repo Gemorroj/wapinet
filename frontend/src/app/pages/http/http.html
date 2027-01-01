@@ -11,11 +11,7 @@
         <p class="app-hint">Запрос выполняется с сервера. Приватные и служебные адреса заблокированы.</p>
 
         <div class="http__request">
-            <tui-textfield tuiChevron [tuiTextfieldCleaner]="false">
-                <label tuiLabel>Метод</label>
-                <input tuiSelect name="methodSelect" [ngModel]="methodOption()" (ngModelChange)="setMethodOption($event)" />
-                <tui-data-list-wrapper *tuiDropdown [items]="methodOptions" />
-            </tui-textfield>
+            <app-select label="Метод" name="methodSelect" [options]="methodSelectOptions" [value]="methodOption()" (valueChange)="setMethodOption($event)" />
 
             <tui-textfield>
                 <label tuiLabel>URL</label>
@@ -51,11 +47,7 @@
                 <input tuiInput type="number" name="timeout" min="1" max="30" [ngModel]="timeout()" (ngModelChange)="timeout.set(+$event)" />
             </tui-textfield>
 
-            <tui-textfield tuiChevron>
-                <label tuiLabel>Версия</label>
-                <input tuiSelect name="httpVersion" [ngModel]="httpVersion()" (ngModelChange)="httpVersion.set($event)" />
-                <tui-data-list-wrapper *tuiDropdown [items]="httpVersions" />
-            </tui-textfield>
+            <app-select label="Версия" name="httpVersion" [options]="httpVersionOptions" [value]="httpVersion()" (valueChange)="httpVersion.set($event)" />
         </div>
 
         <app-code-field label="Заголовки" name="headers" [rows]="5" [value]="headers()" (valueChange)="headers.set($event)" placeholder="Accept: */*" />
@@ -148,7 +140,10 @@
             <app-code-block [code]="curlExport().command" />
 
             <div class="app-actions">
-                <button tuiButton type="button" size="s" (click)="copyCurl()">{{ curlCopied() ? 'Скопировано' : 'Копировать' }}</button>
+                <button tuiButton type="button" size="s" appearance="flat" (click)="copyCurl()">
+                    <tui-icon [icon]="curlCopied() ? '@tui.check' : '@tui.copy'" />
+                    {{ curlCopied() ? 'Скопировано' : 'Копировать' }}
+                </button>
             </div>
         }
 
@@ -218,7 +213,10 @@
             <section tuiCardLarge="compact" appearance="floating">
                 <h2 tuiTitle="m">Тело ответа</h2>
                 <p class="app-hint">Бинарные данные, {{ sizeLabel() }}. В браузере не показываются.</p>
-                <button tuiButton type="button" size="s" (click)="downloadBinary()">Скачать</button>
+                <button tuiButton type="button" size="s" (click)="downloadBinary()">
+                    <tui-icon icon="@tui.download" />
+                    Скачать
+                </button>
             </section>
         } @else {
             <app-tool-result title="Тело ответа" [text]="item.body ?? null" filename="body.txt">

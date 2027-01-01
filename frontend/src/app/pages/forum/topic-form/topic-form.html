@@ -1,0 +1,44 @@
+<section class="app-page">
+    <app-breadcrumbs [items]="breadcrumbs()" />
+
+    @if (error()) {
+        <div tuiNotification appearance="negative">
+            {{ error() }}
+            @if (createdTopicId(); as topicId) {
+                <a [routerLink]="['/forum/topic', topicId]">Перейти к теме</a>
+            }
+        </div>
+    }
+
+    @if (loading()) {
+        <tui-loader [loading]="true" />
+    } @else if (forumLoaded() && null === createdTopicId()) {
+        <form tuiCardLarge="compact" appearance="floating" (ngSubmit)="save()">
+            <h1 class="app-form-title">Новая тема</h1>
+
+            <tui-textfield>
+                <label tuiLabel>Тема</label>
+                <input tuiInput name="subject" maxlength="255" [ngModel]="subject()" (ngModelChange)="subject.set($event)" />
+            </tui-textfield>
+
+            <app-bbcode-editor label="Сообщение" name="message" [rows]="8" [limit]="60000" [value]="message()" (valueChange)="message.set($event)" />
+
+            <div class="forum-topic-form__attachments">
+                <p class="app-hint">Вложения: до 5 файлов, до 20 МБ каждый</p>
+                <app-file-source
+                    [multiple]="true"
+                    [loading]="saving()"
+                    [files]="files()"
+                    (filesChange)="files.set($event)"
+                    [url]="fileUrl()"
+                    (urlChange)="fileUrl.set($event)"
+                />
+            </div>
+
+            <div class="app-form-actions">
+                <a tuiButton size="s" appearance="flat" [routerLink]="['/forum/forum', forumId()]">Отмена</a>
+                <button tuiButton type="submit" size="s" [disabled]="saving()">Создать</button>
+            </div>
+        </form>
+    }
+</section>

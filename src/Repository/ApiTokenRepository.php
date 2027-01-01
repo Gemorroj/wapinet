@@ -13,6 +13,8 @@ use Symfony\Component\Clock\ClockInterface;
  */
 final class ApiTokenRepository extends ServiceEntityRepository
 {
+    private const int LAST_USED_UPDATE_INTERVAL_SECONDS = 300;
+
     public function __construct(ManagerRegistry $registry, private readonly ClockInterface $clock)
     {
         parent::__construct($registry, ApiToken::class);
@@ -29,6 +31,19 @@ final class ApiTokenRepository extends ServiceEntityRepository
             ->setParameter('now', $this->clock->now())
             ->getQuery()
             ->getOneOrNullResult();
+    }
+
+    public function markUsed(ApiToken $token): void
+    {
+        $now = $this->clock->now();
+        $lastUsedAt = $token->getLastUsedAt();
+
+        if (null !== $lastUsedAt && $lastUsedAt > $now->modify('-'.self::LAST_USED_UPDATE_INTERVAL_SECONDS.' seconds')) {
+            return;
+        }
+
+        $token->touch($now);
+        $this->getEntityManager()->flush();
     }
 
     /**

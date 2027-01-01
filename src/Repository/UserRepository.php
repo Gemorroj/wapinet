@@ -29,6 +29,22 @@ final class UserRepository extends ServiceEntityRepository implements UserLoader
         parent::__construct($registry, User::class);
     }
 
+    /**
+     * @return list<User>
+     */
+    public function getNewsSubscribers(): array
+    {
+        /** @var list<User> $users */
+        $users = $this->createQueryBuilder('u')
+            ->innerJoin('u.subscriber', 's')
+            ->where('u.enabled = 1')
+            ->andWhere('s.emailNews = 1')
+            ->getQuery()
+            ->getResult();
+
+        return $users;
+    }
+
     public function getOnlineUsersQuery(): Query
     {
         return $this->createQueryBuilder('u')

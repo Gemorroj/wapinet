@@ -13,6 +13,7 @@ import { UsersApi } from '../../../core/api/users-api';
 import { AccountNav } from '../account-nav/account-nav';
 import { Breadcrumb, Breadcrumbs } from '../../../shared/breadcrumbs/breadcrumbs';
 import { CodeHighlightDirective } from '../../../shared/code-highlight/code-highlight.directive';
+import { FormatNumberPipe } from '../../../shared/format-number/format-number.pipe';
 import { RelativeDatePipe } from '../../../shared/relative-date/relative-date.pipe';
 import { UserAvatar } from '../../../shared/user-avatar/user-avatar';
 
@@ -22,6 +23,7 @@ import { UserAvatar } from '../../../shared/user-avatar/user-avatar';
         Breadcrumbs,
         CodeHighlightDirective,
         DatePipe,
+        FormatNumberPipe,
         LowerCasePipe,
         RelativeDatePipe,
         RouterLink,
@@ -48,6 +50,7 @@ export class UserProfile implements OnInit {
     protected readonly loading = signal(false);
     protected readonly error = signal<string | null>(null);
     protected readonly friendBusy = signal(false);
+    private loadSequence = 0;
     protected readonly breadcrumbs = computed<Breadcrumb[]>(() => [
         { label: 'Главная', link: '/' },
         { label: 'Пользователи', link: '/user/users' },
@@ -83,6 +86,7 @@ export class UserProfile implements OnInit {
 
         this.friendBusy.set(true);
         this.error.set(null);
+        const sequence = this.loadSequence;
 
         try {
             if (profile.isFriend) {
@@ -91,19 +95,28 @@ export class UserProfile implements OnInit {
                 await this.usersApi.addFriend(profile.username);
             }
 
-            this.profile.set(await this.usersApi.profile(profile.username));
+            const updated = await this.usersApi.profile(profile.username);
+
+            if (sequence === this.loadSequence) {
+                this.profile.set(updated);
+            }
         } catch (error) {
-            this.error.set(describeError(error));
+            if (sequence === this.loadSequence) {
+                this.error.set(describeError(error));
+            }
         } finally {
             this.friendBusy.set(false);
         }
     }
 
     private async load(username: string): Promise<void> {
+        const sequence = ++this.loadSequence;
+
         this.profile.set(null);
         this.error.set(null);
 
         if ('' === username) {
+            this.loading.set(false);
             this.error.set('Пользователь не найден.');
 
             return;
@@ -114,11 +127,21 @@ export class UserProfile implements OnInit {
         try {
             const profile = await this.usersApi.profile(username);
 
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
             this.profile.set(profile);
         } catch (error) {
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
             this.error.set(describeError(error));
         } finally {
-            this.loading.set(false);
+            if (sequence === this.loadSequence) {
+                this.loading.set(false);
+            }
         }
     }
 }

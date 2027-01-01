@@ -51,6 +51,23 @@ abstract class Archive
         }
     }
 
+    protected function validateArchiveEntry(?string $path, int $size, ArchiveEntryType $type): void
+    {
+        if (null !== $path) {
+            $this->validateArchivePath($path);
+        }
+
+        if (ArchiveEntryType::Link === $type) {
+            throw new ArchiverException('Архив содержит ссылки: '.($path ?? ''));
+        }
+
+        if (ArchiveEntryType::Special === $type) {
+            throw new ArchiverException('Архив содержит специальные файлы: '.($path ?? ''));
+        }
+
+        $this->validateFileSize($size);
+    }
+
     /**
      * @return \SplFileObject[]
      */
@@ -66,6 +83,10 @@ abstract class Archive
         $tmp = [];
         /** @var \SplFileObject $object */
         foreach ($objects as $name => $object) {
+            if ($object->isLink()) {
+                continue;
+            }
+
             $object->setInfoClass(ArchiveFileInfo::class);
             /** @var ArchiveFileInfo $info */
             $info = $object->getPathInfo();
@@ -85,11 +106,29 @@ abstract class Archive
         return $result;
     }
 
+    public function extractIfValid(string $directory, File $file): bool
+    {
+        if (!$this->isValid($file)) {
+            return false;
+        }
+
+        $this->doExtract($directory, $file);
+
+        return true;
+    }
+
+    public function extract(string $directory, File $file): void
+    {
+        if (!$this->extractIfValid($directory, $file)) {
+            throw new ArchiverException('Неподдерживаемый тип архива.');
+        }
+    }
+
     abstract public function create(string $directory): File;
 
     abstract public function isValid(File $file): bool;
 
-    abstract public function extract(string $directory, File $file): void;
+    abstract protected function doExtract(string $directory, File $file): void;
 
     abstract public function extractEntry(File $file, string $entry, string $directory): void;
 }

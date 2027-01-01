@@ -81,7 +81,7 @@ describe('AdminMonitoring', () => {
         });
         api.failedMessages.mockResolvedValue({ items: [] });
         api.retryFailedMessages.mockResolvedValue({ retried: 0, failed: 0 });
-        api.sendTestMail.mockResolvedValue({ email: 'admin@example.com' });
+        api.sendTestMail.mockResolvedValue({ email: 'recipient@example.com' });
 
         await TestBed.configureTestingModule({
             imports: [AdminMonitoring],
@@ -152,6 +152,37 @@ describe('AdminMonitoring', () => {
         expect(details.open).toBe(false);
     });
 
+    it('reports failed messenger, services and mailer states', async () => {
+        api.messenger.mockResolvedValueOnce({ async: 0, failed: 3 });
+        api.mailer.mockResolvedValueOnce({
+            scheme: 'smtp',
+            host: 'localhost',
+            port: 25,
+            checked: true,
+            available: false,
+            error: 'Connection refused',
+            time: null,
+            tls: false,
+            banner: null,
+            capabilities: [],
+            authenticated: null,
+        });
+        api.services.mockResolvedValueOnce({
+            services: [
+                { name: 'mysql.service', found: true, state: 'active', started: true },
+                { name: 'scheduler.service', found: true, state: 'failed', started: false },
+                { name: 'manticore.service', found: false, state: null, started: false },
+            ],
+        });
+
+        const element = await render();
+
+        expect(element.querySelector('.admin-card[aria-labelledby="monitoring-messenger"] .admin-card__head')?.textContent).toContain('Ошибок: 3');
+        expect(element.querySelector('.admin-card[aria-labelledby="monitoring-mailer"] .admin-card__head')?.textContent).toContain('Недоступен');
+        expect(element.querySelector('.admin-card[aria-labelledby="monitoring-services"] .admin-card__head')?.textContent).toContain('Проблем: 2');
+        expect(element.textContent).toContain('Сервис Manticore: не найден');
+    });
+
     it('runs monitoring actions through the API', async () => {
         const fixture = TestBed.createComponent(AdminMonitoring);
 
@@ -160,12 +191,27 @@ describe('AdminMonitoring', () => {
         await new Promise((resolve) => setTimeout(resolve));
 
         const component = fixture.componentInstance as unknown as {
-            runAction(action: 'test-mail' | 'retry-failed'): Promise<void>;
+            runAction(action: 'retry-failed'): Promise<void>;
+            sendTestMail(): Promise<void>;
+            testMailRecipient: { set(value: string): void };
+            testMailError: { (): string | null };
         };
 
-        api.sendTestMail.mockResolvedValueOnce({ email: 'admin@example.com' });
-        await component.runAction('test-mail');
+        component.testMailRecipient.set('recipient@example.com');
+        await component.sendTestMail();
 
+        expect(api.sendTestMail).toHaveBeenCalledWith('recipient@example.com');
+
+        component.testMailRecipient.set('');
+        await component.sendTestMail();
+
+        expect(component.testMailError()).toBe('Укажите email получателя.');
+        expect(api.sendTestMail).toHaveBeenCalledTimes(1);
+
+        component.testMailRecipient.set('not-an-email');
+        await component.sendTestMail();
+
+        expect(component.testMailError()).toBe('Укажите корректный email получателя.');
         expect(api.sendTestMail).toHaveBeenCalledTimes(1);
 
         api.retryFailedMessages.mockResolvedValueOnce({ retried: 2, failed: 0 });

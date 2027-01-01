@@ -2,7 +2,6 @@
 
 namespace App\Command;
 
-use App\Repository\FileTagsRepository;
 use App\Repository\TagRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -23,7 +22,6 @@ class TagsCountCommand extends Command
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly TagRepository $tagRepository,
-        private readonly FileTagsRepository $fileTagsRepository,
         private readonly LoggerInterface $logger,
     ) {
         parent::__construct();
@@ -45,28 +43,26 @@ class TagsCountCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
 
-        $tags = $this->tagRepository->findAll();
+        $counts = [];
 
+        foreach ($this->entityManager->getConnection()->fetchAllAssociative('SELECT tag_id, COUNT(*) AS cnt FROM file_tags GROUP BY tag_id') as $row) {
+            $counts[(int) $row['tag_id']] = (int) $row['cnt'];
+        }
+
+        $tags = $this->tagRepository->findAll();
         $progressBar = $io->createProgressBar(\count($tags));
         $progressBar->start();
 
         $fixedCounts = 0;
-        $errorsCount = 0;
+
         foreach ($tags as $tag) {
             $progressBar->advance();
+            $count = $counts[(int) $tag->getId()] ?? 0;
 
-            try {
-                $fileTags = $this->fileTagsRepository->findBy(['tag' => $tag]);
-                $count = \count($fileTags);
-
-                if ($count !== $tag->getCount()) {
-                    $tag->setCount($count);
-                    $this->entityManager->persist($tag);
-                    ++$fixedCounts;
-                }
-            } catch (\Throwable $e) {
-                ++$errorsCount;
-                $this->logger->error($this->getName().': '.$e->getMessage(), ['exception' => $e]);
+            if ($count !== $tag->getCount()) {
+                $tag->setCount($count);
+                $this->entityManager->persist($tag);
+                ++$fixedCounts;
             }
         }
 
@@ -75,12 +71,6 @@ class TagsCountCommand extends Command
         $message = 'Fixed '.$fixedCounts.' tags count.';
         $this->logger->notice($this->getName().': '.$message);
         $io->success($message);
-
-        if ($errorsCount) {
-            $messageError = \sprintf('%d tags failed', $errorsCount);
-            $this->logger->error($this->getName().': '.$message);
-            $io->error($messageError);
-        }
 
         return Command::SUCCESS;
     }

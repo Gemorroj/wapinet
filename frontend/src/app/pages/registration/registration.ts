@@ -44,8 +44,35 @@ export class Registration implements OnInit {
 
     protected async submit(): Promise<void> {
         this.error.set(null);
+        const username = this.username().trim();
+        const email = this.email().trim();
+        const password = this.password();
 
-        if (this.password() !== this.passwordRepeat()) {
+        if (username.length < 3) {
+            this.error.set('Логин должен быть не короче 3 символов.');
+
+            return;
+        }
+
+        if (!/^[\p{L}\p{N}][\p{L}\p{N}_.-]*$/u.test(username)) {
+            this.error.set('Логин может содержать буквы, цифры, точку, дефис и подчёркивание.');
+
+            return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            this.error.set('Укажите корректный e-mail.');
+
+            return;
+        }
+
+        if (password.length < 6) {
+            this.error.set('Пароль должен быть не короче 6 символов.');
+
+            return;
+        }
+
+        if (password !== this.passwordRepeat()) {
             this.error.set('Пароли не совпадают.');
 
             return;
@@ -70,13 +97,13 @@ export class Registration implements OnInit {
 
         try {
             await this.usersApi.register({
-                username: this.username(),
-                email: this.email(),
-                password: this.password(),
+                username,
+                email,
+                password,
                 captchaToken: this.captchaToken(),
             });
 
-            await this.router.navigate(['/login'], { queryParams: { registered: this.username() } });
+            await this.router.navigate(['/login'], { queryParams: { registered: username } });
         } catch (error) {
             if (this.appConfig.config()?.captcha?.enabled) {
                 this.captchaToken.set(null);

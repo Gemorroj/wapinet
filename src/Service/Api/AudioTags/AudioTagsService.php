@@ -9,6 +9,7 @@ use App\Dto\Api\AudioTags\AudioTagsInfoResponse;
 use App\Dto\Api\AudioTags\AudioTagsOtherTagResponse;
 use App\Dto\Api\AudioTags\AudioTagsTagsResponse;
 use App\Dto\Api\AudioTags\AudioTagsUpdateRequest;
+use App\Enum\FileMime;
 use App\Service\Api\File\RemoteFileFetcher;
 use App\Service\FileContent\Audio\Tag\AudioTagData;
 use App\Service\FileContent\Audio\Tag\Flac;
@@ -224,7 +225,7 @@ final readonly class AudioTagsService
     {
         $cover = $this->getid3->getCover($this->storage->path($id));
 
-        if (null === $cover) {
+        if (null === $cover || !\in_array(\strtolower((string) $cover['mime']), FileMime::IMAGE_THUMBNAIL, true)) {
             throw new AudioTagsNotFoundException('Обложка не найдена.');
         }
 

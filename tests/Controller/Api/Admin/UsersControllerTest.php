@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller\Api\Admin;
 
+use Doctrine\DBAL\Connection;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
 
 final class UsersControllerTest extends AdminApiTestCase
@@ -75,6 +77,138 @@ final class UsersControllerTest extends AdminApiTestCase
 
         $client->request('GET', '/api/admin/users/'.$target['id'], server: $headers);
         static::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+    }
+
+    public function testDeletingUserRemovesFriendsNotificationsAndFiles(): void
+    {
+        [$client, $token, $admin] = $this->createAdminClient();
+        $headers = ['HTTP_AUTHORIZATION' => 'Bearer '.$token];
+        $target = $this->createUser();
+        $targetToken = $this->login($client, $target['username']);
+        $connection = static::getContainer()->get(Connection::class);
+        $sourcePath = (string) \tempnam(\sys_get_temp_dir(), 'wapinet_admin_delete_');
+        \file_put_contents($sourcePath, 'owned file content');
+        $storedPath = null;
+
+        try {
+            $connection->insert('user_friend', [
+                'user_id' => $target['id'],
+                'friend_id' => $admin['id'],
+                'created_at' => new \DateTimeImmutable()->format('Y-m-d H:i:s'),
+            ]);
+            $connection->insert('user_friend', [
+                'user_id' => $admin['id'],
+                'friend_id' => $target['id'],
+                'created_at' => new \DateTimeImmutable()->format('Y-m-d H:i:s'),
+            ]);
+            $client->request('POST', '/api/files', ['description' => 'Owned file'], [
+                'file' => new UploadedFile($sourcePath, 'owned.txt', 'text/plain', null, true),
+            ], ['HTTP_AUTHORIZATION' => 'Bearer '.$targetToken]);
+            static::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+            $file = $this->json($client);
+            $storedPath = static::getContainer()->getParameter('kernel.project_dir').'/public'.$file['links']['url'];
+            static::assertFileExists($storedPath);
+
+            $connection->insert('notification', [
+                'user_id' => $admin['id'],
+                'type' => 'friend_file_add',
+                'source_type' => 'file',
+                'source_id' => $file['id'],
+                'subject' => 'Файл: owned.txt',
+                'url' => '/files/'.$file['id'],
+                'created_at' => new \DateTimeImmutable()->format('Y-m-d H:i:s'),
+            ]);
+
+            $client->request('DELETE', '/api/admin/users/'.$target['id'], server: $headers);
+            static::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
+
+            static::assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM file WHERE id = ?', [$file['id']]));
+            static::assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM user_friend WHERE user_id = ? OR friend_id = ?', [$target['id'], $target['id']]));
+            static::assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM notification WHERE source_type = ? AND source_id = ?', ['file', $file['id']]));
+            static::assertFileDoesNotExist($storedPath);
+        } finally {
+            @\unlink($sourcePath);
+
+            if (null !== $storedPath && \is_file($storedPath)) {
+                @\unlink($storedPath);
+            }
+        }
+    }
+
+    public function testAdminCanChangeUserPassword(): void
+    {
+        [$client, $token] = $this->createAdminClient();
+        $headers = ['HTTP_AUTHORIZATION' => 'Bearer '.$token];
+        $target = $this->createUser();
+        $oldToken = $this->login($client, $target['username']);
+
+        $client->jsonRequest('PUT', '/api/admin/users/'.$target['id'], [
+            'username' => $target['username'],
+            'email' => $target['username'].'@example.com',
+            'enabled' => true,
+            'admin' => false,
+            'password' => 'new-secret',
+        ], $headers);
+        static::assertResponseIsSuccessful();
+
+        $client->request('GET', '/api/me', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$oldToken]);
+        static::assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
+
+        $client->jsonRequest('POST', '/api/auth/login', [
+            'username' => $target['username'],
+            'password' => 'new-secret',
+        ]);
+        static::assertResponseIsSuccessful();
+
+        $client->jsonRequest('POST', '/api/auth/login', [
+            'username' => $target['username'],
+            'password' => 'secret',
+        ]);
+        static::assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
+    }
+
+    public function testUpdateWithoutPasswordKeepsPassword(): void
+    {
+        [$client, $token] = $this->createAdminClient();
+        $headers = ['HTTP_AUTHORIZATION' => 'Bearer '.$token];
+        $target = $this->createUser();
+
+        $client->jsonRequest('PUT', '/api/admin/users/'.$target['id'], [
+            'username' => $target['username'],
+            'email' => $target['username'].'@example.com',
+            'enabled' => true,
+            'admin' => false,
+        ], $headers);
+        static::assertResponseIsSuccessful();
+
+        $loginClient = $client;
+        $loginClient->jsonRequest('POST', '/api/auth/login', [
+            'username' => $target['username'],
+            'password' => 'secret',
+        ]);
+        static::assertResponseIsSuccessful();
+    }
+
+    public function testUpdateTreatsEmptyPasswordAsUnchanged(): void
+    {
+        [$client, $token] = $this->createAdminClient();
+        $headers = ['HTTP_AUTHORIZATION' => 'Bearer '.$token];
+        $target = $this->createUser();
+
+        $client->jsonRequest('PUT', '/api/admin/users/'.$target['id'], [
+            'username' => $target['username'],
+            'email' => $target['username'].'@example.com',
+            'enabled' => true,
+            'admin' => false,
+            'password' => '',
+        ], $headers);
+        static::assertResponseIsSuccessful();
+
+        $client->jsonRequest('POST', '/api/auth/login', [
+            'username' => $target['username'],
+            'password' => 'secret',
+        ]);
+        static::assertResponseIsSuccessful();
     }
 
     public function testUpdateRejectsDuplicateUsernameAndEmail(): void

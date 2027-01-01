@@ -89,8 +89,8 @@ class ApiToken
         return $this->expiresAt <= new \DateTimeImmutable();
     }
 
-    public function touch(): void
+    public function touch(?\DateTimeImmutable $lastUsedAt = null): void
     {
-        $this->lastUsedAt = new \DateTimeImmutable();
+        $this->lastUsedAt = $lastUsedAt ?? new \DateTimeImmutable();
     }
 }

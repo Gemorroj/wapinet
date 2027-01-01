@@ -14,8 +14,8 @@ use App\Dto\Api\Monitoring\MonitoringPhpResponse;
 use App\Dto\Api\Monitoring\MonitoringRetryResponse;
 use App\Dto\Api\Monitoring\MonitoringServicesResponse;
 use App\Dto\Api\Monitoring\MonitoringSystemResponse;
+use App\Dto\Api\Monitoring\MonitoringTestMailRequest;
 use App\Dto\Api\Monitoring\MonitoringTestMailResponse;
-use App\Entity\User;
 use App\Exception\PublicHttpException;
 use App\Service\Api\Monitoring\FrankenphpMonitoringProvider;
 use App\Service\Api\Monitoring\MailerMonitoringProvider;
@@ -31,8 +31,8 @@ use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/api/admin/monitoring', name: 'api_admin_monitoring_')]
@@ -176,15 +176,14 @@ final class MonitoringController extends AbstractController
     #[OA\Response(response: 403, description: 'Access denied')]
     #[OA\Response(response: 503, description: 'Mailer transport unavailable')]
     public function testMail(
-        #[CurrentUser]
-        User $user,
+        #[MapRequestPayload]
+        MonitoringTestMailRequest $payload,
         MailerTestSender $sender,
     ): JsonResponse {
-        return $this->respond(static function () use ($sender, $user): MonitoringTestMailResponse {
-            $email = $user->getEmail();
-            $sender->send($email);
+        return $this->respond(static function () use ($sender, $payload): MonitoringTestMailResponse {
+            $sender->send($payload->email);
 
-            return new MonitoringTestMailResponse($email);
+            return new MonitoringTestMailResponse($payload->email);
         }, 'Не удалось отправить тестовое письмо.');
     }
 

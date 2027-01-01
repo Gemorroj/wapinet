@@ -1,6 +1,6 @@
 @if (rows().length) {
     <p class="archive-list__summary">
-        {{ summary().files }} {{ plural(summary().files, 'файл', 'файла', 'файлов') }} · {{ summary().folders }}
+        {{ summary().files | formatNumber }} {{ plural(summary().files, 'файл', 'файла', 'файлов') }} · {{ summary().folders | formatNumber }}
         {{ plural(summary().folders, 'папка', 'папки', 'папок') }} · {{ size(summary().size) }}
     </p>
 
@@ -30,18 +30,12 @@
                     <span class="archive-list__action"></span>
                 }
                 @if (showDelete()) {
-                    <button
-                        tuiButton
-                        type="button"
-                        size="s"
-                        appearance="flat-destructive"
-                        (click)="remove(row.entry)"
+                    <app-action-menu
+                        label="Действия"
+                        [items]="rowActions"
                         [disabled]="busyPath() === row.entry.path"
-                        aria-label="Удалить"
-                        tuiHint="Удалить"
-                    >
-                        <tui-icon icon="@tui.trash" />
-                    </button>
+                        (action)="onRowAction(row.entry, $event)"
+                    />
                 }
             </div>
         }

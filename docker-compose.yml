@@ -58,7 +58,7 @@ services:
         command: ['searchd', '-c', '/etc/manticoresearch/manticore.conf.sh', '--nodetach']
         environment:
             # таблицы создаются при старте; обновление — indexer --rotate --all
-            CREATE_PLAIN_TABLES: 'files;users;gist'
+            CREATE_PLAIN_TABLES: 'files;users;gist;forum_post'
         depends_on:
             init:
                 condition: service_completed_successfully

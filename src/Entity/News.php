@@ -27,10 +27,6 @@ class News implements \JsonSerializable
     #[ORM\Column(type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $updatedAt = null;
 
-    #[ORM\ManyToOne(targetEntity: User::class)]
-    #[ORM\JoinColumn(referencedColumnName: 'id')]
-    private ?User $createdBy = null;
-
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
@@ -51,18 +47,6 @@ class News implements \JsonSerializable
     public function getBody(): string
     {
         return $this->body;
-    }
-
-    public function setCreatedBy(User $createdBy): self
-    {
-        $this->createdBy = $createdBy;
-
-        return $this;
-    }
-
-    public function getCreatedBy(): ?User
-    {
-        return $this->createdBy;
     }
 
     public function setSubject(string $subject): self

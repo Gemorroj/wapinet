@@ -39,6 +39,78 @@ describe('InfoHint', () => {
         const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
 
         expect(button.getAttribute('aria-label')).toBe('Источник данных: User-Agent');
+
+        const describedBy = button.getAttribute('aria-describedby');
+        expect(describedBy).toBeTruthy();
+        expect(document.getElementById(describedBy ?? '')?.textContent).toBe('navigator.userAgent');
+    });
+
+    it('opens the hint on focus and closes it with Escape', async () => {
+        const fixture = TestBed.createComponent(TestHost);
+
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const button = fixture.nativeElement.querySelector('app-info-hint button') as HTMLButtonElement;
+
+        button.focus();
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(document.querySelector('tui-hint')?.textContent).toContain('navigator.userAgent');
+        });
+
+        button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(document.querySelector('tui-hint')).toBeNull();
+        });
+
+        fixture.destroy();
+        button.blur();
+    });
+
+    it('toggles the hint on click', async () => {
+        const fixture = TestBed.createComponent(TestHost);
+
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const button = fixture.nativeElement.querySelector('app-info-hint button') as HTMLButtonElement;
+
+        button.click();
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(document.querySelector('tui-hint')?.textContent).toContain('navigator.userAgent');
+        });
+
+        button.click();
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(document.querySelector('tui-hint')).toBeNull();
+        });
+
+        fixture.destroy();
+    });
+
+    it('shows template content on keyboard focus', async () => {
+        const fixture = TestBed.createComponent(TestHost);
+
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const buttons = fixture.nativeElement.querySelectorAll('app-info-hint button') as NodeListOf<HTMLButtonElement>;
+
+        buttons[1].focus();
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(document.querySelector('tui-hint')?.textContent).toContain('Подробности');
+        });
+
+        fixture.destroy();
+        buttons[1].blur();
     });
 
     it('shows the hint on tap on a mobile device', async () => {

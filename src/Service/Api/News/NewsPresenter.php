@@ -6,7 +6,6 @@ namespace App\Service\Api\News;
 
 use App\Dto\Api\News\NewsListItemResponse;
 use App\Dto\Api\News\NewsResponse;
-use App\Dto\Api\User\UserSummary;
 use App\Entity\News;
 use App\Service\Bbcode;
 
@@ -28,8 +27,6 @@ final readonly class NewsPresenter
 
     public function news(News $news): NewsResponse
     {
-        $createdBy = $news->getCreatedBy();
-
         return new NewsResponse(
             (int) $news->getId(),
             $news->getSubject(),
@@ -37,7 +34,6 @@ final readonly class NewsPresenter
             $this->bbcode->render($news->getBody()),
             $news->getCreatedAt(),
             $news->getUpdatedAt(),
-            null !== $createdBy ? UserSummary::fromUser($createdBy) : null,
         );
     }
 }

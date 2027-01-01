@@ -22,7 +22,7 @@
         @for (item of items(); track item.id) {
             <a tuiChip [routerLink]="['/files']" [queryParams]="{ tag: item.name }" [attr.title]="item.name">
                 {{ item.name }}
-                <span tuiBadge>{{ item.count }}</span>
+                <span tuiBadge>{{ item.count | formatNumber }}</span>
             </a>
         } @empty {
             @if (!loading()) {

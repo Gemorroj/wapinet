@@ -260,10 +260,10 @@ export const routes: Routes = [
         title: 'Друзья - Wapinet',
     },
     {
-        path: 'user/events',
-        loadComponent: () => import('./pages/user/events/events').then((module) => module.UserEvents),
+        path: 'notifications',
+        loadComponent: () => import('./pages/notifications/notifications').then((module) => module.NotificationsPage),
         canActivate: [authGuard],
-        title: 'События - Wapinet',
+        title: 'Уведомления - Wapinet',
     },
     {
         path: 'user/edit',
@@ -313,6 +313,33 @@ export const routes: Routes = [
         title: 'Политика - Wapinet',
     },
     {
+        path: 'forum',
+        loadComponent: () => import('./pages/forum/forum').then((module) => module.Forum),
+        title: 'Форум - Wapinet',
+    },
+    {
+        path: 'forum/forum/:id',
+        loadComponent: () => import('./pages/forum/topics/topics').then((module) => module.ForumTopics),
+        title: 'Раздел форума - Wapinet',
+    },
+    {
+        path: 'forum/new/:forumId',
+        loadComponent: () => import('./pages/forum/topic-form/topic-form').then((module) => module.ForumTopicForm),
+        canActivate: [authGuard],
+        title: 'Новая тема - Форум - Wapinet',
+    },
+    {
+        path: 'forum/topic/:id',
+        loadComponent: () => import('./pages/forum/topic/topic').then((module) => module.ForumTopicPage),
+        title: 'Тема - Форум - Wapinet',
+    },
+    {
+        path: 'forum/subscriptions',
+        loadComponent: () => import('./pages/forum/subscriptions/subscriptions').then((module) => module.ForumSubscriptions),
+        canActivate: [authGuard],
+        title: 'Избранное - Форум - Wapinet',
+    },
+    {
         path: 'guestbook',
         loadComponent: () => import('./pages/guestbook/guestbook').then((module) => module.Guestbook),
         title: 'Гостевая - Wapinet',
@@ -331,11 +358,6 @@ export const routes: Routes = [
         path: 'gist',
         loadComponent: () => import('./pages/gist/gists').then((module) => module.Gists),
         title: 'Блоги - Wapinet',
-    },
-    {
-        path: 'gist/users/:username',
-        loadComponent: () => import('./pages/gist/gists').then((module) => module.Gists),
-        title: 'Блог пользователя - Wapinet',
     },
     {
         path: 'gist/new',
@@ -389,7 +411,12 @@ export const routes: Routes = [
             {
                 path: 'news/:id/edit',
                 loadComponent: () => import('./pages/admin/news/news-form').then((module) => module.AdminNewsForm),
-                title: 'Изменить новость - Админка - Wapinet',
+                title: 'Редактирование новости - Админка - Wapinet',
+            },
+            {
+                path: 'forum',
+                loadComponent: () => import('./pages/admin/forum/forums').then((module) => module.AdminForumList),
+                title: 'Форум - Админка - Wapinet',
             },
             {
                 path: 'users',
@@ -399,7 +426,7 @@ export const routes: Routes = [
             {
                 path: 'users/:id/edit',
                 loadComponent: () => import('./pages/admin/users/user-form').then((module) => module.AdminUserForm),
-                title: 'Изменить пользователя - Админка - Wapinet',
+                title: 'Редактирование пользователя - Админка - Wapinet',
             },
         ],
     },

@@ -9,7 +9,7 @@
         <tui-loader [loading]="true" />
     } @else if (loaded()) {
         <form tuiCardLarge="compact" appearance="floating" class="admin-form" (ngSubmit)="save()">
-            <h2 class="app-form-title">{{ editing() ? 'Изменить новость' : 'Добавить новость' }}</h2>
+            <h2 class="app-form-title">{{ editing() ? 'Редактирование новости' : 'Добавить новость' }}</h2>
 
             <tui-textfield>
                 <label tuiLabel>Заголовок</label>

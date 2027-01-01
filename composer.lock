@@ -1395,12 +1395,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/Gemorroj/Archive7z.git",
-                "reference": "cf30ab925238741925a0bea67790a54f0013a247"
+                "reference": "c3dd48ff8cdf9c6475719a8558f4a9f5f8409fcc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Gemorroj/Archive7z/zipball/cf30ab925238741925a0bea67790a54f0013a247",
-                "reference": "cf30ab925238741925a0bea67790a54f0013a247",
+                "url": "https://api.github.com/repos/Gemorroj/Archive7z/zipball/c3dd48ff8cdf9c6475719a8558f4a9f5f8409fcc",
+                "reference": "c3dd48ff8cdf9c6475719a8558f4a9f5f8409fcc",
                 "shasum": ""
             },
             "require": {
@@ -1444,8 +1444,8 @@
                 "issues": "https://github.com/Gemorroj/Archive7z/issues",
                 "source": "https://github.com/Gemorroj/Archive7z/tree/master"
             },
-            "time": "2026-12-30T12:24:30+00:00",
-            "published-time": "2026-12-30T12:24:39+00:00"
+            "time": "2027-01-01T19:56:06+00:00",
+            "published-time": "2027-01-01T19:56:15+00:00"
         },
         {
             "name": "gemorroj/cssvalidator",
@@ -2137,16 +2137,16 @@
         },
         {
             "name": "imagine/imagine",
-            "version": "1.6.1",
+            "version": "1.6.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-imagine/Imagine.git",
-                "reference": "0c5bf178de5800a3881f8c32c8bccfe199fd984f"
+                "reference": "01fdd2aff2829ee0f0f26c69a70b7c780e8b2d57"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-imagine/Imagine/zipball/0c5bf178de5800a3881f8c32c8bccfe199fd984f",
-                "reference": "0c5bf178de5800a3881f8c32c8bccfe199fd984f",
+                "url": "https://api.github.com/repos/php-imagine/Imagine/zipball/01fdd2aff2829ee0f0f26c69a70b7c780e8b2d57",
+                "reference": "01fdd2aff2829ee0f0f26c69a70b7c780e8b2d57",
                 "shasum": ""
             },
             "require": {
@@ -2193,10 +2193,10 @@
             ],
             "support": {
                 "issues": "https://github.com/php-imagine/Imagine/issues",
-                "source": "https://github.com/php-imagine/Imagine/tree/1.6.1"
+                "source": "https://github.com/php-imagine/Imagine/tree/1.6.2"
             },
-            "time": "2026-12-15T23:24:01+00:00",
-            "published-time": "2026-12-15T23:28:07+00:00"
+            "time": "2026-12-28T13:00:01+00:00",
+            "published-time": "2026-12-31T18:40:20+00:00"
         },
         {
             "name": "james-heinrich/getid3",
@@ -2204,12 +2204,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/JamesHeinrich/getID3.git",
-                "reference": "a9d98fd1303f11a19ecac1a10177fe14ca0db575"
+                "reference": "d79ba1072e7656533b7a054ef72b9c8ba478022a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/JamesHeinrich/getID3/zipball/a9d98fd1303f11a19ecac1a10177fe14ca0db575",
-                "reference": "a9d98fd1303f11a19ecac1a10177fe14ca0db575",
+                "url": "https://api.github.com/repos/JamesHeinrich/getID3/zipball/d79ba1072e7656533b7a054ef72b9c8ba478022a",
+                "reference": "d79ba1072e7656533b7a054ef72b9c8ba478022a",
                 "shasum": ""
             },
             "require": {
@@ -2264,8 +2264,8 @@
                 "issues": "https://github.com/JamesHeinrich/getID3/issues",
                 "source": "https://github.com/JamesHeinrich/getID3/tree/master"
             },
-            "time": "2026-12-31T00:51:25+00:00",
-            "published-time": "2026-12-31T00:51:31+00:00"
+            "time": "2027-01-01T01:56:37+00:00",
+            "published-time": "2027-01-01T01:56:44+00:00"
         },
         {
             "name": "jms/metadata",

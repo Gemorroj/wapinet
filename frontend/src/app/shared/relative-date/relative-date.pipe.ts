@@ -1,12 +1,10 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-export type RelativeDateMode = 'date' | 'datetime';
-
 const DAY = 24 * 60 * 60 * 1000;
 
 @Pipe({ name: 'relativeDate' })
 export class RelativeDatePipe implements PipeTransform {
-    transform(value: string | Date | null | undefined, mode: RelativeDateMode = 'datetime', now: Date = new Date()): string {
+    transform(value: string | Date | null | undefined, now: Date = new Date()): string {
         if (!value) {
             return '';
         }
@@ -21,12 +19,12 @@ export class RelativeDatePipe implements PipeTransform {
         const label = this.relativeLabel(date, now);
 
         if (null !== label) {
-            return 'date' === mode ? label : `${label} в ${time}`;
+            return `${label} в ${time}`;
         }
 
         const formatted = `${this.pad(date.getDate())}.${this.pad(date.getMonth() + 1)}.${date.getFullYear()}`;
 
-        return 'date' === mode ? formatted : `${formatted} ${time}`;
+        return `${formatted} ${time}`;
     }
 
     private relativeLabel(date: Date, now: Date): string | null {

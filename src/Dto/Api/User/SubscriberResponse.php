@@ -8,7 +8,6 @@ final readonly class SubscriberResponse
 {
     public function __construct(
         public bool $emailNews,
-        public bool $emailFriends,
     ) {
     }
 }

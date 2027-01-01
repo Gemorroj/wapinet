@@ -23,17 +23,15 @@ readonly class RequestHandler
 
     public function __invoke(RequestMessage $message): void
     {
-        if ($message->userIdentifier) {
-            $user = $this->userRepository->loadUserByIdentifier($message->userIdentifier);
+        $user = $this->userRepository->loadUserByIdentifier($message->userIdentifier);
 
-            if ($user) {
-                $lastActivity = $user->getLastActivity();
-                $delay = new \DateTime($this->lastActivityDelay.' seconds ago');
+        if ($user) {
+            $lastActivity = $user->getLastActivity();
+            $delay = new \DateTime($this->lastActivityDelay.' seconds ago');
 
-                if (null === $lastActivity || ($lastActivity < $delay && $lastActivity < $message->dateTime)) {
-                    $user->setLastActivity($message->dateTime);
-                    $this->entityManager->persist($user);
-                }
+            if (null === $lastActivity || ($lastActivity < $delay && $lastActivity < $message->dateTime)) {
+                $user->setLastActivity($message->dateTime);
+                $this->entityManager->persist($user);
             }
         }
 

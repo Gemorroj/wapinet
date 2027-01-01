@@ -105,6 +105,24 @@ describe('Guestbook', () => {
         expect(list).toHaveBeenCalledWith(1);
         expect(fixture.nativeElement.textContent).toContain('alice');
         expect(fixture.nativeElement.textContent).toContain('Привет');
+        expect(fixture.nativeElement.querySelector('a[href="/user/profile/alice"]')).not.toBeNull();
+
+        fixture.destroy();
+    });
+
+    it('links to individual messages by date and resolves a message permalink', async () => {
+        queryParams.next(convertToParamMap({ post: '2' }));
+
+        const fixture = TestBed.createComponent(Guestbook);
+
+        await fixture.whenStable();
+        await fixture.detectChanges();
+
+        expect(list).toHaveBeenCalledWith(1, 2);
+        const element = fixture.nativeElement as HTMLElement;
+
+        expect(element.querySelector('a.guestbook__permalink')?.getAttribute('href')).toBe('/guestbook?post=1');
+        expect(element.querySelector('#guestbook-message-2')?.classList.contains('guestbook__message_target')).toBe(true);
 
         fixture.destroy();
     });
@@ -270,7 +288,7 @@ describe('Guestbook', () => {
         fixture.destroy();
     });
 
-    it('keeps compact administrator actions in the comment header', async () => {
+    it('puts administrator actions in the comment header menu', async () => {
         admin = true;
 
         const fixture = TestBed.createComponent(Guestbook);
@@ -281,29 +299,30 @@ describe('Guestbook', () => {
         const comment = fixture.nativeElement.querySelector('.app-comment') as HTMLElement;
         const head = comment.querySelector('.app-comment__head') as HTMLElement;
         const actions = head.querySelector('.app-comment__actions') as HTMLElement;
-        const adminActions = head.querySelector('.app-action-group') as HTMLElement;
+        const trigger = actions.querySelector('app-action-menu > button') as HTMLButtonElement;
 
         expect(actions.textContent).toContain('Ответить');
-        expect(adminActions.querySelector('button[aria-label="Изменить"] tui-icon')).not.toBeNull();
-        expect(adminActions.querySelector('button[aria-label="Удалить"] tui-icon')).not.toBeNull();
+        expect(trigger.getAttribute('aria-label')).toBe('Действия с сообщением');
 
-        (adminActions.querySelector('button[aria-label="Удалить"]') as HTMLButtonElement).click();
-        fixture.detectChanges();
+        const component = fixture.componentInstance as unknown as {
+            onMessageAction(item: { id: number; message: string }, action: string): void;
+            onDeleteOpenChange(open: boolean): void;
+            pendingDelete: { (): number | null };
+        };
 
-        expect(adminActions.textContent).toContain('Удалить');
-        expect(adminActions.textContent).toContain('Отмена');
-        expect(adminActions.querySelector('button[aria-label="Изменить"]')).toBeNull();
+        component.onMessageAction({ id: 1, message: 'Привет' }, 'delete');
 
-        const cancel = [...adminActions.querySelectorAll('button')].find((button) => 'Отмена' === button.textContent?.trim());
+        expect(component.pendingDelete()).toBe(1);
 
-        cancel?.click();
-        fixture.detectChanges();
+        component.onDeleteOpenChange(false);
 
-        (adminActions.querySelector('button[aria-label="Изменить"]') as HTMLButtonElement).click();
+        expect(component.pendingDelete()).toBeNull();
+
+        component.onMessageAction({ id: 1, message: 'Привет' }, 'edit');
         fixture.detectChanges();
 
         expect(comment.querySelector('.guestbook__edit')).not.toBeNull();
-        expect(head.querySelector('.app-action-group')).toBeNull();
+        expect(head.querySelector('app-action-menu')).toBeNull();
 
         fixture.destroy();
     });

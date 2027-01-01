@@ -48,7 +48,7 @@
 }
 
 .file-permissions__details > summary {
-    color: var(--tui-text-action);
+    color: var(--app-link-color);
     font-size: 0.875rem;
     cursor: pointer;
 }

@@ -2,6 +2,9 @@
 
 namespace App\Command;
 
+use App\Entity\File;
+use App\Enum\NotificationSource;
+use App\Service\FileManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -22,8 +25,11 @@ use Vich\UploaderBundle\Command\CleanupCommand;
 )]
 class FilesClearCommand extends Command
 {
+    private const int CHUNK_SIZE = 200;
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
+        private readonly FileManager $fileManager,
         private readonly Filesystem $filesystem,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
@@ -57,6 +63,29 @@ class FilesClearCommand extends Command
         $dateTime = new \DateTime('-'.$lifetime);
 
         $cacheDir = $this->projectDir.'/public/media/cache/thumbnail/static/file';
+
+        $ids = \array_map(
+            static fn (mixed $id): int => (int) $id,
+            $this->entityManager
+                ->createQuery('SELECT f.id FROM App\Entity\File f WHERE f.createdAt < :date')
+                ->setParameter('date', $dateTime)
+                ->getSingleColumnResult(),
+        );
+
+        foreach (\array_chunk($ids, self::CHUNK_SIZE) as $chunk) {
+            $files = $this->entityManager->getRepository(File::class)->findBy(['id' => $chunk]);
+
+            foreach ($files as $file) {
+                $this->fileManager->cleanupFile($file);
+            }
+
+            $this->entityManager
+                ->createQuery('DELETE FROM App\Entity\Notification n WHERE n.sourceType = :sourceType AND n.sourceId IN (:sourceIds)')
+                ->setParameter('sourceType', NotificationSource::File->value)
+                ->setParameter('sourceIds', $chunk)
+                ->execute();
+            $this->entityManager->clear();
+        }
 
         // удаляем из БД
         $dbDeleted = $this->entityManager

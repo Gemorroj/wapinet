@@ -3,8 +3,8 @@ body,
 body[tuitheme] {
     --tui-typography-family-text: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 
-    /* GitHub-like tonal surfaces */
-    --app-canvas: #eef1f4;
+    /* GitHub Primer light palette */
+    --app-canvas: #ffffff;
     --app-surface: #ffffff;
     --app-surface-subtle: #f6f8fa;
     --app-border: #d1d9e0;
@@ -16,14 +16,58 @@ body[tuitheme] {
     --tui-background-base-alt: var(--app-canvas);
     --tui-background-elevation-1: var(--app-surface);
     --tui-background-elevation-2: var(--app-surface);
+    --tui-background-elevation-3: var(--app-surface);
     --tui-background-neutral-1: var(--app-surface-subtle);
+    --tui-background-neutral-1-hover: #eff2f5;
+    --tui-background-neutral-1-pressed: #e6eaef;
+    --tui-background-neutral-2: #818b981f;
+    --tui-background-neutral-2-hover: #818b9826;
+    --tui-background-neutral-2-pressed: #818b9833;
     --tui-border-normal: var(--app-border);
+    --tui-border-hover: #818b98;
+    --tui-border-focus: #0969da;
     --tui-background-accent-1: #0969da;
     --tui-background-accent-1-hover: #0860ca;
     --tui-background-accent-1-pressed: #0550ae;
+    --tui-background-accent-2: #bc4c00;
+    --tui-background-accent-2-hover: #a04100;
+    --tui-background-accent-2-pressed: #953800;
+    --tui-background-accent-opposite: #25292e;
+    --tui-background-accent-opposite-hover: #32383f;
+    --tui-background-accent-opposite-pressed: #1f2328;
+    --tui-text-primary-on-accent-1: #ffffff;
+    --tui-text-primary-on-accent-2: #ffffff;
     --tui-text-action: #0969da;
     --tui-text-action-hover: #0550ae;
     --tui-status-positive: #1a7f37;
+    --tui-status-positive-pale: #dafbe1;
+    --tui-status-positive-pale-hover: #c4f0ce;
+    --tui-status-negative: #cf222e;
+    --tui-status-negative-pale: #ffebe9;
+    --tui-status-negative-pale-hover: #ffd7d5;
+    --tui-status-warning: #9a6700;
+    --tui-status-warning-pale: #fff8c5;
+    --tui-status-warning-pale-hover: #fff1a8;
+    --tui-status-info: #0969da;
+    --tui-status-info-pale: #ddf4ff;
+    --tui-status-info-pale-hover: #c8ebff;
+    --tui-status-neutral: #59636e;
+    --tui-text-positive: #1a7f37;
+    --tui-text-positive-hover: #116329;
+    --tui-text-negative: #cf222e;
+    --tui-text-negative-hover: #a40e26;
+    --tui-service-autofill-background: #fff8c5;
+    --tui-service-selection-background: #0969da33;
+    --tui-service-backdrop: rgba(31, 35, 40, 0.5);
+
+    --app-selection-bg: #0969da33;
+
+    --app-font-size-xs: 0.75rem;
+    --app-font-size-sm: 0.875rem;
+    --app-font-size-md: 1rem;
+    --app-font-size-lg: 1.5rem;
+
+    --app-link-color: var(--tui-text-action);
 
     --hljs-comment: #59636e;
     --hljs-keyword: #cf222e;
@@ -53,8 +97,19 @@ body {
     color: var(--tui-text-primary);
 }
 
+::selection {
+    background: var(--app-selection-bg);
+}
+
 :where(a:not([tuiLink]):not([tuiButton]):not([tuiCell])) {
-    color: var(--tui-text-action);
+    color: var(--app-link-color);
+    text-decoration: none;
+    text-underline-offset: 0.16em;
+}
+
+:where(a:not([tuiLink]):not([tuiButton]):not([tuiCell])):hover,
+[tuiLink]:hover {
+    text-decoration: underline;
 }
 
 /*
@@ -75,6 +130,18 @@ tui-root .t-root-content {
     min-height: 100dvh;
 }
 
+/* BBCode images come through [innerHTML], so component-scoped styles cannot match them. */
+.forum-topic__text img.bb {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: 20rem;
+    inline-size: auto;
+    block-size: auto;
+    margin-block: 0.5rem;
+    border-radius: 0.25rem;
+    cursor: zoom-in;
+}
+
 /* Page root: consistent vertical rhythm across sections. */
 .app-page {
     display: grid;
@@ -85,6 +152,42 @@ tui-root .t-root-content {
 /* Taiga cells use content-box; inside grid lists the horizontal padding would overflow the track. */
 [tuiCell] {
     box-sizing: border-box;
+}
+
+/* One compact heading scale across the site. */
+body [tuiTitle][data-size='l'] {
+    font-size: 2rem;
+    line-height: 1.2;
+}
+
+body [tuiTitle][data-size='m'] {
+    font-size: var(--app-font-size-md);
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+body [tuiTitle][data-size='s'] {
+    font-size: var(--app-font-size-sm);
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+body [tuiTitle][data-size='l'] [tuiSubtitle],
+body [tuiTitle][data-size='m'] [tuiSubtitle] {
+    font-size: var(--app-font-size-sm);
+    font-weight: 400;
+    line-height: 1.45;
+}
+
+/* One compact cell scale across lists, grids, home cards and admin panels. */
+body [tuiCell] [tuiTitle] {
+    font-size: var(--app-font-size-sm);
+    line-height: 1.4;
+}
+
+body [tuiCell] [tuiSubtitle] {
+    font-size: var(--app-font-size-xs);
+    line-height: 1.4;
 }
 
 /* Let long cell subtitles wrap instead of forcing the whole cell wider than the viewport. */
@@ -125,7 +228,7 @@ abbr[title] {
 
 .app-list > [tuiCell] {
     margin: 0;
-    padding: 0.75rem 1rem;
+    padding: 0.625rem 1rem;
     border-radius: 0;
     transition-duration: 0.12s;
 }
@@ -134,11 +237,28 @@ abbr[title] {
     border-block-start: 1px solid var(--tui-border-normal);
 }
 
+/* CDK renders the drag preview outside the component tree. */
+.cdk-drag-preview {
+    box-sizing: border-box;
+    border: 1px solid var(--app-border);
+    border-radius: 0.375rem;
+    background: var(--app-surface);
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 18%);
+}
+
+.cdk-drag-placeholder {
+    opacity: 0.25;
+}
+
+.cdk-drag-animating {
+    transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
 .app-list > :not([tuiCell]) {
     margin: 0.75rem 1rem;
 }
 
-/* Row hover: the whole row reacts, and its title turns into a link color. */
+/* Row hover: the whole row reacts; titles stay plain because the whole area is clickable. */
 .app-list > [tuiCell]:hover {
     background: var(--app-surface-subtle);
 }
@@ -147,16 +267,6 @@ abbr[title] {
 .app-list [tuiTitle] a {
     color: var(--tui-text-primary);
     text-decoration: none;
-}
-
-.app-list > a[tuiCell]:hover,
-.app-list > [tuiCell]:hover [tuiTitle] a,
-.app-list [tuiTitle] a:hover {
-    color: var(--tui-text-action);
-}
-
-.app-list [tuiTitle] a:hover {
-    text-decoration: underline;
 }
 
 /* Stretched title link: the whole row is clickable, actions stay above it. */
@@ -170,12 +280,24 @@ abbr[title] {
 .app-list > [tuiCell] [tuiAccessories] {
     position: relative;
     z-index: 1;
+    pointer-events: none;
 }
 
-/* Links in the meta line (for example the author) must stay above the stretched title link. */
+.app-list > [tuiCell] [tuiAccessories] :is(a, button, input, select, textarea) {
+    pointer-events: auto;
+}
+
+/* Secondary links in the meta line stay muted and above the stretched title link. */
 .app-list > [tuiCell] [tuiSubtitle] a {
     position: relative;
     z-index: 2;
+    color: var(--tui-text-secondary);
+    text-decoration: none;
+}
+
+.app-list > [tuiCell] [tuiSubtitle] a:hover {
+    color: var(--app-link-color);
+    text-decoration: underline;
 }
 
 /* Directory grid: compact cards in the same flat surface as lists. */
@@ -229,23 +351,27 @@ body [tuiCardLarge][data-appearance='floating'] {
 .app-title {
     margin: 0;
     color: var(--tui-text-primary);
-    font: var(--tui-typography-heading-h5);
+    font: 700 var(--app-font-size-lg) / 1.25 var(--tui-typography-family-text);
     overflow-wrap: anywhere;
+}
+
+.app-title a {
+    color: inherit;
 }
 
 /* Heading inside a form card, so the page has an accessible title without a separate top block. */
 .app-form-title {
     margin: 0;
     color: var(--tui-text-primary);
-    font: var(--tui-typography-heading-h6);
+    font: 600 var(--app-font-size-md) / 1.35 var(--tui-typography-family-text);
 }
 
 /* Muted supporting text under controls. */
 .app-hint {
     margin: 0;
     color: var(--tui-text-secondary);
-    font-size: 0.8125rem;
-    line-height: 1.5;
+    font-size: var(--app-font-size-xs);
+    line-height: 1.45;
 }
 
 .app-hint code {
@@ -256,7 +382,7 @@ body [tuiCardLarge][data-appearance='floating'] {
 .app-text {
     margin: 0;
     color: var(--tui-text-primary);
-    font-size: 0.875rem;
+    font-size: var(--app-font-size-sm);
     line-height: 1.5;
 }
 
@@ -271,18 +397,6 @@ body [tuiCardLarge][data-appearance='floating'] {
     flex-wrap: wrap;
     gap: 0.5rem 0.75rem;
     align-items: center;
-}
-
-/* Compact management actions grouped on a subtle surface. */
-.app-action-group {
-    display: inline-flex;
-    flex: 0 0 auto;
-    gap: 0.25rem;
-    align-items: center;
-    padding: 0.25rem;
-    border: 1px solid var(--tui-border-normal);
-    border-radius: var(--tui-radius-m);
-    background: var(--app-surface);
 }
 
 /* Footer actions at the bottom of a form: secondary actions first, primary at the right edge. */
@@ -415,7 +529,7 @@ body [tuiCardLarge][data-appearance='floating'] {
 /* Compact dates and similar secondary values in list rows. */
 .app-row-meta {
     color: var(--tui-text-secondary);
-    font-size: 0.75rem;
+    font-size: var(--app-font-size-xs);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -451,7 +565,7 @@ body [tuiCardLarge][data-appearance='floating'] {
     padding: 0.375rem 1rem;
     border-block-end: 1px solid var(--app-border);
     background: var(--app-surface-subtle);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     line-height: 1.25;
 }
 
@@ -462,13 +576,13 @@ body [tuiCardLarge][data-appearance='floating'] {
 }
 
 .app-comment__author:hover {
-    color: var(--tui-text-action);
+    color: var(--tui-text-primary);
     text-decoration: underline;
 }
 
 .app-comment__meta {
     color: var(--tui-text-secondary);
-    font-size: 0.8125rem;
+    font-size: var(--app-font-size-xs);
 }
 
 .app-comment__identity {
@@ -519,35 +633,76 @@ body [tuiCardLarge][data-appearance='floating'] {
 body[tuitheme='dark'] {
     color-scheme: dark;
 
-    --app-canvas: #151b23;
-    --app-surface: #212830;
-    --app-surface-subtle: #262c36;
+    /* GitHub Primer dark dimmed palette */
+    --app-canvas: #212830;
+    --app-surface: #262c36;
+    --app-surface-subtle: #2a313c;
     --app-border: #3d444d;
 
-    --tui-text-primary: #f0f6fc;
+    --tui-text-primary: #d1d7e0;
     --tui-text-secondary: #9198a1;
-    --tui-text-tertiary: #656c76;
+    --tui-text-tertiary: #768390;
     --tui-background-base: var(--app-surface);
     --tui-background-base-alt: var(--app-canvas);
     --tui-background-elevation-1: var(--app-surface);
+    --tui-background-elevation-2: var(--app-surface);
+    --tui-background-elevation-3: var(--app-surface-subtle);
     --tui-background-neutral-1: var(--app-surface-subtle);
+    --tui-background-neutral-1-hover: #2f3742;
+    --tui-background-neutral-1-pressed: #3d444d;
+    --tui-background-neutral-2: #656c7633;
+    --tui-background-neutral-2-hover: #656c7640;
+    --tui-background-neutral-2-pressed: #656c764d;
     --tui-border-normal: var(--app-border);
-    --tui-background-accent-1: #4493f8;
-    --tui-background-accent-1-hover: #58a6ff;
-    --tui-background-accent-1-pressed: #1f6feb;
-    --tui-text-action: #4493f8;
+    --tui-border-hover: #656c76;
+    --tui-border-focus: #478be6;
+    --tui-background-accent-1: #316dca;
+    --tui-background-accent-1-hover: #3876d3;
+    --tui-background-accent-1-pressed: #3f7fdb;
+    --tui-background-accent-2: #ae5622;
+    --tui-background-accent-2-hover: #cc6b2c;
+    --tui-background-accent-2-pressed: #e07b3a;
+    --tui-background-accent-opposite: #d1d7e0;
+    --tui-background-accent-opposite-hover: #f0f6fc;
+    --tui-background-accent-opposite-pressed: #b7bdc8;
+    --tui-text-primary-on-accent-1: #f0f6fc;
+    --tui-text-primary-on-accent-2: #f0f6fc;
+    --tui-text-action: #478be6;
     --tui-text-action-hover: #58a6ff;
-    --tui-status-positive: #3fb950;
+    --tui-status-positive: #57ab5a;
+    --tui-status-positive-pale: #46954a26;
+    --tui-status-positive-pale-hover: #46954a3d;
+    --tui-status-negative: #e5534b;
+    --tui-status-negative-pale: #e5534b1a;
+    --tui-status-negative-pale-hover: #e5534b33;
+    --tui-status-warning: #c69026;
+    --tui-status-warning-pale: #ae7c1426;
+    --tui-status-warning-pale-hover: #ae7c1440;
+    --tui-status-info: #6cb6ff;
+    --tui-status-info-pale: #4184e41a;
+    --tui-status-info-pale-hover: #4184e433;
+    --tui-status-neutral: #9198a1;
+    --tui-text-positive: #57ab5a;
+    --tui-text-positive-hover: #6bc46d;
+    --tui-text-negative: #e5534b;
+    --tui-text-negative-hover: #f47067;
+    --tui-service-autofill-background: #3b2e12;
+    --tui-service-selection-background: #316dcab3;
+    --tui-service-backdrop: rgba(1, 4, 9, 0.6);
+
+    --app-selection-bg: #316dcab3;
+
+    --app-link-color: var(--tui-text-action);
     --hljs-comment: #9198a1;
-    --hljs-keyword: #ff7b72;
-    --hljs-string: #a5d6ff;
-    --hljs-number: #79c0ff;
-    --hljs-title: #d2a8ff;
-    --hljs-attr: #79c0ff;
-    --hljs-built-in: #ffa657;
+    --hljs-keyword: #f47067;
+    --hljs-string: #96d0ff;
+    --hljs-number: #6cb6ff;
+    --hljs-title: #dcbdfb;
+    --hljs-attr: #6cb6ff;
+    --hljs-built-in: #f69d50;
     --hljs-meta: #9198a1;
-    --hljs-deletion: #ffa198;
-    --hljs-addition: #7ee787;
+    --hljs-deletion: #ffd8d3;
+    --hljs-addition: #b4f1b4;
 }
 
 .hljs {
@@ -616,8 +771,12 @@ body[tuitheme='dark'] {
 
 /* Wapinet-specific spoiler summary styling; native details behavior comes from xBBCode. */
 details.bb_spoiler > summary {
-    color: var(--tui-text-action);
+    color: var(--app-link-color);
     font-weight: 600;
+}
+
+details.bb_spoiler > summary:hover {
+    text-decoration: underline;
 }
 
 details.bb_spoiler[open] > summary {

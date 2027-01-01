@@ -9,7 +9,12 @@
         <tui-loader [loading]="true" />
     }
 
-    <h1 class="app-title">Друзья {{ username() }}</h1>
+    <h1 class="app-title">
+        Друзья
+        @if (username(); as name) {
+            <a [routerLink]="['/user/profile', name]">{{ name }}</a>
+        }
+    </h1>
 
     <app-user-list [items]="items()" [loading]="loading()" emptyText="Друзей нет." />
 

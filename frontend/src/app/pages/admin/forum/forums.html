@@ -1,0 +1,114 @@
+<section class="app-page">
+    <app-breadcrumbs [items]="breadcrumbs" />
+
+    @if (error()) {
+        <div tuiNotification appearance="negative">{{ error() }}</div>
+    }
+    @if (notice()) {
+        <div tuiNotification appearance="positive">{{ notice() }}</div>
+    }
+
+    <div class="admin-toolbar">
+        <button tuiButton type="button" size="s" (click)="openCreate()">
+            <tui-icon icon="@tui.plus" />
+            Добавить раздел
+        </button>
+    </div>
+
+    @if (loading()) {
+        <tui-loader [loading]="true" />
+    }
+
+    <div class="app-list forum-admin__list" cdkDropList [cdkDropListDisabled]="savingOrder() || deleting()" (cdkDropListDropped)="drop($event)">
+        @for (item of items(); track item.id) {
+            <div tuiCell class="app-list__row forum-admin__row" cdkDrag [cdkDragDisabled]="savingOrder() || deleting()">
+                <div tuiTitle>
+                    <div class="forum-admin__line">
+                        <button
+                            tuiButton
+                            type="button"
+                            size="xs"
+                            appearance="flat"
+                            class="forum-admin__handle"
+                            cdkDragHandle
+                            [disabled]="savingOrder()"
+                            [attr.aria-label]="'Переместить раздел ' + item.name"
+                            title="Перетащите или используйте стрелки ↑ и ↓"
+                            (keydown)="onHandleKeydown($event, item)"
+                        >
+                            <tui-icon icon="@tui.grip-vertical" />
+                        </button>
+                        <a class="forum-admin__name" [routerLink]="['/forum/forum', item.id]" target="_blank" rel="noopener">{{ item.name }}</a>
+                    </div>
+                    @if (item.description) {
+                        <div tuiSubtitle>{{ item.description }}</div>
+                    }
+                    <div tuiSubtitle>{{ item.topics | formatNumber }} тем · {{ item.posts | formatNumber }} сообщений</div>
+                </div>
+
+                <div tuiAccessories class="app-row-actions">
+                    <div class="app-row-actions__buttons">
+                        <a
+                            tuiButton
+                            size="s"
+                            appearance="flat"
+                            class="app-row-actions__primary"
+                            [routerLink]="['/forum/forum', item.id]"
+                            target="_blank"
+                            rel="noopener"
+                            aria-label="Открыть на сайте"
+                            tuiHint="Открыть на сайте"
+                        >
+                            <tui-icon icon="@tui.external-link" />
+                            <span class="app-row-actions__label">На сайте</span>
+                        </a>
+
+                        <app-action-menu label="Действия с разделом" [items]="rowActions" (action)="onRowAction(item, $event)" />
+                    </div>
+                </div>
+            </div>
+        } @empty {
+            @if (!loading()) {
+                <div tuiNotification>Разделов пока нет.</div>
+            }
+        }
+    </div>
+
+    <ng-template
+        [tuiDialog]="editorOpen()"
+        (tuiDialogChange)="closeEditor($event)"
+        [tuiDialogOptions]="{ label: null === editingId() ? 'Добавить раздел' : 'Редактирование раздела', size: 's' }"
+    >
+        <form class="forum-admin__form" (ngSubmit)="save()">
+            @if (formError(); as message) {
+                <div tuiNotification appearance="negative">{{ message }}</div>
+            }
+
+            <tui-textfield>
+                <label tuiLabel>Название</label>
+                <input tuiInput name="name" maxlength="200" [ngModel]="name()" (ngModelChange)="name.set($event)" />
+            </tui-textfield>
+
+            <tui-textfield>
+                <label tuiLabel>Описание</label>
+                <input tuiInput name="description" maxlength="5000" [ngModel]="description()" (ngModelChange)="description.set($event)" />
+            </tui-textfield>
+
+            <div class="app-form-actions">
+                <button tuiButton type="button" size="s" appearance="flat" [disabled]="saving()" (click)="resetEditor()">Отмена</button>
+                <button tuiButton type="submit" size="s" [disabled]="saving()">
+                    {{ saving() ? 'Сохраняем…' : null === editingId() ? 'Добавить' : 'Сохранить' }}
+                </button>
+            </div>
+        </form>
+    </ng-template>
+
+    <app-confirm-dialog
+        [open]="null !== pendingDelete()"
+        (openChange)="onDeleteOpenChange($event)"
+        label="Удалить раздел?"
+        message="Раздел и все его темы будут удалены."
+        [busy]="deleting()"
+        (confirmed)="confirmPendingDelete()"
+    />
+</section>

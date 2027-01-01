@@ -24,7 +24,7 @@ final readonly class OnlineTracker
         $this->onlineRepository->cleanup($now->modify('-'.User::LIFETIME));
         $this->onlineRepository->upsert(
             $request->getClientIp() ?? '',
-            (string) $request->headers->get('User-Agent', ''),
+            \mb_substr((string) $request->headers->get('User-Agent', ''), 0, 500, 'UTF-8'),
             $path,
             $now,
         );

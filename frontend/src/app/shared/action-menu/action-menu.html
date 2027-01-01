@@ -1,0 +1,45 @@
+<button
+    tuiButton
+    type="button"
+    appearance="flat"
+    [size]="size()"
+    [disabled]="disabled()"
+    [tuiDropdown]="menu"
+    tuiDropdownAlign="end"
+    [tuiDropdownOpen]="open()"
+    (tuiDropdownOpenChange)="open.set($event)"
+    [attr.aria-label]="label()"
+    [attr.title]="label()"
+    class="app-action-menu__trigger"
+    [class.app-action-menu__trigger_open]="open()"
+>
+    <tui-icon icon="@tui.ellipsis" />
+</button>
+
+<ng-template #menu>
+    <tui-data-list>
+        @for (item of items(); track item.id) {
+            @if (item.link) {
+                <a
+                    tuiOption
+                    [routerLink]="item.link"
+                    [queryParams]="item.queryParams ?? {}"
+                    [class.app-action-menu__destructive]="item.destructive"
+                    (click)="close()"
+                >
+                    {{ item.label }}
+                </a>
+            } @else {
+                <button
+                    tuiOption
+                    type="button"
+                    [disabled]="item.disabled ?? false"
+                    [class.app-action-menu__destructive]="item.destructive"
+                    (click)="select(item.id)"
+                >
+                    {{ item.label }}
+                </button>
+            }
+        }
+    </tui-data-list>
+</ng-template>

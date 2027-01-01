@@ -2,7 +2,10 @@
 
 namespace App\Tests\Controller\Api;
 
+use App\Dto\Api\File\FileUpdateRequest;
 use App\Entity\File;
+use App\Service\Api\File\FileService;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use App\Tests\WebTestCaseWapinet;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
@@ -52,6 +55,11 @@ class FilesControllerTest extends WebTestCaseWapinet
                 'DELETE FROM api_token WHERE user_id IN (?)',
                 [$this->userIds],
                 [ArrayParameterType::INTEGER],
+            );
+            $connection->executeStatement(
+                'DELETE FROM user_friend WHERE user_id IN (?) OR friend_id IN (?)',
+                [$this->userIds, $this->userIds],
+                [ArrayParameterType::INTEGER, ArrayParameterType::INTEGER],
             );
             $connection->executeStatement(
                 'DELETE FROM `user` WHERE id IN (?)',
@@ -302,6 +310,20 @@ class FilesControllerTest extends WebTestCaseWapinet
         static::assertSame([], $shown['content']['playlist']);
     }
 
+    public function testMalformedTorrentReturnsEmptyListInsteadOfServerError(): void
+    {
+        $client = static::createClient();
+        $user = $this->createUser();
+        $token = $this->login($client, $user['username']);
+
+        $file = $this->upload($client, $token, 'broken.torrent', 'd4:infod6:filesi123ee');
+        static::assertSame('torrent', $file['category']);
+
+        $client->request('GET', '/api/files/'.$file['id'], server: ['HTTP_AUTHORIZATION' => 'Bearer '.$token]);
+        static::assertResponseIsSuccessful();
+        static::assertSame([], $this->json($client)['content']['torrent']);
+    }
+
     public function testShowAndUpdatePermissions(): void
     {
         $client = static::createClient();
@@ -357,10 +379,19 @@ class FilesControllerTest extends WebTestCaseWapinet
         $file = $this->upload($client, $token, 'secret.txt', 'secret content', [
             'description' => 'Secret file',
             'password' => 'open sesame',
+            'tags' => ['secret'],
         ]);
 
         static::assertTrue($file['hasPassword']);
-        static::assertFalse($file['hidden']);
+        static::assertTrue($file['hidden']);
+        static::assertSame(['secret'], $file['tags']);
+
+        $admin = $this->createUser('ROLE_ADMIN');
+        $adminToken = $this->login($client, $admin['username']);
+        $client->jsonRequest('PATCH', '/api/files/'.$file['id'], ['hidden' => false], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$adminToken,
+        ]);
+        static::assertResponseIsSuccessful();
 
         $client->request('GET', '/api/files/'.$file['id']);
         static::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
@@ -379,6 +410,190 @@ class FilesControllerTest extends WebTestCaseWapinet
         static::assertResponseIsSuccessful();
         static::assertInstanceOf(BinaryFileResponse::class, $client->getResponse());
         static::assertSame('secret content', (string) \file_get_contents($client->getResponse()->getFile()->getPathname()));
+    }
+
+    public function testPasswordCannotBypassModeration(): void
+    {
+        $client = static::createClient();
+        $user = $this->createUser();
+        $token = $this->login($client, $user['username']);
+
+        $file = $this->upload($client, $token, 'moderated.txt', 'moderated content', [
+            'description' => 'Moderated file',
+            'tags' => ['moderation'],
+        ]);
+        static::assertTrue($file['hidden']);
+
+        $client->jsonRequest('PATCH', '/api/files/'.$file['id'], ['password' => 'temporary'], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$token,
+        ]);
+        static::assertResponseIsSuccessful();
+        static::assertTrue($this->json($client)['hidden']);
+
+        $client->jsonRequest('PATCH', '/api/files/'.$file['id'], ['password' => ''], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$token,
+        ]);
+        static::assertResponseIsSuccessful();
+
+        $updated = $this->json($client);
+        static::assertTrue($updated['hidden']);
+        static::assertSame(['moderation'], $updated['tags']);
+
+        $client->request('GET', '/api/files/'.$file['id']);
+        static::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+    }
+
+    public function testPublishingFileNotifiesFriendsOnlyWhenFileBecomesPublic(): void
+    {
+        $client = static::createClient();
+        $owner = $this->createUser();
+        $friend = $this->createUser();
+        $admin = $this->createUser('ROLE_ADMIN');
+        $ownerToken = $this->login($client, $owner['username']);
+        $friendToken = $this->login($client, $friend['username']);
+        $adminToken = $this->login($client, $admin['username']);
+
+        $connection = static::getContainer()->get(Connection::class);
+        $connection->insert('user_friend', [
+            'user_id' => $friend['id'],
+            'friend_id' => $owner['id'],
+            'created_at' => new \DateTimeImmutable()->format('Y-m-d H:i:s'),
+        ]);
+
+        $file = $this->upload($client, $ownerToken, 'notify.txt', 'notify content');
+        static::consumeQueuedMessages();
+
+        $client->request('GET', '/api/notifications', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$friendToken]);
+        static::assertResponseIsSuccessful();
+        static::assertSame(0, $this->json($client)['total']);
+
+        $client->jsonRequest('PATCH', '/api/files/'.$file['id'], ['hidden' => false], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$adminToken,
+        ]);
+        static::assertResponseIsSuccessful();
+        static::consumeQueuedMessages();
+
+        $client->request('GET', '/api/notifications', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$friendToken]);
+        static::assertResponseIsSuccessful();
+        $notifications = $this->json($client);
+        static::assertSame(1, $notifications['total']);
+        static::assertSame('friend_file_add', $notifications['items'][0]['type']);
+        static::assertSame('/files/'.$file['id'], $notifications['items'][0]['url']);
+    }
+
+    public function testPublishingPasswordProtectedFileDoesNotNotifyFriends(): void
+    {
+        $client = static::createClient();
+        $owner = $this->createUser();
+        $friend = $this->createUser();
+        $admin = $this->createUser('ROLE_ADMIN');
+        $ownerToken = $this->login($client, $owner['username']);
+        $friendToken = $this->login($client, $friend['username']);
+        $adminToken = $this->login($client, $admin['username']);
+
+        $connection = static::getContainer()->get(Connection::class);
+        $connection->insert('user_friend', [
+            'user_id' => $friend['id'],
+            'friend_id' => $owner['id'],
+            'created_at' => new \DateTimeImmutable()->format('Y-m-d H:i:s'),
+        ]);
+
+        $file = $this->upload($client, $ownerToken, 'notify-secret.txt', 'notify secret content', [
+            'password' => 'secret',
+        ]);
+
+        $client->jsonRequest('PATCH', '/api/files/'.$file['id'], ['hidden' => false], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$adminToken,
+        ]);
+        static::assertResponseIsSuccessful();
+        static::consumeQueuedMessages();
+
+        $client->request('GET', '/api/notifications', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$friendToken]);
+        static::assertResponseIsSuccessful();
+        static::assertSame(0, $this->json($client)['total']);
+    }
+
+    public function testReplacingContentRequiresModerationAgain(): void
+    {
+        $client = static::createClient();
+        $owner = $this->createUser();
+        $admin = $this->createUser('ROLE_ADMIN');
+        $ownerToken = $this->login($client, $owner['username']);
+        $adminToken = $this->login($client, $admin['username']);
+
+        $file = $this->upload($client, $ownerToken, 'replace.txt', 'old content');
+
+        $client->jsonRequest('PATCH', '/api/files/'.$file['id'], ['hidden' => false], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$adminToken,
+        ]);
+        static::assertResponseIsSuccessful();
+        static::assertFalse($this->json($client)['hidden']);
+
+        static::getContainer()->get(TokenStorageInterface::class)->setToken(null);
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->clear();
+        $entity = $entityManager->getRepository(File::class)->find($file['id']);
+        static::assertInstanceOf(File::class, $entity);
+
+        static::getContainer()->get(FileService::class)->update($entity, new FileUpdateRequest(
+            file: $this->makeUploadedFile('replace.txt', 'new content'),
+        ));
+
+        static::assertTrue($entity->isHidden());
+    }
+
+    public function testPasswordQueryParameterIsNotAccepted(): void
+    {
+        $client = static::createClient();
+        $user = $this->createUser();
+        $admin = $this->createUser('ROLE_ADMIN');
+        $token = $this->login($client, $user['username']);
+        $adminToken = $this->login($client, $admin['username']);
+
+        $file = $this->upload($client, $token, 'query-secret.txt', 'query secret content', [
+            'password' => 'secret123',
+        ]);
+        $client->jsonRequest('PATCH', '/api/files/'.$file['id'], ['hidden' => false], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$adminToken,
+        ]);
+        static::assertResponseIsSuccessful();
+
+        $client->request('GET', '/api/files/'.$file['id'].'?password=secret123');
+        static::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+
+        $client->request('GET', '/api/files/'.$file['id'], server: ['HTTP_X_FILE_PASSWORD' => 'secret123']);
+        static::assertResponseIsSuccessful();
+    }
+
+    public function testPasswordHasMinimumLength(): void
+    {
+        $client = static::createClient();
+        $user = $this->createUser();
+        $token = $this->login($client, $user['username']);
+
+        $client->request('POST', '/api/files', [
+            'description' => 'Short password',
+            'password' => '12345',
+        ], [
+            'file' => $this->makeUploadedFile('short-password.txt', 'short password content'),
+        ], ['HTTP_AUTHORIZATION' => 'Bearer '.$token]);
+
+        static::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+    }
+
+    public function testUploadDeduplicatesTagsCaseInsensitively(): void
+    {
+        $client = static::createClient();
+        $user = $this->createUser();
+        $token = $this->login($client, $user['username']);
+        $tag = 'tag_'.\bin2hex(\random_bytes(4));
+
+        $file = $this->upload($client, $token, 'tags-case.txt', 'tags case content', [
+            'tags' => [$tag, \strtoupper($tag)],
+        ]);
+
+        static::assertCount(1, $file['tags']);
+        static::assertSame($tag, $file['tags'][0]);
     }
 
     public function testTagsCanBeReplacedAndCleared(): void

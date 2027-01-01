@@ -48,6 +48,7 @@ describe('FileStatistic', () => {
         expect(text).toContain('Активные пользователи');
         expect(text).toContain('alice');
         expect(text).toContain('4');
+        expect(fixture.nativeElement.querySelector('a[href="/user/profile/alice"]')).not.toBeNull();
     });
 
     it('hides the users block when there are no uploads', async () => {

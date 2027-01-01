@@ -50,6 +50,34 @@ final class GuestbookControllerTest extends WebTestCaseWapinet
         static::assertNull($data['items'][0]['user']);
     }
 
+    public function testListResolvesPageByPostId(): void
+    {
+        $client = static::createClient();
+        $ids = [];
+
+        for ($i = 0; $i < 12; ++$i) {
+            $id = $this->createMessage('guestbook_target_'.\bin2hex(\random_bytes(4)));
+            $this->messageIds[] = $id;
+            $ids[] = $id;
+        }
+
+        $targetId = $ids[0];
+        $client->request('GET', '/api/guestbook?page=1');
+        static::assertResponseIsSuccessful();
+        $perPage = (int) $this->json($client)['perPage'];
+        $count = (int) static::getContainer()->get(Connection::class)->fetchOne(
+            'SELECT COUNT(*) FROM guestbook WHERE id >= ?',
+            [$targetId],
+        );
+
+        $client->request('GET', '/api/guestbook?post='.$targetId);
+        static::assertResponseIsSuccessful();
+        $data = $this->json($client);
+
+        static::assertSame((int) \ceil($count / $perPage), $data['page']);
+        static::assertContains($targetId, \array_column($data['items'], 'id'));
+    }
+
     public function testAuthenticatedUserCanCreateMessage(): void
     {
         $client = static::createClient();

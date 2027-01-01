@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Dto\Api\News;
 
-use App\Dto\Api\User\UserSummary;
-
 final readonly class NewsResponse
 {
     public function __construct(
@@ -15,7 +13,6 @@ final readonly class NewsResponse
         public string $bodyHtml,
         public \DateTimeImmutable $createdAt,
         public ?\DateTimeImmutable $updatedAt,
-        public ?UserSummary $createdBy,
     ) {
     }
 }

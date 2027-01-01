@@ -10,12 +10,27 @@ import { TagListItem } from '../../../api/generated/models';
 import { describeError } from '../../../core/api/problem-details';
 import { TagsApi } from '../../../core/api/tags-api';
 import { Breadcrumb, Breadcrumbs } from '../../../shared/breadcrumbs/breadcrumbs';
+import { FormatNumberPipe } from '../../../shared/format-number/format-number.pipe';
 import { Pagination } from '../../../shared/pagination/pagination';
 import { FilesNav } from '../files-nav/files-nav';
 import { readPage } from '../../../core/router/page-query';
 
 @Component({
-    imports: [FilesNav, Pagination, Breadcrumbs, FormsModule, RouterLink, TuiBadge, TuiButton, TuiChip, TuiInput, TuiLink, TuiLoader, TuiNotificationDirective],
+    imports: [
+        FilesNav,
+        Pagination,
+        Breadcrumbs,
+        FormatNumberPipe,
+        FormsModule,
+        RouterLink,
+        TuiBadge,
+        TuiButton,
+        TuiChip,
+        TuiInput,
+        TuiLink,
+        TuiLoader,
+        TuiNotificationDirective,
+    ],
     selector: 'app-tags',
     styleUrl: './tags.css',
     templateUrl: './tags.html',
@@ -36,6 +51,7 @@ export class Tags implements OnInit {
     protected readonly perPage = 50;
 
     protected readonly q = signal('');
+    private loadSequence = 0;
 
     ngOnInit(): void {
         this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -69,6 +85,8 @@ export class Tags implements OnInit {
     }
 
     private async load(): Promise<void> {
+        const sequence = ++this.loadSequence;
+
         this.loading.set(true);
         this.error.set(null);
 
@@ -79,12 +97,24 @@ export class Tags implements OnInit {
                 filter: { q: '' === this.q().trim() ? undefined : this.q().trim() },
             });
 
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
             this.items.set(result.items);
             this.total.set(result.total);
         } catch (error) {
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
+            this.items.set([]);
+            this.total.set(0);
             this.error.set(describeError(error));
         } finally {
-            this.loading.set(false);
+            if (sequence === this.loadSequence) {
+                this.loading.set(false);
+            }
         }
     }
 }

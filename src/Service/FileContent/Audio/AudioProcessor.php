@@ -27,8 +27,8 @@ class AudioProcessor
         $mp3File = $url.'.mp3';
 
         if (!$this->storage->has($mp3File)) {
-            $ffmpeg = $this->ffmpegHelper->getFfmpeg();
             try {
+                $ffmpeg = $this->ffmpegHelper->getFfmpeg();
                 $media = $ffmpeg->open($this->storage->absolute($url));
 
                 $format = new Mp3();
@@ -39,7 +39,7 @@ class AudioProcessor
                 if (!$this->storage->has($mp3File)) {
                     throw new \RuntimeException('Не удалось создать MP3 файл. '.$url);
                 }
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 $this->logger->warning('Ошибка при конвертировании аудио в MP3. '.$url, [$e]);
 
                 return null;
@@ -53,6 +53,10 @@ class AudioProcessor
     {
         $streams = $media->getStreams();
         $audioStream = $streams->audios()->first();
+
+        if (null === $audioStream) {
+            return $this;
+        }
 
         if ($audioStream->has('bit_rate')) {
             $kiloBitRate = $audioStream->get('bit_rate') / 1000;

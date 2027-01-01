@@ -8,17 +8,16 @@ use App\Dto\Api\Guestbook\GuestbookMessageResponse;
 use App\Dto\Api\Network\IpInsightResponse;
 use App\Dto\Api\User\UserSummary;
 use App\Entity\Guestbook;
-use App\Entity\User;
+use App\Service\Api\User\UserAvatar;
 use App\Service\Bbcode;
 use App\Service\Geoip2;
 use App\Service\Network\IpInsightLookup;
-use Symfony\Component\Clock\ClockInterface;
 
 final readonly class GuestbookPresenter
 {
     public function __construct(
         private Bbcode $bbcode,
-        private ClockInterface $clock,
+        private UserAvatar $userAvatar,
         private Geoip2 $geoip2,
         private IpInsightLookup $insightLookup,
     ) {
@@ -35,8 +34,8 @@ final readonly class GuestbookPresenter
             $this->bbcode->render($message->getMessage()),
             $message->getCreatedAt(),
             null !== $user ? UserSummary::fromUser($user) : null,
-            $this->avatarUrl($user),
-            null !== $user && $user->isOnline($this->clock->now()),
+            $this->userAvatar->url($user),
+            $this->userAvatar->isOnline($user),
             null === $user ? $message->getIp() : null,
             null === $user ? $message->getBrowser() : null,
             $country?->country->isoCode,
@@ -51,11 +50,6 @@ final readonly class GuestbookPresenter
         }
 
         return $this->insightLookup->lookup($message->getIp());
-    }
-
-    private function avatarUrl(?User $user): string
-    {
-        return '//gravatar.com/avatar/'.\md5($user?->getEmail() ?? '').'?d=mm&s=80';
     }
 
     private function country(?string $ip): ?\GeoIp2\Model\Country

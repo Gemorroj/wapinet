@@ -19,6 +19,11 @@ final readonly class Paginate
     ) {
     }
 
+    public function getMaxPerPage(): int
+    {
+        return $this->maxPerPage;
+    }
+
     /**
      * @throws \RuntimeException
      */

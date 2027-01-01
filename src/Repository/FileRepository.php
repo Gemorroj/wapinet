@@ -40,15 +40,17 @@ class FileRepository extends ServiceEntityRepository implements PasswordUpgrader
     public function getStatistic(int $maxUsers = 10): array
     {
         $em = $this->getEntityManager();
-        $countFiles = $em->createQuery('SELECT COUNT(f.id) FROM App\Entity\File f');
-        $sizeFiles = $em->createQuery('SELECT SUM(f.fileSize) FROM App\Entity\File f');
-        $countViews = $em->createQuery('SELECT SUM(f.countViews) FROM App\Entity\File f');
+        $countFiles = $em->createQuery('SELECT COUNT(f.id) FROM App\Entity\File f WHERE f.password IS NULL AND f.hidden = 0');
+        $sizeFiles = $em->createQuery('SELECT SUM(f.fileSize) FROM App\Entity\File f WHERE f.password IS NULL AND f.hidden = 0');
+        $countViews = $em->createQuery('SELECT SUM(f.countViews) FROM App\Entity\File f WHERE f.password IS NULL AND f.hidden = 0');
 
         $users = $em->createQuery('
             SELECT u.username, COUNT(f.id) AS uploads
             FROM App\Entity\File f
             INNER JOIN App\Entity\User u ON f.user = u
             WHERE u.enabled = 1
+              AND f.password IS NULL
+              AND f.hidden = 0
             GROUP BY u.id
             ORDER BY uploads DESC
         ');

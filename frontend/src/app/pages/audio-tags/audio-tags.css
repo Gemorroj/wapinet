@@ -25,7 +25,7 @@
 
 .audio-tags__advanced > summary {
     margin-block-end: 0.75rem;
-    color: var(--tui-text-action);
+    color: var(--app-link-color);
     font-size: 0.875rem;
     cursor: pointer;
 }
@@ -43,11 +43,4 @@
 .audio-tags__other-list {
     max-block-size: 16rem;
     overflow: auto;
-}
-
-.audio-tags__danger {
-    display: grid;
-    gap: 0.5rem;
-    padding-block-start: 0.75rem;
-    border-block-start: 1px solid var(--tui-border-normal);
 }

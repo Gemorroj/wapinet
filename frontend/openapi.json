@@ -6,6 +6,185 @@
         "version": "1.0.0"
     },
     "paths": {
+        "/api/admin/forum/forums": {
+            "post": {
+                "tags": ["Admin"],
+                "operationId": "post_api_admin_forum_forum_create",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ForumSaveRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created forum section",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ForumResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/forum/forums/order": {
+            "put": {
+                "tags": ["Admin"],
+                "operationId": "put_api_admin_forum_forum_reorder",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ForumReorderRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "Forum sections reordered"
+                    }
+                }
+            }
+        },
+        "/api/admin/forum/forums/{id}": {
+            "delete": {
+                "tags": ["Admin"],
+                "operationId": "delete_api_admin_forum_forum_delete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Forum section deleted"
+                    },
+                    "404": {
+                        "description": "Forum not found"
+                    }
+                }
+            },
+            "patch": {
+                "tags": ["Admin"],
+                "operationId": "patch_api_admin_forum_forum_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ForumSaveRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated forum section",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ForumResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Forum not found"
+                    }
+                }
+            }
+        },
+        "/api/admin/forum/topics/{id}": {
+            "delete": {
+                "tags": ["Admin"],
+                "operationId": "delete_api_admin_forum_topic_delete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Topic deleted"
+                    },
+                    "404": {
+                        "description": "Topic not found"
+                    }
+                }
+            },
+            "patch": {
+                "tags": ["Admin"],
+                "operationId": "patch_api_admin_forum_topic_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ForumTopicModerateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated topic",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ForumTopicSummary"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Topic not found"
+                    }
+                }
+            }
+        },
         "/api/admin/monitoring/system": {
             "get": {
                 "tags": ["Admin"],
@@ -253,6 +432,16 @@
             "post": {
                 "tags": ["Admin"],
                 "operationId": "post_api_admin_monitoring_mailer_test",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MonitoringTestMailRequest"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "Test email sent",
@@ -1751,6 +1940,551 @@
                 }
             }
         },
+        "/api/forum/forums": {
+            "get": {
+                "tags": ["Forum"],
+                "operationId": "get_api_forum_forums",
+                "responses": {
+                    "200": {
+                        "description": "Forum sections",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ForumListResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/forum/forums/{id}/topics": {
+            "get": {
+                "tags": ["Forum"],
+                "operationId": "get_api_forum_topics",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "exclusiveMinimum": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated topics of a forum section",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ForumTopicListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Forum not found"
+                    }
+                }
+            }
+        },
+        "/api/forum/topics/{id}": {
+            "get": {
+                "tags": ["Forum"],
+                "operationId": "get_api_forum_topic",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "exclusiveMinimum": 0
+                        }
+                    },
+                    {
+                        "name": "post",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": ["integer", "null"],
+                            "default": null,
+                            "exclusiveMinimum": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Topic with paginated posts",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ForumTopicDetailResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Topic not found"
+                    }
+                }
+            }
+        },
+        "/api/forum/subscriptions": {
+            "get": {
+                "tags": ["Forum"],
+                "operationId": "get_api_forum_subscriptions",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "exclusiveMinimum": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Subscribed topics",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ForumSubscriptionListResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/forum/topics/{id}/subscription": {
+            "put": {
+                "tags": ["Forum"],
+                "operationId": "put_api_forum_subscription_create",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Subscribed to topic"
+                    },
+                    "404": {
+                        "description": "Topic not found"
+                    }
+                }
+            },
+            "delete": {
+                "tags": ["Forum"],
+                "operationId": "delete_api_forum_subscription_delete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Unsubscribed from topic"
+                    },
+                    "404": {
+                        "description": "Topic not found"
+                    }
+                }
+            }
+        },
+        "/api/forum/search": {
+            "get": {
+                "tags": ["Forum"],
+                "operationId": "get_api_forum_search",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": ["string", "null"],
+                            "default": null,
+                            "maxLength": 255
+                        }
+                    },
+                    {
+                        "name": "user",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": ["string", "null"],
+                            "default": null,
+                            "maxLength": 180
+                        }
+                    },
+                    {
+                        "name": "forum",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": ["integer", "null"],
+                            "default": null,
+                            "exclusiveMinimum": 0
+                        }
+                    },
+                    {
+                        "name": "period",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": ["string", "null"],
+                            "default": null,
+                            "enum": ["today", "week", "month", "year"]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "exclusiveMinimum": 0
+                        }
+                    },
+                    {
+                        "name": "perPage",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 20,
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "relevance",
+                            "enum": ["relevance", "newest", "oldest"]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Forum search results",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ForumSearchResponse"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Search engine is unavailable"
+                    }
+                }
+            }
+        },
+        "/api/forum/topics": {
+            "post": {
+                "tags": ["Forum"],
+                "operationId": "post_api_forum_topic_create",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ForumTopicCreateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created topic",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ForumTopicSummary"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Forum not found"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/forum/topics/{id}/posts": {
+            "post": {
+                "tags": ["Forum"],
+                "operationId": "post_api_forum_post_create",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ForumPostCreateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created post",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ForumPostResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Topic not found"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/forum/posts/{id}": {
+            "delete": {
+                "tags": ["Forum"],
+                "operationId": "delete_api_forum_post_delete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Post deleted"
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "404": {
+                        "description": "Post not found"
+                    }
+                }
+            },
+            "patch": {
+                "tags": ["Forum"],
+                "operationId": "patch_api_forum_post_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ForumPostUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated post",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ForumPostResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "404": {
+                        "description": "Post not found"
+                    }
+                }
+            }
+        },
+        "/api/forum/posts/{id}/attachments": {
+            "post": {
+                "tags": ["Forum"],
+                "operationId": "post_api_forum_attachment_create",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ForumAttachmentUploadRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Uploaded attachment",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ForumAttachmentResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Access denied"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/forum/attachments/{id}/download": {
+            "get": {
+                "tags": ["Forum"],
+                "operationId": "get_api_forum_attachment_download",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Attachment contents",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Attachment not found"
+                    }
+                }
+            }
+        },
+        "/api/forum/attachments/{id}/preview": {
+            "get": {
+                "tags": ["Forum"],
+                "operationId": "get_api_forum_attachment_preview",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Image attachment preview",
+                        "content": {
+                            "image/*": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Attachment not found"
+                    }
+                }
+            }
+        },
         "/api/gists": {
             "get": {
                 "tags": ["Gists"],
@@ -1965,6 +2699,15 @@
                 "parameters": [
                     {
                         "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "post",
                         "in": "query",
                         "required": false,
                         "schema": {
@@ -2377,6 +3120,99 @@
                 }
             }
         },
+        "/api/notifications": {
+            "get": {
+                "tags": ["Notification"],
+                "operationId": "get_api_notification_list",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "exclusiveMinimum": 0
+                        }
+                    },
+                    {
+                        "name": "unread",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Notifications of the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationListResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/notifications/unread-count": {
+            "get": {
+                "tags": ["Notification"],
+                "operationId": "get_api_notification_unread_count",
+                "responses": {
+                    "200": {
+                        "description": "Count of unread notifications of the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationCountResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/notifications/read-all": {
+            "post": {
+                "tags": ["Notification"],
+                "operationId": "post_api_notification_read_all",
+                "responses": {
+                    "204": {
+                        "description": "All notifications marked as read"
+                    }
+                }
+            }
+        },
+        "/api/notifications/{id}/read": {
+            "post": {
+                "tags": ["Notification"],
+                "operationId": "post_api_notification_read",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Notification marked as read"
+                    },
+                    "404": {
+                        "description": "Notification not found"
+                    }
+                }
+            }
+        },
         "/api/online": {
             "get": {
                 "tags": ["Online"],
@@ -2642,35 +3478,6 @@
                 }
             }
         },
-        "/api/users/events": {
-            "get": {
-                "tags": ["Users"],
-                "operationId": "get_api_users_events",
-                "parameters": [
-                    {
-                        "name": "page",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "minimum": 1
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Events of the current user",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/EventListResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/api/users/subscriber": {
             "get": {
                 "tags": ["Users"],
@@ -2910,6 +3717,68 @@
     },
     "components": {
         "schemas": {
+            "ForumSaveRequest": {
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 200,
+                        "minLength": 1
+                    },
+                    "description": {
+                        "type": ["string", "null"],
+                        "default": null,
+                        "maxLength": 5000
+                    },
+                    "position": {
+                        "type": ["integer", "null"],
+                        "default": null
+                    }
+                },
+                "type": "object"
+            },
+            "ForumReorderRequest": {
+                "properties": {
+                    "ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "default": [],
+                        "minItems": 1
+                    }
+                },
+                "type": "object"
+            },
+            "ForumTopicModerateRequest": {
+                "properties": {
+                    "closed": {
+                        "type": ["boolean", "null"],
+                        "default": null
+                    },
+                    "sticky": {
+                        "type": ["boolean", "null"],
+                        "default": null
+                    },
+                    "forumId": {
+                        "type": ["integer", "null"],
+                        "default": null,
+                        "exclusiveMinimum": 0
+                    }
+                },
+                "type": "object"
+            },
+            "MonitoringTestMailRequest": {
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 180,
+                        "minLength": 3
+                    }
+                },
+                "type": "object"
+            },
             "AdminNewsRequest": {
                 "properties": {
                     "subject": {
@@ -2961,6 +3830,10 @@
                         "default": "",
                         "maxLength": 180,
                         "minLength": 3
+                    },
+                    "password": {
+                        "type": ["string", "null"],
+                        "default": null
                     },
                     "enabled": {
                         "type": "boolean",
@@ -3365,6 +4238,132 @@
                 },
                 "type": "object"
             },
+            "ForumPageQuery": {
+                "properties": {
+                    "page": {
+                        "type": "integer",
+                        "default": 1,
+                        "exclusiveMinimum": 0
+                    }
+                },
+                "type": "object"
+            },
+            "ForumTopicQuery": {
+                "properties": {
+                    "page": {
+                        "type": "integer",
+                        "default": 1,
+                        "exclusiveMinimum": 0
+                    },
+                    "post": {
+                        "type": ["integer", "null"],
+                        "default": null,
+                        "exclusiveMinimum": 0
+                    }
+                },
+                "type": "object"
+            },
+            "ForumSearchQuery": {
+                "properties": {
+                    "q": {
+                        "type": ["string", "null"],
+                        "default": null,
+                        "maxLength": 255
+                    },
+                    "user": {
+                        "type": ["string", "null"],
+                        "default": null,
+                        "maxLength": 180
+                    },
+                    "forum": {
+                        "type": ["integer", "null"],
+                        "default": null,
+                        "exclusiveMinimum": 0
+                    },
+                    "period": {
+                        "type": ["string", "null"],
+                        "default": null,
+                        "enum": ["today", "week", "month", "year"]
+                    },
+                    "page": {
+                        "type": "integer",
+                        "default": 1,
+                        "exclusiveMinimum": 0
+                    },
+                    "perPage": {
+                        "type": "integer",
+                        "default": 20,
+                        "maximum": 100,
+                        "minimum": 1
+                    },
+                    "sort": {
+                        "type": "string",
+                        "default": "relevance",
+                        "enum": ["relevance", "newest", "oldest"]
+                    }
+                },
+                "type": "object"
+            },
+            "ForumTopicCreateRequest": {
+                "properties": {
+                    "forumId": {
+                        "type": "integer",
+                        "default": 0,
+                        "exclusiveMinimum": 0
+                    },
+                    "subject": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 255,
+                        "minLength": 1
+                    },
+                    "message": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 60000,
+                        "minLength": 1
+                    }
+                },
+                "type": "object"
+            },
+            "ForumPostCreateRequest": {
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 60000,
+                        "minLength": 1
+                    }
+                },
+                "type": "object"
+            },
+            "ForumPostUpdateRequest": {
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 60000,
+                        "minLength": 1
+                    }
+                },
+                "type": "object"
+            },
+            "ForumAttachmentUploadRequest": {
+                "properties": {
+                    "file": {
+                        "type": ["string", "null"],
+                        "format": "binary",
+                        "default": null
+                    },
+                    "url": {
+                        "type": ["string", "null"],
+                        "format": "uri",
+                        "default": null,
+                        "maxLength": 2048
+                    }
+                },
+                "type": "object"
+            },
             "GistFilterQuery": {
                 "properties": {
                     "q": {
@@ -3571,6 +4570,20 @@
                 },
                 "type": "object"
             },
+            "NotificationQuery": {
+                "properties": {
+                    "page": {
+                        "type": "integer",
+                        "default": 1,
+                        "exclusiveMinimum": 0
+                    },
+                    "unread": {
+                        "type": "boolean",
+                        "default": false
+                    }
+                },
+                "type": "object"
+            },
             "OnlineVisitRequest": {
                 "required": ["path"],
                 "properties": {
@@ -3671,10 +4684,6 @@
                     "emailNews": {
                         "type": "boolean",
                         "default": false
-                    },
-                    "emailFriends": {
-                        "type": "boolean",
-                        "default": false
                     }
                 },
                 "type": "object"
@@ -3723,6 +4732,116 @@
                         "type": "string",
                         "default": "auto",
                         "enum": ["auto", "rdap", "whois"]
+                    }
+                },
+                "type": "object"
+            },
+            "ForumResponse": {
+                "required": ["id", "name", "position", "topics", "posts"],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": ["string", "null"]
+                    },
+                    "position": {
+                        "type": "integer"
+                    },
+                    "topics": {
+                        "type": "integer"
+                    },
+                    "posts": {
+                        "type": "integer"
+                    },
+                    "lastPostAt": {
+                        "type": ["string", "null"],
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "UserSummary": {
+                "required": ["id", "username"],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "username": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "ForumTopicSummary": {
+                "required": [
+                    "id",
+                    "forumId",
+                    "forumName",
+                    "subject",
+                    "createdAt",
+                    "lastPostAt",
+                    "closed",
+                    "sticky",
+                    "views",
+                    "replies",
+                    "subscribed",
+                    "hasNew"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "forumId": {
+                        "type": "integer"
+                    },
+                    "forumName": {
+                        "type": "string"
+                    },
+                    "subject": {
+                        "type": "string"
+                    },
+                    "user": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/UserSummary"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "lastPostAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "closed": {
+                        "type": "boolean"
+                    },
+                    "sticky": {
+                        "type": "boolean"
+                    },
+                    "views": {
+                        "type": "integer"
+                    },
+                    "replies": {
+                        "type": "integer"
+                    },
+                    "lastPostId": {
+                        "type": ["integer", "null"]
+                    },
+                    "subscribed": {
+                        "type": "boolean"
+                    },
+                    "hasNew": {
+                        "type": "boolean"
                     }
                 },
                 "type": "object"
@@ -4411,18 +5530,6 @@
                 },
                 "type": "object"
             },
-            "UserSummary": {
-                "required": ["id", "username"],
-                "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "username": {
-                        "type": "string"
-                    }
-                },
-                "type": "object"
-            },
             "NewsResponse": {
                 "required": ["id", "subject", "body", "bodyHtml", "createdAt"],
                 "properties": {
@@ -4445,16 +5552,6 @@
                     "updatedAt": {
                         "type": ["string", "null"],
                         "format": "date-time"
-                    },
-                    "createdBy": {
-                        "oneOf": [
-                            {
-                                "$ref": "#/components/schemas/UserSummary"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ]
                     }
                 },
                 "type": "object"
@@ -5653,6 +6750,239 @@
                 },
                 "type": "object"
             },
+            "ForumListResponse": {
+                "required": ["items"],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ForumResponse"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "ForumTopicListResponse": {
+                "required": ["items", "total", "page", "perPage"],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ForumTopicSummary"
+                        }
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "page": {
+                        "type": "integer"
+                    },
+                    "perPage": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "ForumAttachmentResponse": {
+                "required": ["id", "originalName", "mimeType", "fileSize", "downloads", "url"],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "originalName": {
+                        "type": "string"
+                    },
+                    "mimeType": {
+                        "type": "string"
+                    },
+                    "fileSize": {
+                        "type": "integer"
+                    },
+                    "downloads": {
+                        "type": "integer"
+                    },
+                    "url": {
+                        "type": "string"
+                    },
+                    "previewUrl": {
+                        "type": ["string", "null"]
+                    }
+                },
+                "type": "object"
+            },
+            "ForumPostResponse": {
+                "required": ["id", "topicId", "avatarUrl", "isOnline", "message", "messageHtml", "createdAt", "attachments", "canEdit", "canDelete"],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "topicId": {
+                        "type": "integer"
+                    },
+                    "user": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/UserSummary"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "avatarUrl": {
+                        "type": "string"
+                    },
+                    "isOnline": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "messageHtml": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updatedAt": {
+                        "type": ["string", "null"],
+                        "format": "date-time"
+                    },
+                    "attachments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ForumAttachmentResponse"
+                        }
+                    },
+                    "canEdit": {
+                        "type": "boolean"
+                    },
+                    "canDelete": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "ForumPostListResponse": {
+                "required": ["items", "total", "page", "perPage"],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ForumPostResponse"
+                        }
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "page": {
+                        "type": "integer"
+                    },
+                    "perPage": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "ForumTopicDetailResponse": {
+                "required": ["topic", "posts"],
+                "properties": {
+                    "topic": {
+                        "$ref": "#/components/schemas/ForumTopicSummary"
+                    },
+                    "posts": {
+                        "$ref": "#/components/schemas/ForumPostListResponse"
+                    }
+                },
+                "type": "object"
+            },
+            "ForumSubscriptionListResponse": {
+                "required": ["items", "total", "page", "perPage"],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ForumTopicSummary"
+                        }
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "page": {
+                        "type": "integer"
+                    },
+                    "perPage": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "ForumSearchItem": {
+                "required": ["postId", "topicId", "topicSubject", "forumId", "forumName", "createdAt", "snippet", "highlightTerms"],
+                "properties": {
+                    "postId": {
+                        "type": "integer"
+                    },
+                    "topicId": {
+                        "type": "integer"
+                    },
+                    "topicSubject": {
+                        "type": "string"
+                    },
+                    "forumId": {
+                        "type": "integer"
+                    },
+                    "forumName": {
+                        "type": "string"
+                    },
+                    "user": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/UserSummary"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "snippet": {
+                        "type": "string"
+                    },
+                    "highlightTerms": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "ForumSearchResponse": {
+                "required": ["items", "total", "page", "perPage"],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ForumSearchItem"
+                        }
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "page": {
+                        "type": "integer"
+                    },
+                    "perPage": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "GistListItem": {
                 "required": ["id", "subject", "createdAt", "avatarUrl", "isOnline", "canEdit", "canDelete"],
                 "properties": {
@@ -5974,6 +7304,72 @@
                 },
                 "type": "object"
             },
+            "NotificationType": {
+                "type": "string",
+                "enum": ["forum_reply", "friend_add", "friend_delete", "friend_file_add", "friend_gist_add"]
+            },
+            "NotificationResponse": {
+                "required": ["id", "type", "subject", "createdAt"],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/NotificationType"
+                    },
+                    "subject": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": ["string", "null"]
+                    },
+                    "actor": {
+                        "type": ["string", "null"]
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "readAt": {
+                        "type": ["string", "null"],
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "NotificationListResponse": {
+                "required": ["items", "total", "page", "perPage", "unread"],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NotificationResponse"
+                        }
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "page": {
+                        "type": "integer"
+                    },
+                    "perPage": {
+                        "type": "integer"
+                    },
+                    "unread": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "NotificationCountResponse": {
+                "required": ["unread"],
+                "properties": {
+                    "unread": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "OnlineItemResponse": {
                 "required": ["id", "datetime", "browser"],
                 "properties": {
@@ -6141,68 +7537,28 @@
                 },
                 "type": "object"
             },
-            "EventResponse": {
-                "required": ["id", "createdAt", "subject", "template"],
-                "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "createdAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "subject": {
-                        "type": "string"
-                    },
-                    "template": {
-                        "type": "string"
-                    },
-                    "url": {
-                        "type": ["string", "null"]
-                    }
-                },
-                "type": "object"
-            },
-            "EventListResponse": {
-                "required": ["items", "total", "page", "perPage"],
-                "properties": {
-                    "items": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/EventResponse"
-                        }
-                    },
-                    "total": {
-                        "type": "integer"
-                    },
-                    "page": {
-                        "type": "integer"
-                    },
-                    "perPage": {
-                        "type": "integer"
-                    }
-                },
-                "type": "object"
-            },
             "SubscriberResponse": {
-                "required": ["emailNews", "emailFriends"],
+                "required": ["emailNews"],
                 "properties": {
                     "emailNews": {
-                        "type": "boolean"
-                    },
-                    "emailFriends": {
                         "type": "boolean"
                     }
                 },
                 "type": "object"
             },
             "UserCounters": {
-                "required": ["files", "gists", "friends"],
+                "required": ["files", "gists", "forumTopics", "forumPosts", "friends"],
                 "properties": {
                     "files": {
                         "type": "integer"
                     },
                     "gists": {
+                        "type": "integer"
+                    },
+                    "forumTopics": {
+                        "type": "integer"
+                    },
+                    "forumPosts": {
                         "type": "integer"
                     },
                     "friends": {
@@ -6237,6 +7593,9 @@
                     },
                     "username": {
                         "type": "string"
+                    },
+                    "email": {
+                        "type": ["string", "null"]
                     },
                     "avatarUrl": {
                         "type": "string"
@@ -6512,6 +7871,9 @@
             "name": "Files"
         },
         {
+            "name": "Forum"
+        },
+        {
             "name": "Gists"
         },
         {
@@ -6522,6 +7884,9 @@
         },
         {
             "name": "News"
+        },
+        {
+            "name": "Notification"
         },
         {
             "name": "Online"

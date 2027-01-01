@@ -12,6 +12,14 @@ vich_uploader:
             inject_on_load: true # determines whether to inject a File instance upon load
             uri_prefix: /static/file
             upload_destination: '%kernel.project_dir%/public/static/file'
+        forum_attachment:
+            namer: Vich\UploaderBundle\Naming\UniqidNamer
+            directory_namer: App\Uploader\Naming\FileDirectoryNamer
+            delete_on_update: true
+            delete_on_remove: true
+            inject_on_load: true
+            uri_prefix: /static/forum
+            upload_destination: '%kernel.project_dir%/public/static/forum'
     #mappings:
     #    products:
     #        uri_prefix: /images/products

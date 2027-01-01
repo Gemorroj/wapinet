@@ -1,0 +1,40 @@
+:host {
+    display: contents;
+}
+
+.forum-admin__form {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.forum-admin__line {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    min-inline-size: 0;
+}
+
+.forum-admin__handle {
+    flex: 0 0 auto;
+    margin-inline-start: -0.5rem;
+    color: var(--tui-text-secondary);
+    cursor: grab;
+}
+
+.forum-admin__handle:hover,
+.forum-admin__handle:focus-visible {
+    color: var(--tui-text-primary);
+}
+
+.forum-admin__handle:active {
+    cursor: grabbing;
+}
+
+.forum-admin__name {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.forum-admin__list.cdk-drop-list-dragging .forum-admin__row:not(.cdk-drag-placeholder) {
+    transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}

@@ -1,10 +1,12 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Data, ParamMap, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { provideTaiga } from '@taiga-ui/core';
 import { BehaviorSubject } from 'rxjs';
 
 import { AudioTagsInfoResponse } from '../../api/generated/models';
 import { AudioTagsApi } from '../../core/api/audio-tags-api';
+import { ActionMenu } from '../../shared/action-menu/action-menu';
 import { AudioTags } from './audio-tags';
 
 describe('AudioTags', () => {
@@ -98,6 +100,29 @@ describe('AudioTags', () => {
         expect((fixture.nativeElement.querySelector('input[name="title"]') as HTMLInputElement).value).toBe('Title');
     });
 
+    it('clears the previous file when returning to the base route', async () => {
+        show.mockResolvedValue(info);
+
+        const fixture = TestBed.createComponent(AudioTags);
+
+        fixture.detectChanges();
+        paramMap.next(convertToParamMap({ id: info.id }));
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        routeData.next({ tab: 'about' });
+        paramMap.next(convertToParamMap({}));
+        await fixture.whenStable();
+
+        routeData.next({ tab: 'tool' });
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelector('input[name="title"]')).toBeNull();
+        expect(fixture.nativeElement.querySelector('input[type="file"]')).not.toBeNull();
+        fixture.destroy();
+    });
+
     it('uploads a source file and fills the form', async () => {
         create.mockResolvedValue(info);
 
@@ -123,6 +148,25 @@ describe('AudioTags', () => {
         expect(fixture.nativeElement.textContent).toContain('id3v2.4');
         expect(fixture.nativeElement.textContent).toContain('3:00');
         expect(fixture.nativeElement.querySelector('.audio-tags__cover')?.getAttribute('src')).toContain('/api/audio-tags/');
+    });
+
+    it('uses the shared download button and puts destructive actions into the header menu', () => {
+        const fixture = TestBed.createComponent(AudioTags);
+        const component = fixture.componentInstance as unknown as {
+            info: { set(value: AudioTagsInfoResponse): void };
+        };
+
+        fixture.detectChanges();
+        component.info.set(info);
+        fixture.detectChanges();
+
+        const download = fixture.nativeElement.querySelector('a[download]') as HTMLAnchorElement;
+        const menu = fixture.debugElement.query(By.directive(ActionMenu)).componentInstance as ActionMenu;
+
+        expect(download.textContent).toContain('Скачать');
+        expect(download.querySelector('tui-icon')).not.toBeNull();
+        expect(menu.items().map((item) => item.label)).toEqual(['Очистить все теги', 'Удалить временный файл']);
+        expect(menu.items().every((item) => item.destructive)).toBe(true);
     });
 
     it('shows the server reason for read-only files', () => {

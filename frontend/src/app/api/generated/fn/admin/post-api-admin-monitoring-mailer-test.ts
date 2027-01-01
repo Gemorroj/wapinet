@@ -7,18 +7,22 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
+import { MonitoringTestMailRequest } from '../../models/monitoring-test-mail-request';
 import { MonitoringTestMailResponse } from '../../models/monitoring-test-mail-response';
 
-export interface PostApiAdminMonitoringMailerTest$Params {}
+export interface PostApiAdminMonitoringMailerTest$Params {
+    body: MonitoringTestMailRequest;
+}
 
 export function postApiAdminMonitoringMailerTest(
     http: HttpClient,
     rootUrl: string,
-    params?: PostApiAdminMonitoringMailerTest$Params,
+    params: PostApiAdminMonitoringMailerTest$Params,
     context?: HttpContext,
 ): Observable<StrictHttpResponse<MonitoringTestMailResponse>> {
     const rb = new RequestBuilder(rootUrl, postApiAdminMonitoringMailerTest.PATH, 'post');
     if (params) {
+        rb.body(params.body, 'application/json');
     }
 
     return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(

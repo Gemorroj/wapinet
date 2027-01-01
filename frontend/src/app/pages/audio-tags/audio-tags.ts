@@ -2,7 +2,7 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Data, Router } from '@angular/router';
-import { TuiButton, TuiCheckbox, TuiDropdown, TuiInput, TuiLoader, TuiNotificationDirective, TuiTextfield, TuiTitle } from '@taiga-ui/core';
+import { TuiButton, TuiCheckbox, TuiDropdown, TuiIcon, TuiInput, TuiLoader, TuiNotificationDirective, TuiTextfield, TuiTitle } from '@taiga-ui/core';
 import { TuiComboBox } from '@taiga-ui/kit/components/combo-box';
 import { TuiDataListWrapper } from '@taiga-ui/kit/components/data-list-wrapper';
 import { TuiTabs } from '@taiga-ui/kit/components/tabs';
@@ -10,13 +10,17 @@ import { TuiTextarea } from '@taiga-ui/kit/components/textarea';
 import { TuiChevron } from '@taiga-ui/kit/directives/chevron';
 import { TuiCardLarge } from '@taiga-ui/layout';
 
+import { combineLatest } from 'rxjs';
+
 import { AudioTagsInfoResponse } from '../../api/generated/models';
 import { AudioTagsApi } from '../../core/api/audio-tags-api';
 import { parseAudioFileName } from './filename';
 import { GENRES } from './audio-tags-genres';
 import { formatBytes } from '../../core/format/format-bytes';
 import { describeError } from '../../core/api/problem-details';
+import { ActionMenu, ActionMenuItem } from '../../shared/action-menu/action-menu';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
+import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { FileSource } from '../../shared/file-source/file-source';
 import { HelpSection } from '../../shared/help-section/help-section';
 
@@ -34,7 +38,9 @@ const AUDIO_TAGS_TABS: readonly AudioTagsTab[] = [
 
 @Component({
     imports: [
+        ActionMenu,
         Breadcrumbs,
+        ConfirmDialog,
         FileSource,
         FormsModule,
         HelpSection,
@@ -45,6 +51,7 @@ const AUDIO_TAGS_TABS: readonly AudioTagsTab[] = [
         TuiComboBox,
         TuiDataListWrapper,
         TuiDropdown,
+        TuiIcon,
         TuiInput,
         TuiLoader,
         TuiNotificationDirective,
@@ -62,6 +69,7 @@ export class AudioTags implements OnInit {
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly destroyRef = inject(DestroyRef);
+    private loadSequence = 0;
 
     constructor() {
         this.destroyRef.onDestroy(() => this.revokeCover());
@@ -130,20 +138,41 @@ export class AudioTags implements OnInit {
 
         return null === info ? null : this.api.downloadUrl(info.id);
     });
+    protected readonly fileActions = computed<readonly ActionMenuItem[]>(() => {
+        const info = this.info();
+
+        if (null === info) {
+            return [];
+        }
+
+        const items: ActionMenuItem[] = [];
+
+        if (info.canWrite) {
+            items.push({ id: 'clear', label: 'Очистить все теги', destructive: true });
+        }
+
+        items.push({ id: 'delete', label: 'Удалить временный файл', destructive: true });
+
+        return items;
+    });
     protected readonly size = formatBytes;
 
     ngOnInit(): void {
-        this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data) => {
-            this.tabIndex.set(AudioTags.tabIndex(data));
-        });
+        combineLatest([this.route.data, this.route.paramMap])
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(([data, params]) => {
+                this.tabIndex.set(AudioTags.tabIndex(data));
+                const id = params.get('id');
 
-        this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-            const id = params.get('id');
+                if (null !== id) {
+                    void this.load(id);
+                    return;
+                }
 
-            if (null !== id) {
-                void this.load(id);
-            }
-        });
+                if (0 === this.tabIndex()) {
+                    this.resetToUpload();
+                }
+            });
     }
 
     protected selectTab(index: number): void {
@@ -259,6 +288,14 @@ export class AudioTags implements OnInit {
         } finally {
             this.resetting.set(false);
             this.pendingReset.set(false);
+        }
+    }
+
+    protected onAudioAction(action: string): void {
+        if ('clear' === action) {
+            this.pendingClear.set(true);
+        } else if ('delete' === action) {
+            this.pendingReset.set(true);
         }
     }
 
@@ -394,19 +431,48 @@ export class AudioTags implements OnInit {
             return;
         }
 
+        const sequence = ++this.loadSequence;
+
         this.loading.set(true);
         this.error.set(null);
         this.notice.set(null);
 
         try {
-            this.setInfo(await this.api.show(id));
+            const info = await this.api.show(id);
+
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
+            this.setInfo(info);
         } catch (error) {
+            if (sequence !== this.loadSequence) {
+                return;
+            }
+
             this.info.set(null);
             this.clearFields();
             this.error.set(describeError(error));
         } finally {
-            this.loading.set(false);
+            if (sequence === this.loadSequence) {
+                this.loading.set(false);
+            }
         }
+    }
+
+    private resetToUpload(): void {
+        ++this.loadSequence;
+
+        if (null !== this.info()) {
+            this.info.set(null);
+            this.clearFields();
+        }
+
+        this.sourceFiles.set([]);
+        this.sourceUrl.set('');
+        this.loading.set(false);
+        this.error.set(null);
+        this.notice.set(null);
     }
 
     private setInfo(info: AudioTagsInfoResponse): void {

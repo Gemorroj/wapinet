@@ -102,6 +102,39 @@ final class AndroidAppTest extends TestCase
         self::assertSame('/upload/app.apk.png', $this->androidApp->find('/upload/app.apk'));
     }
 
+    public function testManifestIconTraversalNeverMovesFilesOutsideTheTemporaryDirectory(): void
+    {
+        $victim = $this->root.'/escape.png';
+        \file_put_contents($victim, 'existing-server-file');
+
+        $this->createApk(['../escape.png' => 'escaping-png']);
+
+        $apk = new class extends Apk {
+            public function init(string $apkPath): self
+            {
+                return $this;
+            }
+
+            public function getIconEntries(): array
+            {
+                return ['../escape.png'];
+            }
+        };
+        $androidApp = new AndroidApp(
+            new ArchiveZip(new ArchiveLimits(), 'comment'),
+            $apk,
+            new NullLogger(),
+            $this->filesystem,
+            $this->storage,
+            $this->root.'/tmp',
+        );
+
+        self::assertNull($androidApp->getScreenshot('/upload/app.apk'));
+        self::assertFileExists($victim);
+        self::assertSame('existing-server-file', \file_get_contents($victim));
+        self::assertFileDoesNotExist($this->root.'/public/upload/app.apk.png');
+    }
+
     /**
      * @param array<string, string> $entries
      */

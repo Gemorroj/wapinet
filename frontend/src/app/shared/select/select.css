@@ -1,0 +1,7 @@
+:host {
+    display: block;
+}
+
+:host tui-textfield {
+    inline-size: 100%;
+}

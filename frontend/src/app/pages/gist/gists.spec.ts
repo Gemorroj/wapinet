@@ -28,18 +28,15 @@ describe('Gists', () => {
     });
     let authenticated = false;
     const auth = { authenticated: () => authenticated, user: () => null };
-    const params = new BehaviorSubject(convertToParamMap({}));
     const queryParams = new BehaviorSubject(convertToParamMap({}));
     const route = {
         snapshot: { data: {} },
-        paramMap: params.asObservable(),
         queryParamMap: queryParams.asObservable(),
     };
 
     beforeEach(async () => {
         authenticated = false;
         list.mockClear();
-        params.next(convertToParamMap({}));
         queryParams.next(convertToParamMap({}));
 
         await TestBed.configureTestingModule({
@@ -67,11 +64,12 @@ describe('Gists', () => {
         });
         expect(fixture.nativeElement.textContent).toContain('Первая запись');
         expect(fixture.nativeElement.textContent).toContain('alice');
+        expect(fixture.nativeElement.querySelector('a[href="/user/profile/alice"]')).not.toBeNull();
 
         fixture.destroy();
     });
 
-    it('shows the current sort in the toolbar without filters', async () => {
+    it('shows the current sort and filter button in the toolbar', async () => {
         authenticated = true;
         queryParams.next(convertToParamMap({ sort: 'relevance' }));
 
@@ -81,8 +79,46 @@ describe('Gists', () => {
         fixture.detectChanges();
 
         expect(fixture.nativeElement.querySelector('button[aria-label="Сортировка: По релевантности"]')).not.toBeNull();
-        expect(fixture.nativeElement.querySelector('button[aria-label="Фильтры"]')).toBeNull();
+        expect(fixture.nativeElement.querySelector('button[aria-label="Фильтры"]')).not.toBeNull();
         expect(fixture.nativeElement.querySelector('button[aria-label="Мои записи"]')).toBeNull();
+
+        fixture.destroy();
+    });
+
+    it('filters blog posts by user from query params', async () => {
+        queryParams.next(convertToParamMap({ user: 'alice' }));
+
+        const fixture = TestBed.createComponent(Gists);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(list).toHaveBeenLastCalledWith({
+            filter: { q: null, user: 'alice' },
+            page: 1,
+            sort: 'newest',
+        });
+        expect(fixture.nativeElement.querySelector('button[aria-label="Убрать фильтр: Пользователь: alice"]')).not.toBeNull();
+
+        fixture.destroy();
+    });
+
+    it('opens the filter drawer with only the user filter', async () => {
+        const fixture = TestBed.createComponent(Gists);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const button = fixture.nativeElement.querySelector('button[aria-label="Фильтры"]') as HTMLButtonElement;
+
+        button.click();
+        fixture.detectChanges();
+
+        const drawer = fixture.nativeElement.querySelector('tui-drawer') as HTMLElement | null;
+
+        expect(drawer?.textContent).toContain('Пользователь');
+        expect(drawer?.textContent).not.toContain('Мои записи');
+        expect(drawer?.querySelector('input[placeholder="Точное имя"]')).not.toBeNull();
 
         fixture.destroy();
     });
@@ -99,7 +135,7 @@ describe('Gists', () => {
         const text = fixture.nativeElement.textContent as string;
 
         expect(text).toContain('Ничего не найдено.');
-        expect(text).toContain('Сбросить поиск');
+        expect(text).toContain('Сбросить фильтры');
 
         fixture.destroy();
     });

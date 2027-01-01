@@ -33,6 +33,10 @@ final class FileCategoryTest extends TestCase
         yield 'office rtf' => ['text/rtf', 'document.rtf', FileCategory::Office];
         yield 'archive' => ['application/zip', 'archive.zip', FileCategory::Archive];
         yield 'apk' => ['application/zip', 'app.apk', FileCategory::Android];
+        yield 'apk uppercase' => ['application/zip', 'APP.APK', FileCategory::Android];
+        yield 'archive apk name' => ['application/vnd.rar', 'archive.apk', FileCategory::Archive];
+        yield 'playlist xml' => ['application/pls+xml', 'radio.pls', FileCategory::Playlist];
+        yield 'pdf image mime' => ['image/pdf', 'document.pdf', FileCategory::Office];
         yield 'jar' => ['application/x-java-archive', 'app.jar', FileCategory::Java];
         yield 'windows' => ['application/x-dosexec', 'app.exe', FileCategory::Windows];
         yield 'playlist' => ['audio/x-mpegurl', 'playlist.m3u', FileCategory::Playlist];

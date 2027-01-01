@@ -26,6 +26,7 @@ export class UserEdit implements OnInit {
     protected readonly loading = signal(false);
     protected readonly saving = signal(false);
     protected readonly error = signal<string | null>(null);
+    protected readonly loaded = signal(false);
     protected readonly username = signal('');
     protected readonly profile = signal<UserProfileFieldsValue>(EMPTY_USER_PROFILE_FIELDS);
 
@@ -33,6 +34,8 @@ export class UserEdit implements OnInit {
         const user = this.auth.user();
 
         if (null === user) {
+            this.error.set('Пользователь не найден.');
+
             return;
         }
 
@@ -50,6 +53,7 @@ export class UserEdit implements OnInit {
                 vk: profile.vk ?? '',
                 info: profile.info ?? '',
             });
+            this.loaded.set(true);
         } catch (error) {
             this.error.set(describeError(error));
         } finally {
@@ -58,6 +62,10 @@ export class UserEdit implements OnInit {
     }
 
     protected async submit(): Promise<void> {
+        if (!this.loaded()) {
+            return;
+        }
+
         const profile = this.profile();
 
         this.error.set(null);

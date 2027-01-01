@@ -7,25 +7,25 @@
 
     @if (loading()) {
         <tui-loader [loading]="true" />
+    } @else if (loaded()) {
+        <form tuiCardLarge="compact" appearance="floating" ngNativeValidate (ngSubmit)="save()">
+            <h1 class="app-form-title">{{ editing() ? 'Редактирование записи' : 'Новая запись' }}</h1>
+
+            <tui-textfield>
+                <label tuiLabel>Тема</label>
+                <input tuiInput name="subject" maxlength="5000" required [ngModel]="subject()" (ngModelChange)="subject.set($event)" />
+            </tui-textfield>
+
+            <app-bbcode-editor label="Текст" name="body" [limit]="5000" [value]="body()" (valueChange)="body.set($event)" />
+
+            <input class="gist-form__honeypot" name="bCheck" tabindex="-1" autocomplete="off" [ngModel]="bCheck()" (ngModelChange)="bCheck.set($event)" />
+
+            <div class="app-form-actions">
+                <button tuiButton type="button" size="s" appearance="flat" (click)="cancel()">Отмена</button>
+                <button tuiButton type="submit" size="s" [disabled]="saving()">
+                    {{ editing() ? 'Сохранить' : 'Опубликовать' }}
+                </button>
+            </div>
+        </form>
     }
-
-    <form tuiCardLarge="compact" appearance="floating" (ngSubmit)="save()">
-        <h1 class="app-form-title">{{ editing() ? 'Редактирование записи' : 'Новая запись' }}</h1>
-
-        <tui-textfield>
-            <label tuiLabel>Тема</label>
-            <input tuiInput name="subject" maxlength="5000" [ngModel]="subject()" (ngModelChange)="subject.set($event)" />
-        </tui-textfield>
-
-        <app-bbcode-editor label="Текст" name="body" [limit]="5000" [value]="body()" (valueChange)="body.set($event)" />
-
-        <input class="gist-form__honeypot" name="bCheck" tabindex="-1" autocomplete="off" [ngModel]="bCheck()" (ngModelChange)="bCheck.set($event)" />
-
-        <div class="app-form-actions">
-            <button tuiButton type="button" size="s" appearance="flat" (click)="cancel()">Отмена</button>
-            <button tuiButton type="submit" size="s" [disabled]="saving()">
-                {{ editing() ? 'Сохранить' : 'Опубликовать' }}
-            </button>
-        </div>
-    </form>
 </section>
