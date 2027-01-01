@@ -4,6 +4,7 @@ import { TUI_DARK_MODE, TuiButton, TuiDataList, TuiDropdown, TuiIcon, TuiLink, T
 import { TuiBadge } from '@taiga-ui/kit/components/badge';
 
 import { Auth } from './core/auth/auth';
+import { YandexMetrika } from './core/analytics/yandex-metrika';
 import { NotificationsStore } from './core/api/notifications-store';
 import { OnlinePageTracker } from './core/api/online-page-tracker';
 import { OnlineStats } from './core/api/online-stats';
@@ -29,6 +30,7 @@ export class App implements OnInit, OnDestroy {
     private readonly router = inject(Router);
     private readonly onlinePageTracker = inject(OnlinePageTracker);
     private readonly onlineStats = inject(OnlineStats);
+    private readonly yandexMetrika = inject(YandexMetrika);
     private readonly onWindowFocus = (): void => {
         void this.notifications.refresh();
     };
@@ -67,6 +69,7 @@ export class App implements OnInit, OnDestroy {
 
     async ngOnInit(): Promise<void> {
         this.onlinePageTracker.start();
+        this.yandexMetrika.start();
         window.addEventListener('focus', this.onWindowFocus);
         document.addEventListener('visibilitychange', this.onVisibilityChange);
         await this.onlineStats.load();

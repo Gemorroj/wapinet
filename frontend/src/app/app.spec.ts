@@ -6,6 +6,7 @@ import { provideTaiga } from '@taiga-ui/core';
 import { App } from './app';
 import { Auth } from './core/auth/auth';
 import { NotificationsStore } from './core/api/notifications-store';
+import { YandexMetrika } from './core/analytics/yandex-metrika';
 import { OnlineApi } from './core/api/online-api';
 import { OnlinePageTracker } from './core/api/online-page-tracker';
 
@@ -16,6 +17,7 @@ describe('App', () => {
     let refreshNotifications: ReturnType<typeof vi.fn>;
     let count: ReturnType<typeof vi.fn>;
     let startPageTracker: ReturnType<typeof vi.fn>;
+    let startMetrika: ReturnType<typeof vi.fn>;
 
     beforeEach(async () => {
         authenticated = signal(false);
@@ -24,6 +26,7 @@ describe('App', () => {
         refreshNotifications = vi.fn();
         count = vi.fn().mockResolvedValue({ count: 5 });
         startPageTracker = vi.fn();
+        startMetrika = vi.fn();
 
         await TestBed.configureTestingModule({
             imports: [App],
@@ -35,6 +38,7 @@ describe('App', () => {
                 },
                 { provide: OnlineApi, useValue: { count } },
                 { provide: OnlinePageTracker, useValue: { start: startPageTracker } },
+                { provide: YandexMetrika, useValue: { start: startMetrika } },
                 provideRouter([]),
                 provideTaiga(),
             ],
@@ -64,6 +68,7 @@ describe('App', () => {
         await fixture.whenStable();
 
         expect(startPageTracker).toHaveBeenCalledTimes(1);
+        expect(startMetrika).toHaveBeenCalledTimes(1);
     });
 
     it('refreshes the online counter periodically', async () => {
