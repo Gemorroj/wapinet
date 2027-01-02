@@ -12,6 +12,34 @@ use Symfony\Component\HttpFoundation\File\File as BaseFile;
 
 class AndroidApp
 {
+    /**
+     * @var list<string>
+     */
+    private const array FALLBACK_ICON_NAMES = [
+        'ic_launcher',
+        'ic_launcher_round',
+        'ic_app_launcher',
+        'ic_app_icon',
+        'app_icon',
+        'icon',
+        'icon32',
+        'icon24',
+        'icon16',
+        'main',
+        'logo',
+        'icn',
+        'ic',
+        'i',
+        'ic_logo',
+        'root',
+        'apk',
+    ];
+
+    /**
+     * @var list<string>
+     */
+    private const array FALLBACK_ICON_EXTENSIONS = ['png', 'webp', 'jpg', 'jpeg'];
+
     public function __construct(
         private readonly ArchiveZip $archiveZip,
         private readonly Apk $apk,
@@ -51,54 +79,60 @@ class AndroidApp
     private function findIcon(string $url, string $screenshot): bool
     {
         try {
-            $this->apk->init($this->storage->absolute($url));
+            $iconEntries = $this->apk->readIconEntries($this->storage->absolute($url));
 
-            if ($this->extractResolvedIcon($url, $screenshot)) {
+            if ($this->extractResolvedIcon($iconEntries, $url, $screenshot)) {
                 return true;
             }
         } catch (\Exception $e) {
             $this->logger->warning('Не удалось прочитать APK файл.', [$e]);
         }
 
-        $icons = [
-            'icon.png',
-            'icon32.png',
-            'icon24.png',
-            'icon16.png',
-            'app_icon.png',
-            'main.png',
-            'ic_launcher.png',
-            'ic_app_launcher.png',
-            'logo.png',
-            'icn.png',
-            'ic.png',
-            'i.png',
-            'ic_logo.png',
-            'icon.PNG',
-            'app_icon.PNG',
-            'logo.PNG',
-            'root.png',
-            'apk.png',
-        ];
-        $dirs = [
-            '',
-            '/drawable-hdpi',
-            '/drawable-xhdpi',
-            '/drawable-xxhdpi',
-            '/drawable-ldpi',
-            '/drawable-mdpi',
-            '/drawable',
-            '/drawable-hdpi-v4',
-            '/drawable-hdpi-v7',
-            '/drawable-hdpi-v11',
-            '/drawable-nodpi',
-        ];
+        return $this->extractFallbackIcon($url, $screenshot);
+    }
 
-        foreach ($dirs as $dir) {
-            foreach ($icons as $icon) {
-                if ($this->extractIcon('res'.$dir.'/'.$icon, $url, $screenshot)) {
-                    return true;
+    private function extractFallbackIcon(string $url, string $screenshot): bool
+    {
+        try {
+            $entries = $this->archiveZip->listEntries(new BaseFile($this->storage->absolute($url), false));
+        } catch (\Exception) {
+            return false;
+        }
+
+        $icons = [];
+
+        foreach ($entries as $entry) {
+            $name = \strtolower(\pathinfo($entry, \PATHINFO_FILENAME));
+            $extension = \strtolower(\pathinfo($entry, \PATHINFO_EXTENSION));
+            $isDrawable = \str_starts_with($entry, 'res/mipmap')
+                || \str_starts_with($entry, 'res/drawable')
+                || 'res' === \dirname($entry);
+
+            if ($isDrawable
+                && \in_array($name, self::FALLBACK_ICON_NAMES, true)
+                && \in_array($extension, self::FALLBACK_ICON_EXTENSIONS, true)
+            ) {
+                $icons[] = $entry;
+            }
+        }
+
+        \usort(
+            $icons,
+            static function (string $a, string $b): int {
+                $densities = ['xxxhdpi', 'xxhdpi', 'xhdpi', 'hdpi', 'mdpi', 'ldpi'];
+                foreach ($densities as $density) {
+                    if (\str_contains($a, $density) !== \str_contains($b, $density)) {
+                        return \str_contains($a, $density) ? -1 : 1;
+                    }
                 }
+
+                return 0;
+            },
+        );
+
+        foreach ($icons as $entry) {
+            if ($this->extractIcon($entry, $url, $screenshot)) {
+                return true;
             }
         }
 
@@ -109,15 +143,17 @@ class AndroidApp
      * Extracts the icon referenced by the manifest. Modern APKs store it as a
      * resource id that resolves to several bitmaps for different densities, so
      * the largest bitmap is kept as the preview.
+     *
+     * @param list<string> $iconEntries
      */
-    private function extractResolvedIcon(string $url, string $screenshot): bool
+    private function extractResolvedIcon(array $iconEntries, string $url, string $screenshot): bool
     {
         $best = null;
         $bestSize = 0;
         $directory = $this->temporaryDirectory();
 
         try {
-            foreach ($this->apk->getIconEntries() as $entry) {
+            foreach ($iconEntries as $entry) {
                 $entry = ArchivePath::normalize($entry);
                 if (null === $entry) {
                     continue;

@@ -35,6 +35,13 @@ final class ArchiveZipTest extends TestCase
         self::assertTrue($this->archive()->isValid($archive));
     }
 
+    public function testListsEntries(): void
+    {
+        $archive = $this->createZip(['hello.txt' => 'hello', 'nested/inner.txt' => 'inner']);
+
+        self::assertSame(['hello.txt', 'nested/inner.txt'], $this->archive()->listEntries($archive));
+    }
+
     public function testRejectsParentDirectoryReference(): void
     {
         $archive = $this->createZip(['../escape.txt' => 'escape']);

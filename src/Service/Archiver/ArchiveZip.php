@@ -151,6 +151,40 @@ final class ArchiveZip extends Archive
         $this->validateExtractedFile($directory.\DIRECTORY_SEPARATOR.$entry, $entry);
     }
 
+    /**
+     * @return list<string>
+     */
+    public function listEntries(File $file): array
+    {
+        $zip = new \ZipArchive();
+        $result = $zip->open($file->getPathname());
+        if (true !== $result) {
+            throw new ArchiverException('Не удалось открыть ZIP архив', $result);
+        }
+
+        try {
+            $this->validateFileCount($zip->numFiles);
+            $entries = [];
+
+            for ($i = 0; $i < $zip->numFiles; ++$i) {
+                $name = $zip->getNameIndex($i);
+                if (\is_string($name)) {
+                    $entries[] = $name;
+                }
+            }
+        } catch (\Throwable $exception) {
+            @$zip->close();
+
+            throw $exception;
+        }
+
+        if (false === $zip->close()) {
+            throw new ArchiverException('Не удалось прочитать ZIP архив');
+        }
+
+        return $entries;
+    }
+
     private function validateZip(\ZipArchive $zip): void
     {
         $fileCount = $zip->numFiles;

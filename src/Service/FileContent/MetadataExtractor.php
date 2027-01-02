@@ -52,23 +52,16 @@ final readonly class MetadataExtractor
     private function makeAndroidMeta(EntityFile $file): FileMeta
     {
         $fileMeta = new FileMeta();
-        $this->apkHelper->init($file->getFile()->getPathname());
+        $apk = $this->apkHelper->read($file->getFile()->getPathname());
 
-        $manifest = $this->apkHelper->getManifest();
-
-        $fileMeta->set('versionName', $manifest->getVersionName());
-        $fileMeta->set('packageName', $manifest->getPackageName());
-        if ($manifest->getMinSdkLevel()) {
-            $versions = $manifest->getMinSdk()->__get('versions');
-
-            if (\is_array($versions)) {
-                $fileMeta->set('minSdkVersions', $versions);
-            }
+        $fileMeta->set('versionName', $apk['versionName']);
+        $fileMeta->set('packageName', $apk['packageName']);
+        if ([] !== $apk['minSdkVersions']) {
+            $fileMeta->set('minSdkVersions', $apk['minSdkVersions']);
         }
 
-        $permissions = $manifest->getPermissions();
-        if ($permissions) {
-            $fileMeta->set('permissions', $permissions);
+        if ([] !== $apk['permissions']) {
+            $fileMeta->set('permissions', $apk['permissions']);
         }
 
         return $fileMeta;

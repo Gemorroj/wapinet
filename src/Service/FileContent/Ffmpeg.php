@@ -46,6 +46,7 @@ final class Ffmpeg
      * php-ffmpeg writes the frame with `-f image2` and no `-update 1`, which is
      * rejected by ffmpeg 9 ("does not contain an image sequence pattern"), so
      * the frame is extracted with a direct call instead.
+     * @see https://github.com/PHP-FFMpeg/PHP-FFMpeg/pull/952
      */
     public function screenshot(string $input, string $output, int $second): void
     {

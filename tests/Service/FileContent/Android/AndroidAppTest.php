@@ -62,6 +62,34 @@ final class AndroidAppTest extends TestCase
         self::assertSame('root-icon', \file_get_contents($this->root.'/public/upload/app.apk.png'));
     }
 
+    public function testFallbackPrefersHigherDensityAndSkipsAdaptiveXml(): void
+    {
+        $this->createApk([
+            'res/mipmap-anydpi-v26/ic_launcher.xml' => '<adaptive-icon/>',
+            'res/drawable-hdpi/ic_launcher.png' => 'hdpi-icon-data',
+            'res/mipmap-xxxhdpi/ic_launcher.webp' => 'xxxhdpi-icon-data',
+        ]);
+
+        self::assertSame('/upload/app.apk.png', $this->androidApp->getScreenshot('/upload/app.apk'));
+        self::assertSame('xxxhdpi-icon-data', \file_get_contents($this->root.'/public/upload/app.apk.png'));
+    }
+
+    public function testFallbackFindsRoundMipmapIcon(): void
+    {
+        $this->createApk(['res/mipmap-xxhdpi/ic_launcher_round.png' => 'round-icon-data']);
+
+        self::assertSame('/upload/app.apk.png', $this->androidApp->getScreenshot('/upload/app.apk'));
+        self::assertSame('round-icon-data', \file_get_contents($this->root.'/public/upload/app.apk.png'));
+    }
+
+    public function testFallbackIgnoresAdaptiveXmlOnlyIcon(): void
+    {
+        $this->createApk(['res/mipmap-anydpi-v26/ic_launcher.xml' => '<adaptive-icon/>']);
+
+        self::assertNull($this->androidApp->getScreenshot('/upload/app.apk'));
+        self::assertFileDoesNotExist($this->root.'/public/upload/app.apk.png');
+    }
+
     public function testExtractsLargestIconReferencedByTheManifest(): void
     {
         \copy(__DIR__.'/../../../fixtures/apk/ebhs.apk', $this->root.'/public/upload/app.apk');
@@ -110,12 +138,7 @@ final class AndroidAppTest extends TestCase
         $this->createApk(['../escape.png' => 'escaping-png']);
 
         $apk = new class extends Apk {
-            public function init(string $apkPath): self
-            {
-                return $this;
-            }
-
-            public function getIconEntries(): array
+            public function readIconEntries(string $apkPath): array
             {
                 return ['../escape.png'];
             }
