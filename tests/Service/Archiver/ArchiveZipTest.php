@@ -251,7 +251,7 @@ final class ArchiveZipTest extends TestCase
         self::assertTrue($zip->addFromString($entry, $target));
         $index = $zip->locateName($entry);
         self::assertNotFalse($index);
-        self::assertTrue($zip->setExternalAttributesIndex($index, \ZipArchive::OPSYS_UNIX, 0120777 << 16));
+        self::assertTrue($zip->setExternalAttributesIndex($index, \ZipArchive::OPSYS_UNIX, 0o120777 << 16));
         self::assertTrue($zip->close());
 
         return new \Symfony\Component\HttpFoundation\File\File($path);

@@ -37,7 +37,7 @@ final class ArchiveZip extends Archive
                 /** @var ArchiveFileInfo $info */
                 $info = $entry->getPathInfo();
                 $dir = $info->getArchiveName($archiveDirectory);
-                $dir = ('' !== $dir ? $dir.'/' : '');
+                $dir = '' !== $dir ? $dir.'/' : '';
 
                 if (true === $entry->isDir()) {
                     if (false === $zip->addEmptyDir($dir.$entry->getFilename())) {

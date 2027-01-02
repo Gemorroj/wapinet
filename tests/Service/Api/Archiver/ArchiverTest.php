@@ -146,7 +146,7 @@ final class ArchiverTest extends TestCase
         static::assertTrue($zip->addFromString('link.txt', '../../etc/passwd'));
         $index = $zip->locateName('link.txt');
         static::assertNotFalse($index);
-        static::assertTrue($zip->setExternalAttributesIndex($index, \ZipArchive::OPSYS_UNIX, 0120777 << 16));
+        static::assertTrue($zip->setExternalAttributesIndex($index, \ZipArchive::OPSYS_UNIX, 0o120777 << 16));
         static::assertTrue($zip->close());
 
         $this->expectException(PublicHttpException::class);

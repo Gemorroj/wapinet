@@ -21,7 +21,7 @@ final class FileAccessTest extends TestCase
     public function testRejectsQueryPassword(): void
     {
         $fileAccess = $this->createFileAccessWithHasher(false);
-        $file = (new File())->setId(1)->setHidden(false)->setPassword('hash');
+        $file = new File()->setId(1)->setHidden(false)->setPassword('hash');
         $request = Request::create('/api/files/1?password=secret', 'GET');
 
         $this->expectException(PublicHttpException::class);
@@ -33,7 +33,7 @@ final class FileAccessTest extends TestCase
     public function testRateLimitsWrongPasswordAttempts(): void
     {
         $fileAccess = $this->createFileAccessWithHasher(false);
-        $file = (new File())->setId(2)->setHidden(false)->setPassword('hash');
+        $file = new File()->setId(2)->setHidden(false)->setPassword('hash');
         $request = Request::create('/api/files/2', 'GET', server: ['HTTP_X_FILE_PASSWORD' => 'wrong']);
 
         for ($attempt = 0; $attempt < 10; ++$attempt) {
@@ -66,7 +66,7 @@ final class FileAccessTest extends TestCase
             new InMemoryStorage(),
         );
 
-        $file = (new File())->setId(3)->setHidden(false)->setPassword('hash');
+        $file = new File()->setId(3)->setHidden(false)->setPassword('hash');
         $request = Request::create('/api/files/3', 'GET', server: ['HTTP_X_FILE_PASSWORD' => \rawurlencode('пароль')]);
 
         new FileAccess($security, $passwordHasherFactory, $limiter)->assertCanAccess($file, $request);

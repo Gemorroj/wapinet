@@ -5,7 +5,6 @@ namespace App\Tests\Controller\Api;
 use App\Dto\Api\File\FileUpdateRequest;
 use App\Entity\File;
 use App\Service\Api\File\FileService;
-use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use App\Tests\WebTestCaseWapinet;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
@@ -14,6 +13,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
 class FilesControllerTest extends WebTestCaseWapinet
 {

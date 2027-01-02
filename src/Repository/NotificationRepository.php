@@ -165,7 +165,6 @@ final class NotificationRepository extends ServiceEntityRepository
             ->execute();
     }
 
-
     public function deleteForumTopicNotificationsByForum(int $forumId): int
     {
         // DQL DELETE cannot join a related table, so remove notifications for all topics of the forum in one statement.
