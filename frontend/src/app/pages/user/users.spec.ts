@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { provideTaiga } from '@taiga-ui/core';
 import { BehaviorSubject } from 'rxjs';
 
@@ -54,6 +54,26 @@ describe('Users', () => {
         fixture.detectChanges();
 
         expect(list).toHaveBeenCalledWith({ filter: { search: 'ali' }, page: 2 });
+
+        fixture.destroy();
+    });
+
+    it('clears the search from the toolbar', async () => {
+        queryParams.next(convertToParamMap({ search: 'ali' }));
+        const router = TestBed.inject(Router);
+        const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+        const fixture = TestBed.createComponent(Users);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        (fixture.nativeElement.querySelector('button[aria-label="Очистить поиск"]') as HTMLButtonElement).click();
+        await fixture.whenStable();
+
+        expect(navigate).toHaveBeenCalledWith([], {
+            queryParams: { search: null, page: null },
+            queryParamsHandling: 'merge',
+        });
 
         fixture.destroy();
     });

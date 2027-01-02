@@ -14,11 +14,12 @@ import { readPage } from '../../core/router/page-query';
 import { describeError } from '../../core/api/problem-details';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
 import { FilterDrawer } from '../../shared/filter-drawer/filter-drawer';
+import { createFilterField, createFilterGroup } from '../../shared/filter-drawer/filter-state';
 import { SortMenu, SortOption } from '../../shared/sort-menu/sort-menu';
 import { Pagination } from '../../shared/pagination/pagination';
 import { UserAvatar } from '../../shared/user-avatar/user-avatar';
 
-type FilterKey = 'user';
+type FilterKey = 'user' | 'q';
 
 interface ActiveFilter {
     key: FilterKey;
@@ -64,6 +65,10 @@ export class Gists implements OnInit {
     private readonly router = inject(Router);
     private readonly destroyRef = inject(DestroyRef);
 
+    private readonly searchField = createFilterField('');
+    private readonly authorField = createFilterField('');
+    private readonly filterDraft = createFilterGroup([this.authorField]);
+
     protected readonly sorts = SORTS;
     protected readonly breadcrumbs: Breadcrumb[] = [
         { label: 'Главная', link: '/' },
@@ -75,9 +80,11 @@ export class Gists implements OnInit {
     protected readonly perPage = signal(20);
     protected readonly loading = signal(false);
     protected readonly error = signal<string | null>(null);
-    protected readonly searchText = signal('');
+    protected readonly searchText = this.searchField.value;
+    protected readonly searchInput = this.searchField.draft;
     protected readonly sort = signal<GistSort>('newest');
-    protected readonly author = signal('');
+    protected readonly author = this.authorField.value;
+    protected readonly authorInput = this.authorField.draft;
     protected readonly filtersOpen = signal(false);
     private loadSequence = 0;
 
@@ -86,13 +93,23 @@ export class Gists implements OnInit {
 
         return '' !== author ? [{ key: 'user', label: `Пользователь: ${author}` }] : [];
     });
+    protected readonly activeConditions = computed<ActiveFilter[]>(() => {
+        const conditions: ActiveFilter[] = [];
+        const q = this.searchText().trim();
+
+        if ('' !== q) {
+            conditions.push({ key: 'q', label: `Поиск: ${q}` });
+        }
+
+        return [...conditions, ...this.activeFilters()];
+    });
     protected readonly activeFilterCount = computed(() => this.activeFilters().length);
-    protected readonly hasActiveFilters = computed(() => this.activeFilters().length > 0 || '' !== this.searchText().trim());
+    protected readonly hasActiveFilters = computed(() => this.activeConditions().length > 0);
 
     ngOnInit(): void {
         this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((query) => {
-            this.searchText.set(query.get('q') ?? '');
-            this.author.set(query.get('user') ?? '');
+            this.searchField.set(query.get('q') ?? '');
+            this.authorField.set(query.get('user') ?? '');
 
             const sort = query.get('sort');
 
@@ -103,11 +120,25 @@ export class Gists implements OnInit {
     }
 
     protected async search(): Promise<void> {
-        await this.router.navigate([], {
-            relativeTo: this.route,
-            queryParams: this.queryParams(),
-            queryParamsHandling: 'merge',
-        });
+        this.searchInput.set(this.searchInput().trim());
+        this.searchField.commit();
+        await this.navigateWithParams();
+    }
+
+    protected async clearSearch(): Promise<void> {
+        const hadQuery = '' !== this.searchText().trim();
+        this.searchField.reset();
+
+        if (!hadQuery) {
+            return;
+        }
+
+        await this.navigateWithParams();
+    }
+
+    protected openFilters(): void {
+        this.filterDraft.sync();
+        this.filtersOpen.set(true);
     }
 
     protected selectSort(value: string): void {
@@ -118,28 +149,48 @@ export class Gists implements OnInit {
         }
 
         this.sort.set(option.value);
-        void this.search();
+        void this.navigateWithParams();
     }
 
     protected async applyFilters(): Promise<void> {
+        this.authorInput.set(this.authorInput().trim());
+        this.filterDraft.commit();
         this.filtersOpen.set(false);
-        await this.search();
+        await this.navigateWithParams();
+    }
+
+    protected async clearFilters(): Promise<void> {
+        this.filterDraft.reset();
+        this.filtersOpen.set(false);
+        await this.navigateWithParams();
+    }
+
+    protected async resetAll(): Promise<void> {
+        this.searchField.reset();
+        this.filterDraft.reset();
+        this.filtersOpen.set(false);
+        await this.navigateWithParams();
     }
 
     protected async removeFilter(key: FilterKey): Promise<void> {
-        if ('user' === key) {
-            this.author.set('');
+        if ('q' === key) {
+            await this.clearSearch();
+            return;
         }
 
-        await this.search();
+        if ('user' === key) {
+            this.authorField.reset();
+        }
+
+        await this.navigateWithParams();
     }
 
-    protected async resetFilters(): Promise<void> {
-        this.searchText.set('');
-        this.author.set('');
-        this.sort.set('newest');
-        this.filtersOpen.set(false);
-        await this.search();
+    private async navigateWithParams(): Promise<void> {
+        await this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: this.queryParams(),
+            queryParamsHandling: 'merge',
+        });
     }
 
     protected async goToPage(page: number): Promise<void> {

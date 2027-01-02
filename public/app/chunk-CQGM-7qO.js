@@ -1,0 +1,1 @@
+import{Gn as nt,Ni as V,ei as O,ho as p,qt as Fe}from"./main-IKWWUKBY.js";var c=class e{api=p(Fe);state=V(null);config=this.state.asReadonly();async load(){let o=this.state();if(o!==null)return o;let t=await this.api.invoke(nt);return this.state.set(t),t}static ɵfac=function(t){return new(t||e)};static ɵprov=O({token:e,factory:e.ɵfac,providedIn:`root`})};export{c as t};

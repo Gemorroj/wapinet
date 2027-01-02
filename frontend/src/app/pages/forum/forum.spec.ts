@@ -234,6 +234,194 @@ describe('Forum', () => {
         fixture.destroy();
     });
 
+    it('keeps drawer filter changes as a draft until applied', async () => {
+        queryParams.next(convertToParamMap({ q: 'hello', period: 'week', sort: 'newest' }));
+        const router = TestBed.inject(Router);
+        const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+        const fixture = TestBed.createComponent(Forum);
+
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        (fixture.nativeElement.querySelector('button[aria-label="Фильтры"]') as HTMLButtonElement).click();
+        fixture.detectChanges();
+
+        const drawer = fixture.nativeElement.querySelector('tui-drawer') as HTMLElement;
+        const user = drawer.querySelector('input[placeholder="Точное имя"]') as HTMLInputElement;
+
+        user.value = 'alice';
+        user.dispatchEvent(new Event('input'));
+        fixture.detectChanges();
+
+        const chips = fixture.nativeElement.querySelector('.app-filter-chips') as HTMLElement;
+
+        expect(chips.textContent).toContain('Поиск: hello');
+        expect(chips.textContent).not.toContain('Пользователь: alice');
+        expect(navigate).not.toHaveBeenCalled();
+
+        Array.from(drawer.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+            .find((button) => button.textContent?.trim() === 'Применить')
+            ?.click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(navigate).toHaveBeenCalledWith([], {
+            relativeTo: route,
+            queryParams: { user: 'alice', forum: null, period: 'week', page: null },
+            queryParamsHandling: 'merge',
+        });
+        expect(fixture.nativeElement.querySelector('.app-filter-chips')?.textContent).toContain('Пользователь: alice');
+
+        fixture.destroy();
+    });
+
+    it('discards drawer filter changes when closed', async () => {
+        queryParams.next(convertToParamMap({ user: 'alice' }));
+        const router = TestBed.inject(Router);
+        const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+        const fixture = TestBed.createComponent(Forum);
+
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        const open = fixture.nativeElement.querySelector('button[aria-label="Фильтры"]') as HTMLButtonElement;
+
+        open.click();
+        fixture.detectChanges();
+
+        let drawer = fixture.nativeElement.querySelector('tui-drawer') as HTMLElement;
+        const user = drawer.querySelector('input[placeholder="Точное имя"]') as HTMLInputElement;
+
+        expect(user.value).toBe('alice');
+        user.value = 'bob';
+        user.dispatchEvent(new Event('input'));
+        fixture.detectChanges();
+
+        Array.from(drawer.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+            .find((button) => button.textContent?.trim() === 'Закрыть')
+            ?.click();
+        fixture.detectChanges();
+
+        expect(navigate).not.toHaveBeenCalled();
+        expect(fixture.nativeElement.querySelector('.app-filter-chips')?.textContent).toContain('Пользователь: alice');
+
+        open.click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        drawer = fixture.nativeElement.querySelector('tui-drawer') as HTMLElement;
+
+        expect((drawer.querySelector('input[placeholder="Точное имя"]') as HTMLInputElement).value).toBe('alice');
+
+        fixture.destroy();
+    });
+
+    it('clears only filters while keeping search and sort', async () => {
+        queryParams.next(convertToParamMap({ q: 'hello', user: 'alice', period: 'week', sort: 'newest' }));
+        const router = TestBed.inject(Router);
+        const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+        const fixture = TestBed.createComponent(Forum);
+
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        (fixture.nativeElement.querySelector('button[aria-label="Фильтры"]') as HTMLButtonElement).click();
+        fixture.detectChanges();
+
+        const drawer = fixture.nativeElement.querySelector('tui-drawer') as HTMLElement;
+
+        Array.from(drawer.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+            .find((button) => button.textContent?.trim() === 'Сбросить')
+            ?.click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(navigate).toHaveBeenCalledWith([], {
+            relativeTo: route,
+            queryParams: { user: null, forum: null, period: null, page: null },
+            queryParamsHandling: 'merge',
+        });
+        expect(fixture.nativeElement.querySelector('.app-filter-chips')?.textContent).toContain('Поиск: hello');
+        expect(fixture.nativeElement.querySelector('.app-filter-chips')?.textContent).not.toContain('Пользователь: alice');
+
+        fixture.destroy();
+    });
+
+    it('applies forum and period filters from the drawer', async () => {
+        const router = TestBed.inject(Router);
+        const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+        const fixture = TestBed.createComponent(Forum);
+
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        const component = fixture.componentInstance as unknown as {
+            forumInput: { set(value: number | null): void };
+            periodInput: { set(value: string): void };
+            applyFilters(): Promise<void>;
+        };
+
+        component.forumInput.set(1);
+        component.periodInput.set('month');
+        await component.applyFilters();
+
+        expect(navigate).toHaveBeenCalledWith([], {
+            relativeTo: route,
+            queryParams: { user: null, forum: '1', period: 'month', page: null },
+            queryParamsHandling: 'merge',
+        });
+
+        fixture.destroy();
+    });
+
+    it('keeps sort when resetting search and filters', async () => {
+        queryParams.next(convertToParamMap({ q: 'hello', user: 'alice', sort: 'newest' }));
+        const router = TestBed.inject(Router);
+        const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+        const fixture = TestBed.createComponent(Forum);
+
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        (fixture.nativeElement.querySelector('button[aria-label="Сбросить всё"]') as HTMLButtonElement).click();
+        await fixture.whenStable();
+
+        expect(navigate).toHaveBeenCalledWith([], {
+            relativeTo: route,
+            queryParams: { q: null, user: null, forum: null, period: null, page: null },
+            queryParamsHandling: 'merge',
+        });
+
+        fixture.destroy();
+    });
+
+    it('shows the search chip and clears search without clearing filters', async () => {
+        queryParams.next(convertToParamMap({ q: 'hello', user: 'alice' }));
+        const router = TestBed.inject(Router);
+        const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+        const fixture = TestBed.createComponent(Forum);
+
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelector('.app-filter-chips')?.textContent).toContain('Поиск: hello');
+
+        (fixture.nativeElement.querySelector('button[aria-label="Очистить поиск"]') as HTMLButtonElement).click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(navigate).toHaveBeenCalledWith([], {
+            relativeTo: route,
+            queryParams: { q: null, sort: null, page: null },
+            queryParamsHandling: 'merge',
+        });
+        expect(fixture.nativeElement.querySelector('.app-filter-chips')?.textContent).not.toContain('Поиск: hello');
+        expect(fixture.nativeElement.querySelector('.app-filter-chips')?.textContent).toContain('Пользователь: alice');
+
+        fixture.destroy();
+    });
+
     it('navigates to search with a query', async () => {
         const router = TestBed.inject(Router);
 

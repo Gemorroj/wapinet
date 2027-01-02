@@ -9,7 +9,7 @@
     }
 
     <div class="admin-toolbar">
-        <tui-textfield class="admin-toolbar__search" tuiTextfieldSize="s">
+        <tui-textfield class="admin-toolbar__search" tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
             <input
                 tuiInput
                 name="q"
@@ -20,6 +20,11 @@
                 (ngModelChange)="q.set($event)"
                 (keyup.enter)="search()"
             />
+            @if ('' !== q()) {
+                <button tuiButton type="button" size="s" appearance="flat" (click)="resetSearch()" aria-label="Очистить поиск">
+                    <tui-icon icon="@tui.x" />
+                </button>
+            }
             <button tuiButton type="button" size="s" appearance="flat" (click)="search()" aria-label="Найти">
                 <tui-icon icon="@tui.search" />
             </button>

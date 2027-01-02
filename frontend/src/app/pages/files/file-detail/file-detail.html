@@ -79,7 +79,7 @@
                                 <span tuiBadge>{{ categoryLabel(item.category) }}</span>
                             }
                         </div>
-                    } @else if ((item.category === 'android' || item.category === 'java') && item.links.thumbnailUrl) {
+                    } @else if (item.links.thumbnailUrl) {
                         <img [src]="item.links.thumbnailUrl" [alt]="item.name" />
                     } @else {
                         <span tuiBadge>{{ categoryLabel(item.category) }}</span>

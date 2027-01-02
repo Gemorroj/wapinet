@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { adminGuard, authGuard } from './core/auth/auth.guard';
+import { numericParamsGuard } from './core/router/numeric-params.guard';
 import { Home } from './pages/home/home';
 
 export const routes: Routes = [
@@ -127,6 +128,7 @@ export const routes: Routes = [
     },
     {
         path: 'audio_tags/:id',
+        canMatch: [numericParamsGuard('id')],
         loadComponent: () => import('./pages/audio-tags/audio-tags').then((module) => module.AudioTags),
         data: { tab: 'tool', reuse: 'audio-tags' },
         title: 'Аудио-теги - Wapinet',
@@ -188,16 +190,6 @@ export const routes: Routes = [
         title: 'Файлы - Wapinet',
     },
     {
-        path: 'files/tags',
-        loadComponent: () => import('./pages/files/tags/tags').then((module) => module.Tags),
-        title: 'Теги - Wapinet',
-    },
-    {
-        path: 'files/categories',
-        loadComponent: () => import('./pages/files/categories/categories').then((module) => module.FileCategories),
-        title: 'Категории - Wapinet',
-    },
-    {
         path: 'files/information',
         loadComponent: () => import('./pages/files/information/information').then((module) => module.FileInformation),
         title: 'Информация - Wapinet',
@@ -216,6 +208,7 @@ export const routes: Routes = [
     },
     {
         path: 'files/swiper/:id',
+        canMatch: [numericParamsGuard('id')],
         loadComponent: () => import('./pages/files/swiper/swiper').then((module) => module.FileSwiper),
         title: 'Просмотр изображения - Wapinet',
     },
@@ -226,12 +219,14 @@ export const routes: Routes = [
     },
     {
         path: 'files/:id/edit',
+        canMatch: [numericParamsGuard('id')],
         loadComponent: () => import('./pages/files/file-form/file-form').then((module) => module.FileForm),
         canActivate: [authGuard],
         title: 'Редактирование файла - Wapinet',
     },
     {
         path: 'files/:id',
+        canMatch: [numericParamsGuard('id')],
         loadComponent: () => import('./pages/files/file-detail/file-detail').then((module) => module.FileDetail),
         title: 'Файл - Wapinet',
     },
@@ -319,17 +314,20 @@ export const routes: Routes = [
     },
     {
         path: 'forum/forum/:id',
+        canMatch: [numericParamsGuard('id')],
         loadComponent: () => import('./pages/forum/topics/topics').then((module) => module.ForumTopics),
         title: 'Раздел форума - Wapinet',
     },
     {
         path: 'forum/new/:forumId',
+        canMatch: [numericParamsGuard('forumId')],
         loadComponent: () => import('./pages/forum/topic-form/topic-form').then((module) => module.ForumTopicForm),
         canActivate: [authGuard],
         title: 'Новая тема - Форум - Wapinet',
     },
     {
         path: 'forum/topic/:id',
+        canMatch: [numericParamsGuard('id')],
         loadComponent: () => import('./pages/forum/topic/topic').then((module) => module.ForumTopicPage),
         title: 'Тема - Форум - Wapinet',
     },
@@ -351,6 +349,7 @@ export const routes: Routes = [
     },
     {
         path: 'news/:id',
+        canMatch: [numericParamsGuard('id')],
         loadComponent: () => import('./pages/news/news-detail/news-detail').then((module) => module.NewsDetail),
         title: 'Новость - Wapinet',
     },
@@ -367,11 +366,13 @@ export const routes: Routes = [
     },
     {
         path: 'gist/view/:id',
+        canMatch: [numericParamsGuard('id')],
         loadComponent: () => import('./pages/gist/gist-detail/gist-detail').then((module) => module.GistDetail),
         title: 'Запись - Wapinet',
     },
     {
         path: 'gist/edit/:id',
+        canMatch: [numericParamsGuard('id')],
         loadComponent: () => import('./pages/gist/gist-form/gist-form').then((module) => module.GistForm),
         canActivate: [authGuard],
         title: 'Редактирование записи - Wapinet',
@@ -410,6 +411,7 @@ export const routes: Routes = [
             },
             {
                 path: 'news/:id/edit',
+                canMatch: [numericParamsGuard('id')],
                 loadComponent: () => import('./pages/admin/news/news-form').then((module) => module.AdminNewsForm),
                 title: 'Редактирование новости - Админка - Wapinet',
             },
@@ -425,6 +427,7 @@ export const routes: Routes = [
             },
             {
                 path: 'users/:id/edit',
+                canMatch: [numericParamsGuard('id')],
                 loadComponent: () => import('./pages/admin/users/user-form').then((module) => module.AdminUserForm),
                 title: 'Редактирование пользователя - Админка - Wapinet',
             },

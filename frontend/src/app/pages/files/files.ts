@@ -24,6 +24,7 @@ import { TuiChevron } from '@taiga-ui/kit/directives/chevron';
 
 import { Auth } from '../../core/auth/auth';
 import { FileListItem } from '../../api/generated/models';
+import { FILE_CATEGORIES, FileCategoryKey } from '../../core/browser/file-category';
 import { fileIcon } from '../../core/browser/file-icon';
 import { FilesApi } from '../../core/api/files-api';
 import { formatBytes } from '../../core/format/format-bytes';
@@ -33,16 +34,17 @@ import { readPage } from '../../core/router/page-query';
 import { TagsApi } from '../../core/api/tags-api';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
 import { FilterDrawer } from '../../shared/filter-drawer/filter-drawer';
+import { createFilterField, createFilterGroup } from '../../shared/filter-drawer/filter-state';
 import { FormatNumberPipe } from '../../shared/format-number/format-number.pipe';
 import { Pagination } from '../../shared/pagination/pagination';
 import { Select } from '../../shared/select/select';
 import { SortMenu, SortOption } from '../../shared/sort-menu/sort-menu';
 import { FilesNav } from './files-nav/files-nav';
 
-type Category = 'video' | 'audio' | 'image' | 'text' | 'office' | 'archive' | 'android' | 'java' | 'windows' | 'playlist' | 'torrent' | 'other';
+type Category = FileCategoryKey;
 type DateFilter = 'all' | 'today' | 'yesterday';
 type Sort = 'newest' | 'oldest' | 'name' | 'views' | 'relevance';
-type FilterKey = 'category' | 'date' | 'tag' | 'user' | 'mine' | 'hidden';
+type FilterKey = 'category' | 'date' | 'tag' | 'user' | 'mine' | 'hidden' | 'q';
 
 interface ActiveFilter {
     key: FilterKey;
@@ -60,18 +62,7 @@ interface CategoryOption extends FilterOption {
 
 const CATEGORIES: CategoryOption[] = [
     { value: null, label: 'Все' },
-    { value: 'image', label: 'Изображения' },
-    { value: 'video', label: 'Видео' },
-    { value: 'audio', label: 'Аудио' },
-    { value: 'text', label: 'Текст' },
-    { value: 'office', label: 'Документы' },
-    { value: 'archive', label: 'Архивы' },
-    { value: 'android', label: 'Android' },
-    { value: 'java', label: 'Java' },
-    { value: 'windows', label: 'Windows' },
-    { value: 'playlist', label: 'Плейлисты' },
-    { value: 'torrent', label: 'Торренты' },
-    { value: 'other', label: 'Другое' },
+    ...FILE_CATEGORIES.map((category): CategoryOption => ({ value: category.key, label: category.label })),
 ];
 
 const DATES: Array<{ value: DateFilter; label: string }> = [
@@ -136,12 +127,33 @@ export class Files implements OnInit {
     private readonly route = inject(ActivatedRoute);
     private readonly destroyRef = inject(DestroyRef);
 
+    private readonly searchField = createFilterField('');
+    private readonly categoryField = createFilterField<Category | null>(null);
+    private readonly dateField = createFilterField<DateFilter>('all');
+    private readonly tagField = createFilterField('');
+    private readonly userField = createFilterField('');
+    private readonly mineField = createFilterField(false);
+    private readonly hiddenField = createFilterField(false);
+    private readonly filterDraft = createFilterGroup([this.categoryField, this.dateField, this.tagField, this.userField, this.mineField, this.hiddenField]);
+
     protected readonly breadcrumbs: Breadcrumb[] = [{ label: 'Главная', link: '/' }, { label: 'Файлообменник' }];
     protected readonly categories = CATEGORIES;
     protected readonly dates = DATES;
     protected readonly sorts = SORTS;
-    protected readonly category = signal<Category | null>(null);
-    protected readonly date = signal<DateFilter>('all');
+    protected readonly q = this.searchField.value;
+    protected readonly searchInput = this.searchField.draft;
+    protected readonly category = this.categoryField.value;
+    protected readonly draftCategory = this.categoryField.draft;
+    protected readonly date = this.dateField.value;
+    protected readonly draftDate = this.dateField.draft;
+    protected readonly tag = this.tagField.value;
+    protected readonly draftTag = this.tagField.draft;
+    protected readonly user = this.userField.value;
+    protected readonly draftUser = this.userField.draft;
+    protected readonly mine = this.mineField.value;
+    protected readonly draftMine = this.mineField.draft;
+    protected readonly hiddenFilter = this.hiddenField.value;
+    protected readonly draftHidden = this.hiddenField.draft;
     protected readonly sort = signal<Sort>('newest');
     protected readonly categoryOption = computed(() => CATEGORIES.find((item) => item.value === this.category()) ?? CATEGORIES[0]);
     protected readonly dateOption = computed(() => DATES.find((item) => item.value === this.date()) ?? DATES[0]);
@@ -157,12 +169,6 @@ export class Files implements OnInit {
     protected readonly perPage = 20;
     protected readonly isAdmin = this.auth.isAdmin;
 
-    protected readonly q = signal('');
-    protected readonly tag = signal('');
-    protected readonly user = signal('');
-    protected readonly mine = signal(false);
-    protected readonly hiddenFilter = signal(false);
-
     protected readonly filtersOpen = signal(false);
     protected readonly tagSuggestions = signal<string[]>([]);
 
@@ -172,7 +178,7 @@ export class Files implements OnInit {
     private hiddenCountSequence = 0;
 
     ngOnInit(): void {
-        this.destroyRef.onDestroy(() => this.clearTagTimer());
+        this.destroyRef.onDestroy(() => this.invalidateTagRequests());
 
         this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
             this.readQueryParams(params);
@@ -181,7 +187,25 @@ export class Files implements OnInit {
     }
 
     protected async search(): Promise<void> {
+        this.searchInput.set(this.searchInput().trim());
+        this.searchField.commit();
         await this.navigateWithFilters();
+    }
+
+    protected async clearSearch(): Promise<void> {
+        const hadQuery = '' !== this.q().trim();
+        this.searchField.reset();
+
+        if (!hadQuery) {
+            return;
+        }
+
+        await this.navigateWithFilters();
+    }
+
+    protected openFilters(): void {
+        this.filterDraft.sync();
+        this.filtersOpen.set(true);
     }
 
     protected readonly activeFilters = computed<ActiveFilter[]>(() => {
@@ -208,10 +232,25 @@ export class Files implements OnInit {
 
         return filters;
     });
+    protected readonly activeConditions = computed<ActiveFilter[]>(() => {
+        const conditions: ActiveFilter[] = [];
+        const q = this.q().trim();
+
+        if ('' !== q) {
+            conditions.push({ key: 'q', label: `Поиск: ${q}` });
+        }
+
+        return [...conditions, ...this.activeFilters()];
+    });
     protected readonly activeFilterCount = computed(() => this.activeFilters().length);
-    protected readonly hasActiveFilters = computed(() => this.activeFilters().length > 0 || '' !== this.q().trim());
+    protected readonly hasActiveFilters = computed(() => this.activeConditions().length > 0);
 
     protected async removeFilter(key: FilterKey): Promise<void> {
+        if ('q' === key) {
+            await this.clearSearch();
+            return;
+        }
+
         switch (key) {
             case 'category':
                 this.category.set(null);
@@ -230,25 +269,32 @@ export class Files implements OnInit {
                 break;
             case 'hidden':
                 this.hiddenFilter.set(false);
-                await this.router.navigate(['/files'], { queryParams: this.filterQueryParams() });
-                return;
+                break;
         }
 
         await this.navigateWithFilters();
     }
 
     protected async applyFilters(): Promise<void> {
+        this.draftTag.set(this.draftTag().trim());
+        this.draftUser.set(this.draftUser().trim());
+        this.filterDraft.commit();
         this.filtersOpen.set(false);
-        await this.search();
-    }
-
-    protected async setCategory(value: Category | null): Promise<void> {
-        this.category.set(value);
         await this.navigateWithFilters();
     }
 
-    protected async setDate(value: DateFilter): Promise<void> {
-        this.date.set(value);
+    protected async clearFilters(): Promise<void> {
+        this.filterDraft.reset();
+        this.resetTagSuggestions();
+        this.filtersOpen.set(false);
+        await this.navigateWithFilters();
+    }
+
+    protected async resetAll(): Promise<void> {
+        this.searchField.reset();
+        this.filterDraft.reset();
+        this.resetTagSuggestions();
+        this.filtersOpen.set(false);
         await this.navigateWithFilters();
     }
 
@@ -278,7 +324,7 @@ export class Files implements OnInit {
     }
 
     protected onTagChange(value: string | null): void {
-        this.tag.set(value ?? '');
+        this.draftTag.set(value ?? '');
     }
 
     private async loadTagSuggestions(query: string): Promise<void> {
@@ -308,46 +354,31 @@ export class Files implements OnInit {
         }
     }
 
+    private invalidateTagRequests(): void {
+        this.clearTagTimer();
+        ++this.tagRequest;
+    }
+
+    private resetTagSuggestions(): void {
+        this.invalidateTagRequests();
+        this.tagSuggestions.set([]);
+    }
+
     protected async toggleMine(): Promise<void> {
         if (!this.auth.authenticated()) {
             await this.router.navigate(['/login'], { queryParams: { returnUrl: '/files' } });
             return;
         }
 
-        this.mine.update((mine) => !mine);
-        await this.navigateWithFilters();
+        this.draftMine.update((mine) => !mine);
     }
 
-    protected async toggleHidden(): Promise<void> {
+    protected toggleHidden(): void {
         if (!this.isAdmin()) {
             return;
         }
 
-        if (this.hiddenFilter()) {
-            await this.router.navigate(['/files']);
-            return;
-        }
-
-        this.hiddenFilter.set(true);
-        await this.navigateWithFilters();
-    }
-
-    protected async resetFilters(): Promise<void> {
-        if (this.hiddenFilter()) {
-            await this.router.navigate(['/files']);
-            return;
-        }
-
-        this.q.set('');
-        this.category.set(null);
-        this.date.set('all');
-        this.tag.set('');
-        this.user.set('');
-        this.sort.set('newest');
-        this.mine.set(false);
-        this.tagSuggestions.set([]);
-        this.filtersOpen.set(false);
-        await this.navigateWithFilters();
+        this.draftHidden.update((hidden) => !hidden);
     }
 
     protected async goToPage(page: number): Promise<void> {
@@ -403,7 +434,7 @@ export class Files implements OnInit {
     }
 
     private readQueryParams(params: ParamMap): void {
-        this.q.set(params.get('q') ?? '');
+        this.searchField.set(params.get('q') ?? '');
         this.page.set(readPage(params));
 
         const category = params.get('category');
@@ -419,6 +450,7 @@ export class Files implements OnInit {
         this.sort.set(sort !== null && SORTS.some((item) => item.value === sort) ? (sort as Sort) : 'newest');
         this.mine.set(params.get('mine') === '1');
         this.notice.set(params.get('uploaded') === '1' ? 'Файл загружен. Он появится в публичном списке после проверки администратором.' : null);
+        this.filterDraft.sync();
     }
 
     /**
@@ -441,9 +473,16 @@ export class Files implements OnInit {
     }
 
     private async navigateWithFilters(): Promise<void> {
+        const queryParams = this.filterQueryParams();
+
+        if (true === this.route.snapshot.data['hidden'] && !this.hiddenFilter()) {
+            await this.router.navigate(['/files'], { queryParams });
+            return;
+        }
+
         await this.router.navigate([], {
             relativeTo: this.route,
-            queryParams: this.filterQueryParams(),
+            queryParams,
             queryParamsHandling: 'merge',
         });
     }

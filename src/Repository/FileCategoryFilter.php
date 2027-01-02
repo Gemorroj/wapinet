@@ -42,7 +42,6 @@ final class FileCategoryFilter
             FileCategory::Torrent => self::mimeIn('torrent', FileMime::TORRENT),
             FileCategory::Archive => self::archive(),
             FileCategory::Android => self::android(),
-            FileCategory::Java => self::java(),
             FileCategory::Windows => self::mimeIn('windows', FileMime::WINDOWS),
             FileCategory::Other => self::other(),
         };
@@ -116,16 +115,6 @@ final class FileCategoryFilter
             '(f.mimeType = :android_mime OR ('.$javaDql.') AND LOWER(f.fileName) LIKE :android_apk)',
             ['android_mime' => FileMime::ANDROID[0], 'android_apk' => '%.apk'] + $javaParameters,
         ];
-    }
-
-    /**
-     * @return array{string, array<string, string>}
-     */
-    private static function java(): array
-    {
-        [$dql, $parameters] = self::mimeIn('java', FileMime::JAVA);
-
-        return ['('.$dql.') AND LOWER(f.fileName) NOT LIKE :java_apk', $parameters + ['java_apk' => '%.apk']];
     }
 
     /**

@@ -7,7 +7,7 @@
     }
 
     <form class="users__search" (ngSubmit)="submitSearch()">
-        <tui-textfield class="users__search-field" tuiTextfieldSize="s">
+        <tui-textfield class="users__search-field" tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
             <input
                 tuiInput
                 name="search"
@@ -17,6 +17,11 @@
                 [ngModel]="search()"
                 (ngModelChange)="search.set($event)"
             />
+            @if ('' !== search()) {
+                <button tuiButton type="button" size="s" appearance="flat" aria-label="Очистить поиск" (click)="resetSearch()">
+                    <tui-icon icon="@tui.x" />
+                </button>
+            }
             <button tuiButton type="submit" size="s" appearance="flat" [disabled]="loading()" aria-label="Найти">
                 <tui-icon icon="@tui.search" />
             </button>

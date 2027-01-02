@@ -483,7 +483,7 @@ export class FileDetail implements OnInit, OnDestroy {
             (this.isImage(file) && (null !== file.links.thumbnailUrl || this.isVectorImage(file))) ||
             (file.category === 'video' && (file.content.playableVideo || null !== file.links.thumbnailUrl)) ||
             (file.category === 'audio' && (file.content.playableAudio || null !== file.links.thumbnailUrl)) ||
-            ((file.category === 'android' || file.category === 'java') && null !== file.links.thumbnailUrl)
+            null !== file.links.thumbnailUrl
         );
     }
 

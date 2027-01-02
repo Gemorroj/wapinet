@@ -8,7 +8,7 @@
     <h1 class="app-sr-only">Форум</h1>
 
     <div class="forum__toolbar">
-        <tui-textfield class="forum__search" tuiTextfieldSize="s">
+        <tui-textfield class="forum__search" tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
             <input
                 tuiInput
                 maxlength="255"
@@ -18,6 +18,11 @@
                 (ngModelChange)="q.set($event)"
                 (keyup.enter)="search()"
             />
+            @if ('' !== q()) {
+                <button tuiButton type="button" size="s" appearance="flat" aria-label="Очистить поиск" (click)="clearSearch()">
+                    <tui-icon icon="@tui.x" />
+                </button>
+            }
             <button tuiButton type="button" size="s" appearance="flat" aria-label="Найти" (click)="search()">
                 <tui-icon icon="@tui.search" />
             </button>
@@ -25,7 +30,7 @@
 
         <app-sort-menu [options]="sorts" [value]="sort()" (valueChange)="selectSort($event)" />
 
-        <button tuiButton type="button" size="s" appearance="secondary" (click)="filtersOpen.set(true)" aria-label="Фильтры">
+        <button tuiButton type="button" size="s" appearance="secondary" (click)="openFilters()" aria-label="Фильтры">
             <tui-icon icon="@tui.sliders-horizontal" />
             <span class="forum__toolbar-label">Фильтры</span>
             @if (activeFilterCount() > 0) {
@@ -34,7 +39,7 @@
         </button>
 
         @if (searching()) {
-            <button tuiButton type="button" size="s" appearance="secondary" aria-label="Сбросить поиск" (click)="resetFilters()">
+            <button tuiButton type="button" size="s" appearance="secondary" aria-label="Сбросить всё" (click)="resetAll()">
                 <tui-icon icon="@tui.x" />
                 <span class="forum__toolbar-label">Сбросить</span>
             </button>
@@ -48,7 +53,7 @@
         }
     </div>
 
-    <app-filter-drawer [open]="filtersOpen()" (closed)="filtersOpen.set(false)" (applied)="applyFilters()" (clear)="resetFilters()">
+    <app-filter-drawer [open]="filtersOpen()" (closed)="filtersOpen.set(false)" (applied)="applyFilters()" (clear)="clearFilters()">
         <app-select label="Раздел" [options]="forumOptions()" [value]="forumInput()" (valueChange)="forumInput.set($event)" />
 
         <app-select label="Период" [options]="periodOptions" [value]="periodInput()" (valueChange)="periodInput.set($event)" />
@@ -66,9 +71,9 @@
         </tui-textfield>
     </app-filter-drawer>
 
-    @if (activeFilters().length) {
+    @if (activeConditions().length) {
         <div class="app-filter-chips" aria-label="Активные фильтры">
-            @for (filter of activeFilters(); track filter.key) {
+            @for (filter of activeConditions(); track filter.key) {
                 <button tuiChip type="button" appearance="neutral" [attr.aria-label]="'Убрать фильтр: ' + filter.label" (click)="removeFilter(filter.key)">
                     {{ filter.label }}
                     <tui-icon icon="@tui.x" />
@@ -127,7 +132,7 @@
                 @if (!loading()) {
                     <div tuiNotification>
                         Ничего не найдено.
-                        <button tuiLink type="button" (click)="resetFilters()">Сбросить фильтры</button>
+                        <button tuiLink type="button" (click)="resetAll()">Сбросить всё</button>
                     </div>
                 }
             }

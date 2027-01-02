@@ -24,8 +24,6 @@ describe('FilesNav', () => {
         const links = Array.from(fixture.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>);
 
         expect(links.map((link) => [link.textContent?.trim(), link.getAttribute('href')])).toEqual([
-            ['Теги', '/files/tags'],
-            ['Категории', '/files/categories'],
             ['Статистика', '/files/statistic'],
             ['Информация', '/files/information'],
         ]);

@@ -67,7 +67,7 @@ final class FileStatisticsTest extends WebTestCaseWapinet
         static::assertArrayHasKey('countViews', $data);
         static::assertArrayHasKey('users', $data);
         static::assertSame(
-            ['video', 'audio', 'image', 'text', 'office', 'archive', 'android', 'java', 'windows', 'playlist', 'torrent', 'other'],
+            ['video', 'audio', 'image', 'text', 'office', 'archive', 'android', 'windows', 'playlist', 'torrent', 'other'],
             \array_keys($data['categories']),
         );
     }

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { provideTaiga } from '@taiga-ui/core';
 import { BehaviorSubject } from 'rxjs';
 
@@ -135,7 +135,147 @@ describe('Gists', () => {
         const text = fixture.nativeElement.textContent as string;
 
         expect(text).toContain('Ничего не найдено.');
-        expect(text).toContain('Сбросить фильтры');
+        expect(text).toContain('Сбросить всё');
+
+        fixture.destroy();
+    });
+
+    it('keeps drawer filter changes as a draft until applied', async () => {
+        queryParams.next(convertToParamMap({ q: 'hello', user: 'alice', sort: 'oldest' }));
+        const router = TestBed.inject(Router);
+        const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+        const fixture = TestBed.createComponent(Gists);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        (fixture.nativeElement.querySelector('button[aria-label="Фильтры"]') as HTMLButtonElement).click();
+        fixture.detectChanges();
+
+        const drawer = fixture.nativeElement.querySelector('tui-drawer') as HTMLElement;
+        const user = drawer.querySelector('input[placeholder="Точное имя"]') as HTMLInputElement;
+
+        expect(user.value).toBe('alice');
+        user.value = 'bob';
+        user.dispatchEvent(new Event('input'));
+        fixture.detectChanges();
+
+        const chips = fixture.nativeElement.querySelector('.app-filter-chips') as HTMLElement;
+
+        expect(chips.textContent).toContain('Поиск: hello');
+        expect(chips.textContent).toContain('Пользователь: alice');
+        expect(chips.textContent).not.toContain('Пользователь: bob');
+        expect(navigate).not.toHaveBeenCalled();
+
+        Array.from(drawer.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+            .find((button) => button.textContent?.trim() === 'Применить')
+            ?.click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(navigate).toHaveBeenCalledWith([], {
+            relativeTo: route,
+            queryParams: { q: 'hello', sort: 'oldest', user: 'bob', page: null },
+            queryParamsHandling: 'merge',
+        });
+        expect(fixture.nativeElement.querySelector('.app-filter-chips')?.textContent).toContain('Пользователь: bob');
+
+        fixture.destroy();
+    });
+
+    it('discards drawer filter changes when closed', async () => {
+        queryParams.next(convertToParamMap({ user: 'alice' }));
+        const router = TestBed.inject(Router);
+        const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+        const fixture = TestBed.createComponent(Gists);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const open = fixture.nativeElement.querySelector('button[aria-label="Фильтры"]') as HTMLButtonElement;
+
+        open.click();
+        fixture.detectChanges();
+
+        let drawer = fixture.nativeElement.querySelector('tui-drawer') as HTMLElement;
+        const user = drawer.querySelector('input[placeholder="Точное имя"]') as HTMLInputElement;
+
+        user.value = 'bob';
+        user.dispatchEvent(new Event('input'));
+        fixture.detectChanges();
+
+        Array.from(drawer.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+            .find((button) => button.textContent?.trim() === 'Закрыть')
+            ?.click();
+        fixture.detectChanges();
+
+        expect(navigate).not.toHaveBeenCalled();
+        expect(fixture.nativeElement.querySelector('.app-filter-chips')?.textContent).toContain('Пользователь: alice');
+
+        open.click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        drawer = fixture.nativeElement.querySelector('tui-drawer') as HTMLElement;
+
+        expect((drawer.querySelector('input[placeholder="Точное имя"]') as HTMLInputElement).value).toBe('alice');
+
+        fixture.destroy();
+    });
+
+    it('clears only filters while keeping search and sort', async () => {
+        queryParams.next(convertToParamMap({ q: 'hello', user: 'alice', sort: 'oldest' }));
+        const router = TestBed.inject(Router);
+        const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+        const fixture = TestBed.createComponent(Gists);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        (fixture.nativeElement.querySelector('button[aria-label="Фильтры"]') as HTMLButtonElement).click();
+        fixture.detectChanges();
+
+        const drawer = fixture.nativeElement.querySelector('tui-drawer') as HTMLElement;
+
+        Array.from(drawer.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+            .find((button) => button.textContent?.trim() === 'Сбросить')
+            ?.click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(navigate).toHaveBeenCalledWith([], {
+            relativeTo: route,
+            queryParams: { q: 'hello', sort: 'oldest', user: null, page: null },
+            queryParamsHandling: 'merge',
+        });
+        expect(fixture.nativeElement.querySelector('.app-filter-chips')?.textContent).toContain('Поиск: hello');
+        expect(fixture.nativeElement.querySelector('.app-filter-chips')?.textContent).not.toContain('Пользователь: alice');
+
+        fixture.destroy();
+    });
+
+    it('shows the search chip and clears search without clearing filters', async () => {
+        queryParams.next(convertToParamMap({ q: 'hello', user: 'alice' }));
+        const router = TestBed.inject(Router);
+        const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+        const fixture = TestBed.createComponent(Gists);
+
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelector('.app-filter-chips')?.textContent).toContain('Поиск: hello');
+
+        (fixture.nativeElement.querySelector('button[aria-label="Очистить поиск"]') as HTMLButtonElement).click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(navigate).toHaveBeenCalledWith([], {
+            relativeTo: route,
+            queryParams: { q: null, sort: null, user: 'alice', page: null },
+            queryParamsHandling: 'merge',
+        });
+        expect(fixture.nativeElement.querySelector('.app-filter-chips')?.textContent).not.toContain('Поиск: hello');
+        expect(fixture.nativeElement.querySelector('.app-filter-chips')?.textContent).toContain('Пользователь: alice');
 
         fixture.destroy();
     });

@@ -107,6 +107,56 @@ test('unknown route shows the Angular not found page', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Страница не найдена' })).toBeVisible();
 });
 
+test('file filters use a draft until applied and search is removable', async ({ page }) => {
+    await page.route('**/api/files**', (route) => {
+        const path = new URL(route.request().url()).pathname;
+
+        if (path.endsWith('/api/files')) {
+            return route.fulfill({ json: { items: [], page: 1, perPage: 20, total: 0 } });
+        }
+
+        return route.fulfill({ status: 204, body: '' });
+    });
+
+    await page.goto('/files?q=demo&category=image');
+
+    await expect(page.locator('.app-filter-chips')).toContainText('Поиск: demo');
+    await expect(page.locator('.app-filter-chips')).toContainText('Изображения');
+
+    await page.locator('button[aria-label="Фильтры"]').click();
+    const drawer = page.locator('tui-drawer');
+
+    await expect(drawer).toBeVisible();
+
+    await drawer.getByPlaceholder('Точное имя').fill('alice');
+    await expect(page.locator('.app-filter-chips')).not.toContainText('Автор: alice');
+
+    await drawer.getByRole('button', { name: 'Закрыть' }).click();
+    await expect(drawer).toHaveCount(0);
+    await expect(page.locator('.app-filter-chips')).not.toContainText('Автор: alice');
+
+    await page.locator('button[aria-label="Фильтры"]').click();
+    await page.locator('tui-drawer').getByPlaceholder('Точное имя').fill('alice');
+    await page.locator('tui-drawer').getByRole('button', { name: 'Применить' }).click();
+
+    await expect(page).toHaveURL(/user=alice/);
+    await expect(page.locator('.app-filter-chips')).toContainText('Автор: alice');
+
+    await page.locator('button[aria-label="Очистить поиск"]').click();
+
+    await expect(page).not.toHaveURL(/[?&]q=/);
+    await expect(page).toHaveURL(/category=image/);
+    await expect(page.locator('.app-filter-chips')).not.toContainText('Поиск: demo');
+});
+
+test('removed file pages show the not found page', async ({ page }) => {
+    for (const path of ['/files/tags', '/files/categories']) {
+        await page.goto(path);
+
+        await expect(page.getByRole('heading', { name: 'Страница не найдена' })).toBeVisible();
+    }
+});
+
 test('login page renders the form', async ({ page }) => {
     await page.goto('/login');
 
@@ -577,21 +627,6 @@ test('file statistics page renders the totals', async ({ page }) => {
     await expect(page.locator('.statistic')).toContainText('2.0 КБ');
     await expect(page.locator('.statistic')).toContainText('alice');
     await expect(page.locator('app-breadcrumbs')).toContainText('Статистика');
-});
-
-test('file categories open the filtered file list', async ({ page }) => {
-    await page.route('**/api/files/statistics', (route) =>
-        route.fulfill({ json: { categories: { video: 12 }, countFiles: 12, countViews: 3, sizeFiles: 1024, users: [] } }),
-    );
-
-    await page.goto('/files/categories');
-
-    await expect(page.locator('.categories')).toContainText('Видео');
-    await expect(page.locator('.categories')).toContainText('12');
-
-    await page.locator('.categories a', { hasText: 'Видео' }).click();
-
-    await expect(page).toHaveURL(/\/files\?category=video/);
 });
 
 test('file information page renders the rules', async ({ page }) => {

@@ -16,16 +16,21 @@
     }
 
     <div class="files__toolbar">
-        <tui-textfield class="files__search" tuiTextfieldSize="s">
+        <tui-textfield class="files__search" tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
             <input
                 tuiInput
                 maxlength="255"
                 placeholder="Поиск файлов"
                 aria-label="Поиск файлов"
-                [ngModel]="q()"
-                (ngModelChange)="q.set($event)"
+                [ngModel]="searchInput()"
+                (ngModelChange)="searchInput.set($event)"
                 (keyup.enter)="search()"
             />
+            @if ('' !== searchInput()) {
+                <button tuiButton type="button" size="s" appearance="flat" (click)="clearSearch()" aria-label="Очистить поиск">
+                    <tui-icon icon="@tui.x" />
+                </button>
+            }
             <button tuiButton type="button" size="s" appearance="flat" (click)="search()" aria-label="Найти">
                 <tui-icon icon="@tui.search" />
             </button>
@@ -33,7 +38,7 @@
 
         <app-sort-menu [options]="sorts" [value]="sort()" (valueChange)="selectSort($event)" />
 
-        <button tuiButton type="button" size="s" appearance="secondary" (click)="filtersOpen.set(true)" aria-label="Фильтры">
+        <button tuiButton type="button" size="s" appearance="secondary" (click)="openFilters()" aria-label="Фильтры">
             <tui-icon icon="@tui.sliders-horizontal" />
             <span class="files__toolbar-label">Фильтры</span>
             @if (activeFilterCount() > 0) {
@@ -47,11 +52,11 @@
         </a>
     </div>
 
-    <app-filter-drawer [open]="filtersOpen()" (closed)="filtersOpen.set(false)" (applied)="applyFilters()" (clear)="resetFilters()">
+    <app-filter-drawer [open]="filtersOpen()" (closed)="filtersOpen.set(false)" (applied)="applyFilters()" (clear)="clearFilters()">
         <div class="files__filter-grid">
-            <app-select label="Категория" [options]="categories" [value]="category()" (valueChange)="setCategory($event)" />
+            <app-select label="Категория" [options]="categories" [value]="draftCategory()" (valueChange)="draftCategory.set($event)" />
 
-            <app-select label="Дата" [options]="dates" [value]="date()" (valueChange)="setDate($event)" />
+            <app-select label="Дата" [options]="dates" [value]="draftDate()" (valueChange)="draftDate.set($event)" />
         </div>
 
         <tui-textfield tuiChevron>
@@ -59,32 +64,38 @@
             <input
                 tuiComboBox
                 maxlength="255"
-                [strict]="false"
-                [ngModel]="tag()"
+                [strict]="true"
+                [ngModel]="draftTag()"
                 (ngModelChange)="onTagChange($event)"
                 (input)="onTagInput($event)"
                 (focus)="onTagFocus()"
-                (keyup.enter)="applyFilters()"
             />
             <tui-data-list-wrapper *tuiDropdown [items]="tagSuggestions()" />
         </tui-textfield>
 
         <tui-textfield>
             <label tuiLabel>Пользователь</label>
-            <input tuiInput maxlength="180" placeholder="Точное имя" [ngModel]="user()" (ngModelChange)="user.set($event)" (keyup.enter)="applyFilters()" />
+            <input
+                tuiInput
+                maxlength="180"
+                placeholder="Точное имя"
+                [ngModel]="draftUser()"
+                (ngModelChange)="draftUser.set($event)"
+                (keyup.enter)="applyFilters()"
+            />
         </tui-textfield>
 
         <div class="files__filter-toggles">
-            <button tuiChip type="button" [appearance]="mine() ? 'primary' : 'neutral'" (click)="toggleMine()">Мои файлы</button>
+            <button tuiChip type="button" [appearance]="draftMine() ? 'primary' : 'neutral'" (click)="toggleMine()">Мои файлы</button>
             @if (isAdmin()) {
-                <button tuiChip type="button" [appearance]="hiddenFilter() ? 'primary' : 'neutral'" (click)="toggleHidden()">Скрытые</button>
+                <button tuiChip type="button" [appearance]="draftHidden() ? 'primary' : 'neutral'" (click)="toggleHidden()">Скрытые</button>
             }
         </div>
     </app-filter-drawer>
 
-    @if (activeFilters().length) {
+    @if (activeConditions().length) {
         <div class="app-filter-chips" aria-label="Активные фильтры">
-            @for (filter of activeFilters(); track filter.key) {
+            @for (filter of activeConditions(); track filter.key) {
                 <button tuiChip type="button" appearance="neutral" [attr.aria-label]="'Убрать фильтр: ' + filter.label" (click)="removeFilter(filter.key)">
                     {{ filter.label }}
                     <tui-icon icon="@tui.x" />
@@ -149,7 +160,7 @@
                 <div tuiNotification>
                     @if (hasActiveFilters()) {
                         Ничего не найдено.
-                        <button tuiLink type="button" (click)="resetFilters()">Сбросить фильтры</button>
+                        <button tuiLink type="button" (click)="resetAll()">Сбросить всё</button>
                     } @else {
                         Файлов пока нет.
                     }

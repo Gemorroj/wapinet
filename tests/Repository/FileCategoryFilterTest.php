@@ -40,6 +40,7 @@ final class FileCategoryFilterTest extends WebTestCaseWapinet
             ['application/pls+xml', 'radio.pls'],
             ['application/zip', 'APP.APK'],
             ['application/vnd.rar', 'archive.apk'],
+            ['application/x-java-archive', 'app.jar'],
         ] as $index => [$mime, $name]) {
             $hash = \md5('category-'.\bin2hex(\random_bytes(8)));
             $connection->insert('file', [
@@ -65,12 +66,7 @@ final class FileCategoryFilterTest extends WebTestCaseWapinet
         static::assertSame([$ids[1]], $this->findByCategory($entityManager, FileCategory::Playlist, $ids));
         static::assertSame([$ids[2]], $this->findByCategory($entityManager, FileCategory::Android, $ids));
         static::assertSame([$ids[3]], $this->findByCategory($entityManager, FileCategory::Archive, $ids));
-
-        $expected = [];
-
-        foreach ($ids as $id) {
-            $expected[] = $id;
-        }
+        static::assertSame([$ids[4]], $this->findByCategory($entityManager, FileCategory::Other, $ids));
 
         $classified = [];
 
@@ -82,6 +78,7 @@ final class FileCategoryFilterTest extends WebTestCaseWapinet
         static::assertSame(FileCategory::Playlist, $classified[$ids[1]]);
         static::assertSame(FileCategory::Android, $classified[$ids[2]]);
         static::assertSame(FileCategory::Archive, $classified[$ids[3]]);
+        static::assertSame(FileCategory::Other, $classified[$ids[4]]);
     }
 
     /**

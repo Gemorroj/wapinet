@@ -4106,7 +4106,7 @@
                     "category": {
                         "type": ["string", "null"],
                         "default": null,
-                        "enum": ["video", "audio", "image", "text", "office", "archive", "android", "java", "windows", "playlist", "torrent", "other"]
+                        "enum": ["video", "audio", "image", "text", "office", "archive", "android", "windows", "playlist", "torrent", "other"]
                     },
                     "date": {
                         "type": "string",

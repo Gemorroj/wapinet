@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { provideTaiga } from '@taiga-ui/core';
 import { BehaviorSubject } from 'rxjs';
 
@@ -65,6 +65,28 @@ describe('AdminUsersList', () => {
         await fixture.whenStable();
 
         expect(api.adminList).toHaveBeenCalledWith({ q: 'bob', page: 2 });
+    });
+
+    it('clears the search from the toolbar', async () => {
+        queryParams.next(convertToParamMap({ q: 'bob' }));
+        const router = TestBed.inject(Router);
+        const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+        const fixture = TestBed.createComponent(AdminUsersList);
+
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        (fixture.nativeElement.querySelector('button[aria-label="Очистить поиск"]') as HTMLButtonElement).click();
+        await fixture.whenStable();
+
+        expect(navigate).toHaveBeenCalledWith([], {
+            relativeTo: route,
+            queryParams: { q: null, page: null },
+            queryParamsHandling: 'merge',
+        });
+
+        fixture.destroy();
     });
 
     it('offers to reset the search when no users are found', async () => {

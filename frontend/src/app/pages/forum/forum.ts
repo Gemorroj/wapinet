@@ -13,13 +13,14 @@ import { Auth } from '../../core/auth/auth';
 import { readOptionQuery, readPage, readQueryString } from '../../core/router/page-query';
 import { Breadcrumb, Breadcrumbs } from '../../shared/breadcrumbs/breadcrumbs';
 import { FilterDrawer } from '../../shared/filter-drawer/filter-drawer';
+import { createFilterField, createFilterGroup } from '../../shared/filter-drawer/filter-state';
 import { FormatNumberPipe } from '../../shared/format-number/format-number.pipe';
 import { Pagination } from '../../shared/pagination/pagination';
 import { RelativeDatePipe } from '../../shared/relative-date/relative-date.pipe';
 import { Select, SelectOption } from '../../shared/select/select';
 import { SortMenu, SortOption } from '../../shared/sort-menu/sort-menu';
 
-type FilterKey = 'user' | 'forum' | 'period';
+type FilterKey = 'user' | 'forum' | 'period' | 'q';
 type PeriodFilter = 'all' | ForumPeriod;
 
 interface ActiveFilter {
@@ -86,6 +87,12 @@ export class Forum implements OnInit {
     private readonly destroyRef = inject(DestroyRef);
     protected readonly auth = inject(Auth);
 
+    private readonly searchField = createFilterField('');
+    private readonly userField = createFilterField('');
+    private readonly forumField = createFilterField<number | null>(null);
+    private readonly periodField = createFilterField<PeriodFilter>('all');
+    private readonly filterDraft = createFilterGroup([this.userField, this.forumField, this.periodField]);
+
     protected readonly breadcrumbs: Breadcrumb[] = [{ label: 'Главная', link: '/' }, { label: 'Форум' }];
     protected readonly sorts = SORTS;
     protected readonly periodOptions = PERIOD_OPTIONS;
@@ -97,18 +104,18 @@ export class Forum implements OnInit {
     protected readonly perPage = signal(20);
     protected readonly loading = signal(false);
     protected readonly error = signal<string | null>(null);
-    protected readonly q = signal('');
-    protected readonly query = signal('');
-    protected readonly userFilter = signal('');
-    protected readonly userInput = signal('');
-    protected readonly forumFilter = signal<number | null>(null);
-    protected readonly forumInput = signal('');
-    protected readonly periodFilter = signal<PeriodFilter>('all');
-    protected readonly periodInput = signal<PeriodFilter>('all');
+    protected readonly q = this.searchField.draft;
+    protected readonly query = this.searchField.value;
+    protected readonly userFilter = this.userField.value;
+    protected readonly userInput = this.userField.draft;
+    protected readonly forumFilter = this.forumField.value;
+    protected readonly forumInput = this.forumField.draft;
+    protected readonly periodFilter = this.periodField.value;
+    protected readonly periodInput = this.periodField.draft;
     protected readonly filtersOpen = signal(false);
-    protected readonly forumOptions = computed<SelectOption<string>[]>(() => [
-        { value: '', label: 'Все разделы' },
-        ...this.forums().map((forum) => ({ value: String(forum.id), label: forum.name })),
+    protected readonly forumOptions = computed<SelectOption<number | null>[]>(() => [
+        { value: null, label: 'Все разделы' },
+        ...this.forums().map((forum) => ({ value: forum.id, label: forum.name })),
     ]);
     protected readonly searching = computed(
         () => '' !== this.query() || '' !== this.userFilter().trim() || null !== this.forumFilter() || 'all' !== this.periodFilter(),
@@ -137,6 +144,16 @@ export class Forum implements OnInit {
 
         return filters;
     });
+    protected readonly activeConditions = computed<ActiveFilter[]>(() => {
+        const conditions: ActiveFilter[] = [];
+        const q = this.query().trim();
+
+        if ('' !== q) {
+            conditions.push({ key: 'q', label: `Поиск: ${q}` });
+        }
+
+        return [...conditions, ...this.activeFilters()];
+    });
     protected readonly activeFilterCount = computed(() => this.activeFilters().length);
     private loadSequence = 0;
     protected readonly highlightedResults = computed<ForumSearchResultView[]>(() =>
@@ -157,14 +174,10 @@ export class Forum implements OnInit {
             const period: PeriodFilter =
                 periodParam === 'today' || periodParam === 'week' || periodParam === 'month' || periodParam === 'year' ? periodParam : 'all';
 
-            this.q.set(q);
-            this.query.set(q);
-            this.userFilter.set(user);
-            this.userInput.set(user);
-            this.forumFilter.set(forum);
-            this.forumInput.set(null !== forum ? String(forum) : '');
-            this.periodFilter.set(period);
-            this.periodInput.set(period);
+            this.searchField.set(q);
+            this.userField.set(user);
+            this.forumField.set(forum);
+            this.periodField.set(period);
             this.sort.set(readOptionQuery(params, 'sort', SORT_VALUES, 'relevance'));
             this.page.set(readPage(params));
             void this.load();
@@ -172,7 +185,9 @@ export class Forum implements OnInit {
     }
 
     protected async search(): Promise<void> {
-        const q = this.q().trim();
+        this.q.set(this.q().trim());
+        this.searchField.commit();
+        const q = this.query();
 
         await this.router.navigate([], {
             relativeTo: this.route,
@@ -183,6 +198,22 @@ export class Forum implements OnInit {
             },
             queryParamsHandling: 'merge',
         });
+    }
+
+    protected async clearSearch(): Promise<void> {
+        const hadQuery = '' !== this.query().trim();
+        this.searchField.reset();
+
+        if (!hadQuery) {
+            return;
+        }
+
+        await this.search();
+    }
+
+    protected openFilters(): void {
+        this.filterDraft.sync();
+        this.filtersOpen.set(true);
     }
 
     protected selectSort(value: string): void {
@@ -201,56 +232,64 @@ export class Forum implements OnInit {
     }
 
     protected async applyFilters(): Promise<void> {
+        this.userInput.set(this.userInput().trim());
+        this.filterDraft.commit();
         this.filtersOpen.set(false);
-        const user = this.userInput().trim();
-        const forum = this.forumInput().trim();
+        const user = this.userFilter();
+        const forum = this.forumFilter();
 
         await this.router.navigate([], {
             relativeTo: this.route,
             queryParams: {
                 user: '' !== user ? user : null,
-                forum: '' !== forum ? forum : null,
-                period: this.periodParam(this.periodInput()),
+                forum: null !== forum ? String(forum) : null,
+                period: this.periodParam(this.periodFilter()),
                 page: null,
             },
             queryParamsHandling: 'merge',
         });
     }
 
+    protected async clearFilters(): Promise<void> {
+        this.filterDraft.reset();
+        this.filtersOpen.set(false);
+
+        await this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { user: null, forum: null, period: null, page: null },
+            queryParamsHandling: 'merge',
+        });
+    }
+
+    protected async resetAll(): Promise<void> {
+        this.searchField.reset();
+        this.filterDraft.reset();
+        this.filtersOpen.set(false);
+
+        await this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { q: null, user: null, forum: null, period: null, page: null },
+            queryParamsHandling: 'merge',
+        });
+    }
+
     protected async removeFilter(key: FilterKey): Promise<void> {
+        if ('q' === key) {
+            await this.clearSearch();
+            return;
+        }
+
         if ('user' === key) {
-            this.userFilter.set('');
-            this.userInput.set('');
+            this.userField.reset();
         } else if ('forum' === key) {
-            this.forumFilter.set(null);
-            this.forumInput.set('');
+            this.forumField.reset();
         } else {
-            this.periodFilter.set('all');
-            this.periodInput.set('all');
+            this.periodField.reset();
         }
 
         await this.router.navigate([], {
             relativeTo: this.route,
             queryParams: { [key]: null, page: null },
-            queryParamsHandling: 'merge',
-        });
-    }
-
-    protected async resetFilters(): Promise<void> {
-        this.q.set('');
-        this.query.set('');
-        this.userFilter.set('');
-        this.userInput.set('');
-        this.forumFilter.set(null);
-        this.forumInput.set('');
-        this.periodFilter.set('all');
-        this.periodInput.set('all');
-        this.sort.set('relevance');
-        this.filtersOpen.set(false);
-
-        await this.router.navigate([], {
-            relativeTo: this.route,
-            queryParams: { q: null, user: null, forum: null, period: null, sort: null, page: null },
             queryParamsHandling: 'merge',
         });
     }

@@ -15,7 +15,6 @@ enum FileCategory: string
     case Office = 'office';
     case Archive = 'archive';
     case Android = 'android';
-    case Java = 'java';
     case Windows = 'windows';
     case Playlist = 'playlist';
     case Torrent = 'torrent';
@@ -25,7 +24,6 @@ enum FileCategory: string
     {
         return match (true) {
             $file->isAndroidApp() => self::Android,
-            $file->isJavaApp() => self::Java,
             $file->isWindowsApp() => self::Windows,
             $file->isImage() => self::Image,
             $file->isVideo() => self::Video,

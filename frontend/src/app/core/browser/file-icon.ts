@@ -4,7 +4,6 @@ const CATEGORY_ICONS: Record<string, string> = {
     audio: '@tui.music',
     archive: '@tui.file-archive',
     android: '@tui.smartphone',
-    java: '@tui.package',
     windows: '@tui.monitor',
     playlist: '@tui.music',
     torrent: '@tui.hash',
