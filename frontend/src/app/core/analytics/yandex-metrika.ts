@@ -11,35 +11,34 @@ declare global {
 }
 
 /**
- * Reports client-side navigations to Yandex Metrika because the counter
- * initialized in index.html only tracks the initial page load.
+ * Reports page views to Yandex Metrika on every route change: the counter is
+ * initialized with defer: true, so it does not send the initial view itself.
  */
 @Injectable({ providedIn: 'root' })
 export class YandexMetrika implements OnDestroy {
     private readonly router = inject(Router);
     private subscription: Subscription | null = null;
-    private skipInitialNavigation = false;
 
     start(): void {
         if (null !== this.subscription) {
             return;
         }
 
-        this.skipInitialNavigation = !this.router.navigated;
-
         this.subscription = this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd)).subscribe((event) => {
-            if (this.skipInitialNavigation) {
-                this.skipInitialNavigation = false;
-
-                return;
-            }
-
-            window.ym?.(COUNTER_ID, 'hit', event.urlAfterRedirects);
+            this.hit(event.urlAfterRedirects);
         });
+
+        if (this.router.navigated) {
+            this.hit(this.router.url);
+        }
     }
 
     ngOnDestroy(): void {
         this.subscription?.unsubscribe();
         this.subscription = null;
+    }
+
+    private hit(url: string): void {
+        window.ym?.(COUNTER_ID, 'hit', url);
     }
 }

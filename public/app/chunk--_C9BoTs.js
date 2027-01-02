@@ -1,1 +1,0 @@
-import{ei as O,ho as p,qt as Fe,sn as Nt}from"./main-CB7D6KZI.js";var n=class e{api=p(Fe);list(r={}){return this.api.invoke(Nt,r)}static ɵfac=function(p){return new(p||e)};static ɵprov=O({token:e,factory:e.ɵfac,providedIn:`root`})};export{n as t};
